@@ -298,3 +298,5 @@ button.ghost:hover { color: var(--text); }
 
 .bar .by a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .bar .by a:hover { color: #ffffff; }
+/* the credit is a second thing, not part of the title: a thin line and some air between them */
+.bar .by { margin-left: 6px; padding-left: 14px; border-left: 1px solid rgba(255, 255, 255, .35); font-size: 13px; line-height: 1.5; opacity: .85; white-space: nowrap; }
