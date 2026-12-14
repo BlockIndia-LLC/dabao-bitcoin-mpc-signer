@@ -357,8 +357,11 @@ button.whyclose { width: 34px; height: 34px; padding: 0; margin: 0; border: 1px 
 .tileswitch button { margin: 0; padding: 6px 16px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .tileswitch button:hover { color: var(--text); }
 .tileswitch button.on { background: var(--accent); color: var(--on-accent); }
-.tiles[hidden] { display: none; }
-.tiles { min-height: 122px; }
+/* both rows share one space, so the page does not move when the switch is used */
+.tilestack { display: grid; margin-bottom: 22px; }
+.tilestack .tiles { grid-area: 1 / 1; margin-bottom: 0; align-self: start; }
+.tiles.off { visibility: hidden; }
+
 .tiles.six { grid-template-columns: repeat(6, 1fr); }
 .tiles.six .tile { padding: 11px 12px; }
 .tiles.six .tile b { font-size: 14px; }

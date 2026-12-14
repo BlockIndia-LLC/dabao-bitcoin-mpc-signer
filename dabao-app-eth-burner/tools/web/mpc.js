@@ -1638,7 +1638,7 @@ async function start() {
   // The switch above the tiles: the reasons, or the parts of the board this project uses.
   for (const tab of document.querySelectorAll(".tileswitch button")) tab.onclick = () => {
     for (const x of document.querySelectorAll(".tileswitch button")) { x.classList.toggle("on", x === tab); x.setAttribute("aria-selected", x === tab); }
-    for (const row of document.querySelectorAll(".tiles[data-set]")) row.hidden = row.dataset.set !== tab.dataset.set;
+    for (const row of document.querySelectorAll(".tiles[data-set]")) row.classList.toggle("off", row.dataset.set !== tab.dataset.set);
   };
   $("why-close").onclick = () => why.close();
   $("why-prev").onclick = () => showWhy(null, whyAt - 1);

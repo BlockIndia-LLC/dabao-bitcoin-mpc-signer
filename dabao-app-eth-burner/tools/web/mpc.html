@@ -65,19 +65,22 @@
     <button type="button" role="tab" class="on" aria-selected="true" data-set="why">Why the Dabao</button>
     <button type="button" role="tab" aria-selected="false" data-set="board">On the board</button>
   </div>
+  <div class="tilestack">
   <div class="tiles" data-set="why">
     <button type="button" class="tile" data-why="0"><b>Shares sealed in the chip</b><span>Each share stays in its own board. The whole key is never in one place.</span></button>
     <button type="button" class="tile" data-why="1"><b>USB code can't reach the key</b><span>Two separate programs, kept apart by the chip. Only the one that waits for a touch can sign.</span></button>
     <button type="button" class="tile" data-why="2"><b>Three BIO cores</b><span>Touch pad, display and status light, each on its own core, at the same time.</span></button>
     <button type="button" class="tile" data-why="3"><b>Open silicon</b><span>A co-signer's board can be checked, not only trusted.</span></button>
   </div>
-  <div class="tiles six" data-set="board" hidden>
+  <div class="tiles six off" data-set="board">
     <button type="button" class="tile" data-why="0"><b>Touch pad</b><span>A bare pad is the yes. Nothing signs without a fingertip.</span></button>
     <button type="button" class="tile" data-why="1"><b>Display</b><span>The board shows the request itself before it asks.</span></button>
     <button type="button" class="tile" data-why="2"><b>Status light</b><span>Blue, amber, green, red: what the board is doing.</span></button>
     <button type="button" class="tile" data-why="3"><b>Buttons</b><span>Green approves. Red refuses at once.</span></button>
     <button type="button" class="tile" data-why="4"><b>True random numbers</b><span>Secrets come from the chip's own generator.</span></button>
     <button type="button" class="tile" data-why="5"><b>USB, no driver</b><span>The board talks straight to a web page.</span></button>
+  </div>
+
   </div>
 
   <h2 class="group">With real boards: six steps</h2>
