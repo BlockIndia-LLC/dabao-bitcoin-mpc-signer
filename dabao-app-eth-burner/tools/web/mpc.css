@@ -413,3 +413,11 @@ button.demobtn:hover { filter: brightness(1.08); }
 @keyframes tiles-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (max-width: 760px) { .tileswitch button { grid-template-columns: 1fr; padding: 12px; } .tileswitch button i { grid-row: auto; width: 30px; height: 30px; } .tileswitch button small { display: none; } }
 @media (prefers-reduced-motion: reduce) { .tileswitch .tabbar, .tilestack .tiles:not(.off) { transition: none; animation: none; } }
+
+/* tabs and tiles are one card: the chosen tab opens into the panel below it */
+.tileswitch { --stack: color-mix(in srgb, var(--accent) 7%, var(--panel)); margin-bottom: 0; border-bottom: 0; border-radius: 14px 14px 0 0; background: var(--inset); }
+.tileswitch button { border-bottom: 1px solid var(--line); }
+.tileswitch button.on { background: var(--stack); border-bottom-color: transparent; }
+.tileswitch .tabbar { top: 0; bottom: auto; }
+.tilestack { margin: 0 0 22px; padding: 16px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 14px 14px; background: color-mix(in srgb, var(--accent) 7%, var(--panel)); }
+.tilestack .tile { background: var(--panel); }
