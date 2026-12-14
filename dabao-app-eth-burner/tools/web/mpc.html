@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self' https://mempool.space https://blockstream.info wss://nos.lol wss://relay.primal.net; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Seedless Remote MPC signer for Dabao: one key, three shares, any two sign</title>
-<meta name="description" content="Split one signing key between Dabao boards and this browser. Any two sign together; the whole key never exists anywhere.">
+<title>Seedless Remote MPC signer for Dabao: a Bitcoin signer with no seed phrase</title>
+<meta name="description" content="A Bitcoin signer with no seed phrase, for Dabao boards. One key is split into three shares; any two sign together, and the whole key never exists anywhere. Test network only.">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="mpc.css">
@@ -25,24 +25,99 @@
 <main>
   <div id="prompt" class="prompt" hidden></div>
 
-  <section>
-    <h2>A wallet with no seed phrase</h2>
-    <p>One signing key is split into shares. Each share lives in a different place: a Dabao board, a second board, this browser. <b>Any two shares sign together. One share alone can do nothing.</b></p>
-    <p class="note">The whole key never exists anywhere, not even while it is being created, so there is nothing to write down and nothing a thief can copy from one place. The signature that comes out is an ordinary one (Schnorr, BIP-340, the kind Bitcoin Taproot uses).</p>
+  <section class="hero">
+    <div class="herohead">
+      <h1>A Bitcoin signer with no seed phrase</h1>
+      <button type="button" id="b-demo-open" class="demobtn"><b>See how it works</b><span>1 minute, no boards needed</span></button>
+    </div>
+    <p class="lead">One signing key is split into three shares, kept in three places. <b>Any two sign together, even from two different places. One alone can do nothing.</b></p>
+    <p class="more-in">The whole key never exists anywhere, not even while it is being created, so there is nothing to write down and nothing a thief can copy from one place. The signature that comes out is an ordinary one (Schnorr, BIP-340, the kind Bitcoin Taproot uses).</p>
+    <p class="note pitch">Built for Bitcoin, on open hardware. It is the Bitcoin counterpart to the <a href="https://github.com/btchip/ethereum-app" target="_blank" rel="noopener">Universal Ethereum Signer</a> this project grew from. Test network only; not audited.</p>
+    <p class="note proof">It works on real hardware. Two Dabao boards signed <a href="https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1" target="_blank" rel="noopener">this Bitcoin Testnet4 payment</a>; neither one held the whole key.</p>
   </section>
 
-  <section>
-    <h2>1. Who holds a share</h2>
+  <div class="tileswitch" role="tablist" aria-label="Proof, reasons and board features">
+    <button type="button" role="tab" class="on" aria-selected="true" data-set="why">Why the Dabao</button>
+    <button type="button" role="tab" aria-selected="false" data-set="board">On the board</button>
+    <button type="button" role="tab" aria-selected="false" data-set="proof">Proof</button>
+  </div>
+  <div class="tilestack">
+  <div class="tiles proofs off" data-set="proof">
+    <a class="proofcard" href="https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1" target="_blank" rel="noopener"><small>Bitcoin Testnet4</small><b>Key rotation payment</b><span>Signed by two boards</span></a>
+    <a class="proofcard" href="https://mempool.space/signet/tx/9b02cf48df4a29c5dca6679c475d9a23a311790e3cce49ae079cfe90148a7fb8" target="_blank" rel="noopener"><small>Bitcoin Signet</small><b>Confirmed payment</b><span>Two of three shares signed</span></a>
+    <a class="proofcard" href="https://njump.me/note1ytcul58ycnc0jrj96mu36tt6y5kddz2nqyrkre28ksu0jh8umfwq6j5qqh" target="_blank" rel="noopener"><small>Nostr</small><b>Public note</b><span>Signed by two boards</span></a>
+    <a class="proofcard" href="https://github.com/betrusted-io/xous-core/issues/1039" target="_blank" rel="noopener"><small>GitHub</small><b>Driver bug report</b><span>Found here, sent upstream</span></a>
+  </div>
+  <div class="tiles" data-set="why">
+    <button type="button" class="tile" data-why="0"><b>Shares sealed in the chip</b><span>Each share stays in its own board. The whole key is never in one place.</span></button>
+    <button type="button" class="tile" data-why="1"><b>Key walled off by the MMU</b><span>The chip's MMU keeps the signing program sealed from everything else. Only it can sign.</span></button>
+    <button type="button" class="tile" data-why="2"><b>Three BIO cores</b><span>Touch pad, display and status light, each on its own core, at the same time.</span></button>
+    <button type="button" class="tile" data-why="3"><b>Open silicon</b><span>A co-signer's board can be checked, not only trusted.</span></button>
+  </div>
+  <div class="tiles six off" data-set="board">
+    <button type="button" class="tile" data-why="0"><b>Touch pad</b><span>A bare pad is the yes. Nothing signs without a fingertip.</span></button>
+    <button type="button" class="tile" data-why="1"><b>Display</b><span>The board shows the request itself before it asks.</span></button>
+    <button type="button" class="tile" data-why="2"><b>Status light</b><span>Blue, amber, green, red: what the board is doing.</span></button>
+    <button type="button" class="tile" data-why="3"><b>Buttons</b><span>Green approves. Red refuses at once.</span></button>
+    <button type="button" class="tile" data-why="4"><b>True random numbers</b><span>Secrets come from the chip's own generator.</span></button>
+    <button type="button" class="tile" data-why="5"><b>MMU isolation</b><span>Plug in, no driver. The MMU keeps the USB side away from the key.</span></button>
+  </div>
+
+  </div>
+
+  <h2 class="group">With real boards: six steps</h2>
+  <nav id="stepbar" class="stepbar" aria-label="Steps">
+    <a href="#s1" data-step="1"><b>1</b><span>Boards</span></a>
+    <a href="#s2" data-step="2"><b>2</b><span>Key</span></a>
+    <a href="#s3" data-step="3"><b>3</b><span>Sign</span></a>
+    <a href="#s4" data-step="4"><b>4</b><span>Remote</span></a>
+    <a href="#s5" data-step="5"><b>5</b><span>Bitcoin</span></a>
+    <a href="#s6" data-step="6"><b>6</b><span>Key rotation</span></a>
+  </nav>
+
+  <section id="s1" class="stepbox" data-n="1">
+    <h2>Who holds a share</h2>
     <div id="parties" class="parties"></div>
     <button id="b-add">Add a Dabao board</button>
     <button id="b-refresh" class="quiet">Read again</button>
     <p id="add-msg" class="bad" hidden></p>
     <p id="agree" class="note"></p>
-    <p class="note">A board needs the <a href="#firmware">Seedless Remote MPC signer firmware</a>. Close other tabs that talk to the board, such as the Workbench, first. This browser's share is kept in this browser's storage for this site: it is not sealed in a chip like a board's share, and clearing site data deletes it. Boards look alike: the share number is what tells them apart, so a sticker with its share number on each board helps.</p>
+    <details class="more">
+      <summary>More about this</summary>
+      <p class="note">A board needs the <a href="#firmware">Seedless Remote MPC signer firmware</a>. Close other tabs that talk to the board, such as the Workbench, first. This browser's share is kept in this browser's storage for this site: it is not sealed in a chip like a board's share, and clearing site data deletes it. Boards look alike: the share number is what tells them apart, so a sticker with its share number on each board helps.</p>
+    </details>
   </section>
 
-  <section id="remote">
-    <h2>A signer in another place <span class="tag">optional</span></h2>
+  <section id="s2" class="stepbox" data-n="2">
+    <details id="keygen-box" class="step" open>
+      <summary><h2>Create a shared key</h2> <span id="keygen-sum" class="note"></span></summary>
+      <p class="lockmsg note"></p>
+      <div class="body">
+        <p>Every party listed above gets one share of a new key. Any two of them will be able to sign.</p>
+        <div class="warn">This replaces the share each party holds now. A key that loses two of its shares is gone for good.</div>
+        <button id="b-keygen">Create a new shared key</button>
+        <div id="keygen-out" class="out"></div>
+      </div>
+    </details>
+  </section>
+
+  <section id="s3" class="stepbox" data-n="3">
+    <h2>Sign with two shares</h2>
+    <p class="lockmsg note"></p>
+    <div class="body">
+      <p>Pick the two parties that sign. A board asks for a touch; this browser signs because you clicked.</p>
+      <div id="signers" class="signers"></div>
+      <p class="boardhint"><b>Look at the board.</b> A board with a light turns it amber while it waits for you, then green when approved or red when not. A board with a display shows the request first: the green button approves, the red one refuses. A bare board approves with a fingertip on pad PB1.</p>
+      <label class="note" for="msg">Message</label>
+      <input type="text" id="msg" value="Hello from a key that was never in one place" maxlength="200">
+      <button id="b-sign">Sign</button>
+      <div id="sign-out" class="out"></div>
+    </div>
+  </section>
+
+  <section id="s4" class="stepbox" data-n="4">
+    <details id="remote-box" class="step" open>
+    <summary><h2>Sign from another place</h2></summary>
     <div id="far-host">
       <p>The two shares that sign do not have to be in one room. If someone else holds a share of this key on their own board, invite them: their board stays with them, and nothing is signed until they read the request on their own screen and approve it.</p>
       <button id="b-invite" class="quiet">Invite a signer in another place</button>
@@ -81,68 +156,220 @@
       </table>
     </details>
     <p class="note">The two pages talk through public Nostr relays (nos.lol and relay.primal.net). Every note is encrypted with a key from the link, so a relay cannot read or forge one; it can only delay or drop it, and it sees each side's network address. Both pages must stay open, and each board must stay plugged in, until the signature is done. Creating a key still happens with all its parties at one computer.</p>
-  </section>
-
-  <section>
-    <details id="keygen-box" class="step" open>
-      <summary><h2>2. Create a shared key</h2> <span id="keygen-sum" class="note"></span></summary>
-      <p>Every party listed above gets one share of a new key. Any two of them will be able to sign.</p>
-      <div class="warn">This replaces the share each party holds now. A key that loses two of its shares is gone for good.</div>
-      <button id="b-keygen">Create a new shared key</button>
-      <div id="keygen-out" class="out"></div>
     </details>
   </section>
 
-  <section>
-    <h2>3. Sign with two shares</h2>
-    <p>Pick the two parties that sign. A board asks for a touch; this browser signs because you clicked.</p>
-    <div id="signers" class="signers"></div>
-    <label class="note" for="msg">Message</label>
-    <input type="text" id="msg" value="Hello from a key that was never in one place" maxlength="200">
-    <button id="b-sign">Sign</button>
-    <div id="sign-out" class="out"></div>
+  <section id="s5" class="stepbox" data-n="5">
+    <h2>Prove it on Bitcoin's test network</h2>
+    <p class="lockmsg note"></p>
+    <div class="body">
+      <p>The shared key has an ordinary Bitcoin address. Send it free test coins, then spend them with two shares: the Bitcoin network itself checks the signature.</p>
+      <dl class="kv">
+        <dt>Network</dt>
+        <dd><select id="net"><option value="signet">Signet</option><option value="testnet4">Testnet4</option></select></dd>
+        <dt>Address</dt>
+        <dd><code id="btc-addr">create a key first</code></dd>
+        <dt>Coins</dt>
+        <dd id="btc-coins">not checked yet</dd>
+        <dt>Free test coins</dt>
+        <dd><a id="btc-faucet" href="https://signetfaucet.com/" target="_blank" rel="noopener">signetfaucet.com</a></dd>
+      </dl>
+      <label class="note" for="btc-note">A note to write into the transaction, for everyone to read</label>
+      <input type="text" id="btc-note" value="Signed by 2 of 3 Dabao shares" maxlength="60">
+      <button id="b-btc-check" class="quiet">Check for coins</button>
+      <button id="b-btc-send">Sign and send a test transaction</button>
+      <div id="btc-out" class="out"></div>
+      <details class="more">
+        <summary>More about this</summary>
+        <p class="note">Test coins are free and worth nothing. Get some from a faucet (a site that gives them away) by pasting the address there, then check here. Faucets come and go; any faucet for the chosen network that accepts a <code>tb1p</code> address will do. This is test money only: do not send real bitcoin to this address.</p>
+        <p class="note">The two parties ticked in step 3 sign. The transaction sends the coins back to the same address, minus the network fee, and anyone can look it up. To look up coins and to send, this page talks to mempool.space, or to blockstream.info if that one can't be reached; the service learns the address and the transaction, which are public anyway. Boards need firmware 0.10.0 for this step.</p>
+      </details>
+    </div>
   </section>
 
-  <section>
-    <h2>4. Prove it on Bitcoin's test network</h2>
-    <p>The shared key has an ordinary Bitcoin Taproot address. Send it some free test coins, then spend them with two shares: the Bitcoin network itself checks the signature, and anyone can look the transaction up.</p>
-    <dl class="kv">
-      <dt>Network</dt>
-      <dd><select id="net"><option value="signet">Signet</option><option value="testnet4">Testnet4</option></select></dd>
-      <dt>Address</dt>
-      <dd><code id="btc-addr">create a key first</code></dd>
-      <dt>Coins</dt>
-      <dd id="btc-coins">not checked yet</dd>
-    </dl>
-    <p class="note">Test coins are free and worth nothing. Get some from a faucet (a site that gives them away: <a id="btc-faucet" href="https://signetfaucet.com/" target="_blank" rel="noopener">signetfaucet.com</a>) by pasting the address there, then check here. Faucets come and go; any faucet for the chosen network that accepts a <code>tb1p</code> address will do. This is test money only: do not send real bitcoin to this address.</p>
-    <label class="note" for="btc-note">A note to write into the transaction, for everyone to read</label>
-    <input type="text" id="btc-note" value="Signed by 2 of 3 Dabao shares" maxlength="60">
-    <button id="b-btc-check" class="quiet">Check for coins</button>
-    <button id="b-btc-send">Sign and send a test transaction</button>
-    <div id="btc-out" class="out"></div>
-    <p class="note">The two parties ticked in step 3 sign. The transaction sends the coins back to the same address, minus the network fee. To look up coins and to send, this page talks to mempool.space, or to blockstream.info if that one can't be reached; the service learns the address and the transaction, which are public anyway. Boards need firmware 0.10.0 for this step.</p>
+  <section id="s6" class="stepbox" data-n="6">
+    <h2>Key rotation: change to a new key</h2>
+    <p class="lockmsg note"></p>
+    <div class="body">
+      <p>Replace a key that has been in use for a long time with a fresh one. Neither key is ever in one place.</p>
+      <dl class="kv">
+        <dt>Next key</dt>
+        <dd><code id="rot-key">none yet</code></dd>
+        <dt>Its address</dt>
+        <dd><code id="rot-addr">none yet</code></dd>
+      </dl>
+      <div id="rot-state" class="note"></div>
+      <p class="boardhint"><b>Look at the board.</b> A board with a light turns it amber while it waits for you at each part, then green when approved or red when not. A board with a display shows the request first: the green button approves, the red one refuses. A bare board approves with a fingertip on pad PB1.</p>
+      <ol class="rot">
+        <li id="rot-a"><div><b>Create the next key.</b> Every party stores a share of it. The key in use is not touched and still signs.</div>
+          <button id="b-rot-new">Create the next key</button></li>
+        <li id="rot-b"><div><b>Test it.</b> The two parties ticked in step 3 sign a test message with the next key.</div>
+          <button id="b-rot-test" class="quiet">Test the next key</button></li>
+        <li id="rot-c"><div><b>Move the coins.</b> The coins of step 5 go to the next key's address. The key in use signs, once per coin.</div>
+          <button id="b-rot-move">Move the coins to the next key</button></li>
+        <li id="rot-d" class="danger"><div><b>Switch, and erase the old key.</b> Every party makes the next key the one in use and erases its share of the old key.
+          <span class="warn">This cannot be undone. Whatever the old key still controls is lost with it: coins left at its address on any network, and its Nostr account (the optional public note), which does not move to the new key.</span></div>
+          <button id="b-rot-use">Use the next key and erase the old one</button></li>
+      </ol>
+      <div id="rot-out" class="out"></div>
+      <details class="more">
+        <summary>More about this</summary>
+        <p class="note">The parties make the next key beside the one in use, try it, move the coins to it, and only then let go of the old one. A board with a display shows the amount going to <i>this board's next key</i>. All parties must be at this computer, as for creating a key. Boards need firmware 0.14.0, which keeps two shares side by side. Moving coins takes up to 8 coins at a time.</p>
+      </details>
+    </div>
+    <details class="more" id="bip360">
+      <summary>What comes next: a new key that stays hidden (Bitcoin proposal BIP-360)</summary>
+      <p class="note"><b>Today.</b> The kind of address this page uses (Taproot) shows the public half of the key to everyone from the moment coins arrive. Key rotation limits how long that matters: a key holds coins for a while, and after the rotation it is empty for good.</p>
+      <p class="note"><b>What the proposal changes.</b> <a href="https://bips.dev/360/" target="_blank" rel="noopener">BIP-360</a> proposes a new kind of Bitcoin address that shows only a fingerprint of the key. The public key stays hidden until the coins are spent. With it, every key rotation would move the coins to a key that nobody has seen yet. That matters most against a future quantum computer, which needs a public key to start from.</p>
+      <p class="note"><b>Where it stands.</b> BIP-360 is a draft. It is not part of Bitcoin today, and this page does not use it. Two limits would remain even with it: the key is shown at the moment of spending, and the signature is still the kind Bitcoin uses now, which is not quantum-safe. Not built or tested here; it is the step we would take next.</p>
+    </details>
   </section>
 
-  <section id="note">
-    <h2>5. Post a public note as this key <span class="tag">Nostr</span></h2>
-    <p>The same split key is also an account on Nostr, an open network for short public posts. A note goes out only when two shares sign it, so nobody holds this account's whole key: not you, and not this page.</p>
-    <dl class="kv">
-      <dt>Account</dt>
-      <dd><code id="nostr-npub">create a key first</code></dd>
-    </dl>
-    <label class="note" for="nostr-text">The note. It is public, and it cannot be taken back.</label>
-    <input type="text" id="nostr-text" value="Signed by 2 of 3 shares of a key that never existed in one place. Dabao, Seedless Remote MPC signer." maxlength="280">
-    <button id="b-nostr">Sign and post the note</button>
-    <div id="nostr-out" class="out"></div>
-    <p class="note">The two parties ticked in step 3 sign. The note goes to the relays nos.lol and relay.primal.net, which learn the account, the note and your network address. This is one key used two ways: the Bitcoin address in step 4 comes from an adjusted form of it, so a signature for one is no use for the other, but anyone can work out that the account and the address belong together, and the same shares control both. A separate key for each is the next step. Use it for test posts only.</p>
+  <div id="step-nav" class="step-nav">
+    <button id="b-step-back" class="quiet">Back</button>
+    <span id="step-count" class="note"></span>
+    <button id="b-step-next">Next</button>
+  </div>
+
+  <section id="note-sec" class="extra">
+    <details id="note-box" class="step">
+    <summary><h2>Post a public note as this key <span class="tag">optional</span></h2></summary>
+    <p class="lockmsg note"></p>
+    <div class="body">
+      <p>The same split key is also an account on Nostr, an open network for short public posts. A note goes out only when two shares sign it.</p>
+      <dl class="kv">
+        <dt>Account</dt>
+        <dd><code id="nostr-npub">create a key first</code></dd>
+      </dl>
+      <label class="note" for="nostr-text">The note. It is public, and it cannot be taken back.</label>
+      <input type="text" id="nostr-text" value="Signed by 2 of 3 shares of a key that never existed in one place. Dabao, Seedless Remote MPC signer." maxlength="280">
+      <button id="b-nostr">Sign and post the note</button>
+      <div id="nostr-out" class="out"></div>
+      <details class="more">
+        <summary>More about this</summary>
+        <p class="note">Nobody holds this account's whole key: not you, and not this page. The two parties picked in step 3 sign. The note goes to the relays nos.lol and relay.primal.net, which learn the account, the note and your network address. This is one key used two ways: the Bitcoin address in step 5 comes from an adjusted form of it, so a signature for one is no use for the other, but anyone can work out that the account and the address belong together, and the same shares control both. A separate key for each is the next step. Use it for test posts only.</p>
+      </details>
+    </div>
+    </details>
   </section>
+
+  <section id="log-sec">
+    <details id="log-box" class="step">
+      <summary><h2>What happened <span class="tag">log</span></h2></summary>
+      <div id="log" class="out log"></div>
+    </details>
+  </section>
+
+  <h2 class="group">About this project</h2>
+
+  <dialog id="demo-box" class="whydlg demodlg" aria-labelledby="demo-kicker">
+    <div class="whyhead"><span id="demo-kicker" class="kicker">How it works</span><span class="whycount">A walkthrough in this page. No boards needed.</span><button type="button" id="demo-close" class="whyclose" aria-label="Close">&times;</button></div>
+    <div class="whybody">
+    <div id="demo-stage" class="stage">
+      <ol id="demo-scenes" class="scenes"><li>Make the key</li><li>Two sign</li><li>One can't</li><li>Rotate the key</li></ol>
+      <p id="demo-caption" class="stage-caption"></p>
+      <svg id="demo-pic" class="pic" viewBox="0 0 720 286" role="img" aria-label="Two boards and this browser, each holding a share, and the message they sign"></svg>
+      <div class="stage-go">
+        <button id="b-demo-back" class="quiet" hidden>Back</button>
+        <button id="b-demo">Start the demo</button>
+        <button id="b-demo-next" hidden>Next</button>
+        <span id="demo-count" class="note"></span>
+      </div>
+      <p class="note">No boards needed: in this demo the page plays all three parts, with the same code the boards run. It runs for real each time you start it, and nothing is stored. With real hardware, each board's owner approves with a touch.</p>
+      <details class="more">
+        <summary>Show the technical details of this scene</summary>
+        <ol id="demo-lines" class="checks"></ol>
+      </details>
+    </div>
+    </div>
+  </dialog>
+
+  <dialog id="why-dialog" class="whydlg" aria-labelledby="why-kicker">
+    <div class="whyhead"><span id="why-kicker">Why the Dabao</span><span id="why-count" class="whycount"></span><button type="button" id="why-close" class="whyclose" aria-label="Close">&times;</button></div>
+    <div class="whybody">
+      <article class="whycard" data-set="why" data-why="0">
+        <h2>Shares sealed in the chip</h2>
+        <p>Each board keeps its share in the chip's own keystore, and stores or uses it only after a touch. No device ever holds the whole key.</p>
+      </article>
+      <article class="whycard" data-set="why" data-why="1">
+        <h2>The chip's MMU walls off the key</h2>
+        <p>The firmware is two separate programs. The <i>front desk</i> talks to the computer over USB. The <i>approver</i> holds the share, reads the touch pad and signs. The chip's MMU keeps their memory apart, and the chip's key storage accepts one connection only, which the approver takes at start-up: the front desk is refused. So if the USB-facing code were ever taken over, it could only ask; a signature still waits for a touch.</p>
+        <svg class="arch" viewBox="0 0 720 196" role="img" aria-label="The computer talks over USB to the front desk. A wall kept by the chip's MMU separates the front desk from the approver. Only the approver reaches the key storage; the front desk is refused.">
+          <rect class="box" x="6" y="58" width="118" height="64" rx="10"/><text class="t" x="65" y="86">Computer</text><text class="s" x="65" y="104">not trusted</text>
+          <path class="wire" d="M124 90H184"/><path class="head" d="M184 90l-9-5v10z"/><text class="s" x="154" y="80">USB</text>
+          <rect class="box" x="184" y="48" width="150" height="84" rx="10"/><text class="t" x="259" y="80">Front desk</text><text class="s" x="259" y="98">reads requests</text><text class="s" x="259" y="114">can only ask</text>
+          <path class="wall" d="M366 30V182"/><text class="w" x="366" y="8">MMU wall</text>
+          <path class="wire" d="M334 90H398"/><path class="head" d="M398 90l-9-5v10z"/>
+          <rect class="box good" x="398" y="48" width="150" height="84" rx="10"/><text class="t" x="473" y="80">Approver</text><text class="s" x="473" y="98">waits for a touch</text><text class="s" x="473" y="114">then signs</text>
+          <path class="wire ok" d="M548 90H596"/><path class="head ok" d="M596 90l-9-5v10z"/>
+          <rect class="box good" x="596" y="48" width="118" height="84" rx="10"/><text class="t" x="655" y="80">Key storage</text><text class="s" x="655" y="98">the share</text><text class="s" x="655" y="114">one connection</text>
+          <path class="wire no" d="M259 132V168H655V140"/><path class="head no" d="M655 132l-5 9h10z"/><text class="n" x="457" y="162">refused</text><path class="cross" d="M344 160l14 14M358 160l-14 14"/>
+        </svg>
+        <p class="ours"><b>What is ours.</b> The wall comes with the chip. Splitting the signer into two programs and locking the key storage to one of them is this project's work: on a standard board image, the key storage accepts any program.</p>
+      </article>
+      <article class="whycard" data-set="why" data-why="2">
+        <h2>BIO cores</h2>
+        <p>The touch pad, the display and the status light each run on their own BIO core, at the same time.</p>
+        <span class="note">Running three at once exposed a typing mistake in a driver of the open-source operating system (<code>0xb0111</code> where <code>0b0111</code> is meant): a mistake in software, not in the chip. The firmware works around it, and it is <a href="https://github.com/betrusted-io/xous-core/issues/1039" target="_blank" rel="noopener">reported upstream</a>.</span>
+      </article>
+      <article class="whycard" data-set="why" data-why="3">
+        <h2>Open silicon</h2>
+        <p>With a shared key you also rely on your co-signer's board. This chip's design is published and its bootloader can be rebuilt and matched, so that board can be checked, not only trusted.</p>
+      </article>
+      <article class="whycard" data-set="board" data-why="0">
+        <h2>Touch pad</h2>
+        <p>A bare pad on the board, pin PB1, is the "yes". No part is added: a BIO core measures how long the pad takes to charge, and a fingertip makes that longer.</p>
+        <p>A request waits up to 15 seconds for the touch. A finger that is already resting on the pad approves nothing: it has to leave and come back.</p>
+      </article>
+      <article class="whycard" data-set="board" data-why="1">
+        <h2>Display</h2>
+        <p>A small 240 x 240 display, driven by one BIO core, shows every request before the board asks for a touch. What it shows is worked out by the board, not taken from the computer.</p>
+        <p>For a Bitcoin payment it shows each address in full and the fee. If the request does not match what is to be signed, or cannot be shown, the board refuses and does not ask for a touch.</p>
+      </article>
+      <article class="whycard" data-set="board" data-why="2">
+        <h2>Status light</h2>
+        <p>One coloured light, driven by its own BIO core, tells you what the board is doing from across the desk. It works with or without the display.</p>
+        <ul class="lights">
+          <li><i class="dot blue"></i><b>Blue</b><span>idle</span></li>
+          <li><i class="dot amber"></i><b>Amber</b><span>waiting for a touch</span></li>
+          <li><i class="dot green"></i><b>Green</b><span>done: approved, signed or stored</span></li>
+          <li><i class="dot red"></i><b>Red</b><span>not approved, or something failed</span></li>
+        </ul>
+        <p class="note">Green and red last five seconds, then the light is blue again, so an old green never looks like a new approval.</p>
+      </article>
+      <article class="whycard" data-set="board" data-why="3">
+        <h2>Buttons</h2>
+        <ul class="lights">
+          <li><i class="dot green"></i><b>Green button</b><span>approves</span></li>
+          <li><i class="dot red"></i><b>Red button</b><span>refuses at once, with no 15 second wait</span></li>
+          <li><i class="dot plain"></i><b>Joystick</b><span>moves a long request up and down, one line at a time</span></li>
+        </ul>
+        <p><b>Read to the end.</b> A request longer than the display cannot be approved until its last line has been shown.</p>
+        <p><b>A held button does nothing.</b> A button counts only after the board has seen it released, so a shorted wire approves nothing.</p>
+      </article>
+      <article class="whycard" data-set="board" data-why="4">
+        <h2>True random numbers</h2>
+        <p>A board's share of the key, and the one-time secret numbers each signature needs, come from the chip's own hardware random number generator.</p>
+        <p>They are made inside the board and are not supplied by the computer or the web page.</p>
+      </article>
+      <article class="whycard" data-set="board" data-why="5">
+        <h2>MMU isolation: no driver, and no way to the key</h2>
+        <p><b>Nothing to install.</b> The board appears to the computer as a plain USB device that Chrome or Edge can talk to directly (WebHID). Plug in the board, open this page, and choose the board.</p>
+        <p><b>USB is the risky side.</b> Whatever a computer sends arrives here first, so this is where an attack would start. On the board, one small program, the <i>front desk</i>, does all the USB work and nothing else. It holds no share and cannot sign.</p>
+        <p><b>What we added.</b> The signer this project started from was a single program. We split it in two, so the chip's MMU wall stands between USB and the key, and we locked the chip's key storage to the other program. At every start the board tests this itself: the front desk tries to open the key storage, and is refused.</p>
+        <p class="note">The page only carries messages between the boards. It checks every signature itself.</p>
+      </article>
+    </div>
+    <div class="whyfoot"><button type="button" id="why-prev" class="quiet">Back</button><button type="button" id="why-next">Next</button></div>
+  </dialog>
 
   <section id="firmware">
-    <h2>The Seedless Remote MPC signer firmware <span class="tag">optional</span></h2>
-    <p class="note">You do not need this to try the page: the demo below runs without boards. To hold shares in real boards you need two Dabao boards, each with this firmware. You can <a href="https://github.com/BlockIndia-LLC/ethereum-app/tree/mpc-signer/dabao-app-eth-burner" rel="noopener">build it from source</a>, or use the three ready-made files. There are two builds. A board with a small display wired to it takes 0.11.0 and shows what it is asked to sign before you touch it. A board without a display takes 0.10.0. The two sign together.</p>
+    <details class="step">
+    <summary><h2>The firmware for the boards</h2></summary>
+    <p class="note">You do not need this to try the page: the demo at the top runs without boards. To hold shares in real boards you need two Dabao boards, each with this firmware. You can <a href="https://github.com/BlockIndia-LLC/ethereum-app/tree/mpc-signer/dabao-app-eth-burner" rel="noopener">build it from source</a>, or use the three ready-made files. There are two builds of firmware 0.14.0. A board with a small display wired to it shows what it is asked to sign before you touch it. A board without a display signs on a touch alone. The two sign together. Key rotation (step 6) needs 0.14.0 on every board; the older builds 0.11.0 and 0.10.0 do everything else.</p>
     <p class="warn"><b>Installing this changes your board for good.</b> The files are signed with the public developer key. A Baochip-1x that boots a developer image erases its factory secrets and counts itself, permanently, as a developer device. It also replaces the firmware that is on the board now. This build does MPC signing only.</p>
     <ol class="steps">
-      <li>Download <code>loader.uf2</code>, <code>xous.uf2</code> and <code>apps.uf2</code> of one build: <a href="https://github.com/BlockIndia-LLC/ethereum-app/releases/tag/shared-key-v0.10.0" rel="noopener">0.10.0, for a board without a display</a>, or <a href="https://github.com/BlockIndia-LLC/ethereum-app/releases/tag/shared-key-v0.11.0" rel="noopener">0.11.0, for a board with one</a> (a Waveshare Pico-LCD-1.3 on eight wires; the release says which).</li>
+      <li>Download <code>loader.uf2</code>, <code>xous.uf2</code> and <code>apps.uf2</code> of one build: <a href="https://github.com/BlockIndia-LLC/ethereum-app/releases/tag/shared-key-v0.14.0-plain" rel="noopener">0.14.0 for a board without a display</a>, or <a href="https://github.com/BlockIndia-LLC/ethereum-app/releases/tag/shared-key-v0.14.0-display" rel="noopener">0.14.0 for a board with one</a> (a Waveshare Pico-LCD-1.3 on eight wires; the release says which).</li>
       <li>Check them here before you use them:
       <div class="fwbox">
         <label class="drop"><input type="file" accept=".uf2" multiple><b>Drop the three files of one build here</b><span>or click to choose them</span></label>
@@ -154,37 +381,30 @@
       <li>Put the board in its bootloader: hold PROG, tap RESET, release PROG. A drive named BAOCHIP shows up.</li>
       <li>Copy the three files onto that drive, one at a time, in this order: loader, xous, apps.</li>
       <li>Tap PROG once to start it. Do the same after every time you plug the board in: while the BAOCHIP drive shows, the board is waiting, not signing.</li>
-      <li>Do the same for the second board, then click "Add a Dabao board" above, once for each board.</li>
+      <li>Do the same for the second board, then click "Add a Dabao board" in step 1, once for each board.</li>
     </ol>
     <p class="note">The check compares each file's fingerprint (SHA-256) with the published one, inside your browser; the files are not sent anywhere. It shows that your download is the published file, not that the file matches the source: these builds cannot be reproduced byte for byte yet.</p>
+    </details>
   </section>
 
   <section id="why-bitcoin">
-    <h2>Why Bitcoin, and not Ethereum?</h2>
+    <details class="step">
+    <summary><h2>Why Bitcoin, and not Ethereum?</h2></summary>
     <p>This project began as an Ethereum signer. The shared key went to Bitcoin because of the kind of signature each network accepts.</p>
     <p class="note">An ordinary Ethereum account accepts one kind of signature only, called ECDSA. Bitcoin Taproot and Nostr accept another kind, called Schnorr. The method used here to split a key (FROST) makes Schnorr signatures. So Bitcoin and Nostr take them as they are, and an ordinary Ethereum account does not.</p>
     <p class="note">A key can be split for ECDSA too, but that takes more rounds between the signers and much heavier mathematics, with more places to go wrong. Schnorr splits simply: simply enough to run on a small open chip, and to be checked there.</p>
     <p class="note">Ethereum is not ruled out. An Ethereum account can be a smart contract with its own rules, and such a contract can be made to accept a Schnorr signature. The same boards could then control it. That is not built.</p>
+    </details>
   </section>
 
   <section id="next">
-    <h2>What could come next <span class="tag">not built</span></h2>
+    <details class="step">
+    <summary><h2>What could come next <span class="tag">not built</span></h2></summary>
     <p>Today a lost share cannot be replaced: the key keeps working with the two shares that are left, but there is no way back to three. Two features would change that.</p>
     <p class="note"><b>Replace a lost share.</b> The two holders that are left help a new board to a share of the same key. The whole key is still never in one place, and the Bitcoin address and the Nostr account stay as they are. This does not cancel the lost share: a board that was stolen, not broken, still holds one.</p>
     <p class="note"><b>Renew all shares.</b> Every holder gets a new share of the same key, and the old shares stop working. That is what makes a stolen board's share useless, again with the same key and address.</p>
     <p class="note">Both are in the FROST library this signer already uses, so neither needs new cryptography. Neither has been tried here, in code or on a board.</p>
-  </section>
-
-  <section>
-    <h2>Try it without boards</h2>
-    <p>Three parties that all run in this page make a key and sign, with the same code the boards run. Nothing is stored.</p>
-    <button id="b-demo" class="quiet">Run the three-party demo</button>
-    <div id="demo-out" class="out"></div>
-  </section>
-
-  <section>
-    <h2>What happened</h2>
-    <div id="log" class="out log"></div>
+    </details>
   </section>
 </main>
 

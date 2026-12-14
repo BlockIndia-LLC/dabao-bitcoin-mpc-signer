@@ -14,7 +14,7 @@ import { Session, newSecret, RELAYS, eventId, bech32, publish } from "./nostr.js
 
 // ---------------------------------------------------------------- constants
 const VID = 0x1d50, PID = 0x6197, USAGE_PAGE = 0xff00, TYPE_CUSTOM = 0x02;
-const CMD = { VERSION: 2, STATUS: 16, K1: 17, K2: 18, K3: 19, S1: 20, S2: 21, PACKAGE: 22, COMBINE: 23 };
+const CMD = { VERSION: 2, STATUS: 16, K1: 17, K2: 18, K3: 19, S1: 20, S2: 21, PACKAGE: 22, COMBINE: 23, USE_NEXT: 24 };
 const ERRORS = { 1: "not approved", 2: "invalid request", 3: "unsupported", 4: "busy", 5: "internal error", 6: "not ready" };
 const TOUCH_MS = 21000;                         // the board waits 15 s for a touch
 // Where this browser keeps its share. "?slot=name" in the address picks a second, separate share on
@@ -60,14 +60,15 @@ export function cborDecode(b, i = 0) {
 }
 
 // The custom-CBOR request {1: command, 2: party number or bytes, 3: [bytes], 4: number of parties,
-// 5: 1 to sign for the key's Taproot output key}.
-function request(command, { id, data, parts, total, taproot, shown } = {}) {
+// 5: 1 to sign for the key's Taproot output key, 11: 1 for the party's next key, not the one in use}.
+function request(command, { id, data, parts, total, taproot, shown, next } = {}) {
   const m = new Map([[1, command]]);
   if (id !== undefined) m.set(2, id); else if (data) m.set(2, data);
   if (parts) m.set(3, parts);
   if (total) m.set(4, total);
   if (taproot) m.set(5, 1);
   if (shown) m.set(10, shown);                  // what `data` is made from, for a board with a display
+  if (next) m.set(11, 1);
   return Uint8Array.from(cborEncode(m));
 }
 
@@ -149,6 +150,8 @@ class Store {
 }
 
 let wasmModule = null;
+// For a test outside a browser: the bytes of mpc.wasm, read from a file.
+export async function useWasm(bytes) { wasmModule = await WebAssembly.compile(bytes); }
 async function loadWasm() {
   if (!wasmModule) {
     const bytes = await (await fetch("mpc.wasm")).arrayBuffer();
@@ -209,13 +212,28 @@ async function readStatus(p) {
   p.check = found ? found[3] : "";
   p.key = found ? m.get(8) : null;
   p.version = (await p.ask(request(CMD.VERSION))).get(5) ?? "";
+  // A next key, held beside the one in use (firmware 0.14.0). Older software does not know the
+  // question and answers it as the plain one: `twoKeys` is false for it.
+  p.next = null; p.twoKeys = false;
+  if (p.kind === "remote") return;
+  let n;
+  try { n = await p.ask(request(CMD.STATUS, { next: true })); } catch (e) { return; }
+  const text = n.get(6) ?? "";
+  p.twoKeys = /next share/.test(text);
+  const next = /holds next share (\d) of (\d), setup check (\w+)/.exec(text);
+  if (next) p.next = { share: Number(next[1]), of: Number(next[2]), check: next[3], key: n.get(8) };
 }
+export { readStatus };
 
 // A new key between `list` (2 or 3 parties); any two will sign. `turn(party, what)` runs just before a
 // party needs its owner (a touch on a board, the click already given for this page).
-export async function keygen(list, turn = () => {}) {
+// With `next`, every party keeps the share it holds and stores the new one beside it.
+export async function keygen(list, turn = () => {}, next = false) {
   const n = list.length;
   if (n < 2 || n > 3) throw new Error("a key is split between 2 or 3 parties");
+  // software that does not know of a next key would write the new share over the one it holds
+  const old = next && list.find(p => !p.twoKeys);
+  if (old) throw new Error(`${old.name} can't hold a next key: it needs firmware 0.14.0. Nothing was changed`);
   const others = i => list.map((_, j) => j).filter(j => j !== i);
   const published = [], sealed = [];
   for (let i = 0; i < n; i++) published.push((await list[i].ask(request(CMD.K1, { id: i + 1, total: n }))).get(8));
@@ -228,7 +246,7 @@ export async function keygen(list, turn = () => {}) {
     // each other party's sealed message for this one; this page can't open them
     const parts = others(i).map(j => tag(j + 1, sealed[j].find(p => p[0] === i + 1).subarray(1)));
     await turn(list[i], "store its share of the new key");
-    const m = await list[i].ask(request(CMD.K3, { parts }), TOUCH_MS);
+    const m = await list[i].ask(request(CMD.K3, { parts, next }), TOUCH_MS);
     keys.push(hex(m.get(8))); checks.push(m.get(6));
   }
   await turn(null);
@@ -240,10 +258,13 @@ export async function keygen(list, turn = () => {}) {
 // One signature by two parties that hold shares of the same key: for the key itself, or with
 // `taproot` for its Taproot output key (what a Bitcoin address of this key checks against).
 // One of the two may be in another place; `about` tells that party's page what the message is.
-export async function sign(a, b, message, turn = () => {}, taproot = false, about) {
+// With `next`, both sign with their share of the next key, not of the one in use.
+export async function sign(a, b, message, turn = () => {}, taproot = false, about, next = false) {
   const pair = a.kind === "remote" ? [b, a] : [a, b], commitments = [], shares = [];
   if (pair[0].kind === "remote") throw new Error("one of the two signers must be at this computer");
-  if (pair[0].share === pair[1].share) throw new Error(`both are share ${pair[0].share}: that is one share twice, and a signature needs two different shares`);
+  if (next && pair.some(p => !p.next)) throw new Error("both signers must hold a share of the next key");
+  const held = p => (next ? p.next : p);
+  if (held(pair[0]).share === held(pair[1]).share) throw new Error(`both are share ${held(pair[0]).share}: that is one share twice, and a signature needs two different shares`);
   const far = pair[1].kind === "remote";
   // A board with a display (firmware 0.11.0) is given what the message is made from: it works the
   // message out again and shows the words or the payment, not a fingerprint. Other parties ignore this.
@@ -251,7 +272,7 @@ export async function sign(a, b, message, turn = () => {}, taproot = false, abou
   // For a Bitcoin payment the board is given the transaction and the coins it spends, and shows the
   // amounts, where they go and the fee.
   let shown;
-  if (about?.nostr) shown = utf8(JSON.stringify([0, hex(pair[0].key.subarray(1)), about.nostr.created_at, 1, [], about.nostr.content]));
+  if (about?.nostr) shown = utf8(JSON.stringify([0, hex(held(pair[0]).key.subarray(1)), about.nostr.created_at, 1, [], about.nostr.content]));
   else if (about?.btc && about.btc.spent.every(c => c.script.length < 2 * 0xfd)) {
     const u64 = v => { v = BigInt(v); const o = []; for (let i = 0; i < 8; i++) { o.push(Number(v & 255n)); v >>= 8n; } return o; };
     shown = Uint8Array.from([...utf8("btc1"), about.btc.index, ...unhex(about.btc.tx),
@@ -259,21 +280,32 @@ export async function sign(a, b, message, turn = () => {}, taproot = false, abou
   }
   for (const p of pair) {
     await turn(p, "approve signing");
-    commitments.push(tag(p.share, (await p.ask(request(CMD.S1, { data: message, shown }), TOUCH_MS, about)).get(8)));
+    commitments.push(tag(held(p).share, (await p.ask(request(CMD.S1, { data: message, shown, next }), TOUCH_MS, about)).get(8)));
   }
   await turn(null);
   // the public arithmetic stays here when the other party is far away
   const pkg = (await pair[0].ask(request(CMD.PACKAGE, { data: message, parts: commitments }))).get(8);
-  for (const p of pair) shares.push(tag(p.share, (await p.ask(request(CMD.S2, { data: pkg, taproot }))).get(8)));
-  return (await pair[far ? 0 : 1].ask(request(CMD.COMBINE, { data: pkg, parts: shares, taproot }))).get(8);
+  for (const p of pair) shares.push(tag(held(p).share, (await p.ask(request(CMD.S2, { data: pkg, taproot, next }))).get(8)));
+  return (await pair[far ? 0 : 1].ask(request(CMD.COMBINE, { data: pkg, parts: shares, taproot, next }))).get(8);
+}
+
+// A party makes its next key the one in use and erases the share of the key that was. Its owner
+// approves: this cannot be undone.
+export async function useNext(p, turn = () => {}) {
+  await turn(p, "change to the next key and erase the old share");
+  const m = await p.ask(request(CMD.USE_NEXT), TOUCH_MS);
+  await turn(null);
+  return { key: hex(m.get(8)), check: m.get(6) };
 }
 
 // ---------------------------------------------------------------- the three-party demo (no boards)
-export async function demo(say = () => {}) {
+// `show` is told each thing as it happens, with its result, for a page that plays it back as scenes.
+export async function demo(say = () => {}, show = () => {}) {
   const parties = [];
   for (const name of ["Party 1", "Party 2", "Party 3"]) parties.push(await PageParty.create(name, null));
   const yes = p => { p?.approve(); };
   const { key, check } = await keygen(parties, yes);
+  show({ scene: 1, kind: "key", key, check });
   say(`Key created. Public key ${key}; all three parties report the same ${check}.`);
   for (const p of parties) await readStatus(p);
   const message = utf8("any two will do");
@@ -283,12 +315,14 @@ export async function demo(say = () => {}) {
     const ok = await bip340Verify(unhex(key).subarray(1), message, signature);
     const changed = await bip340Verify(unhex(key).subarray(1), utf8("any two will do!"), signature);
     results.push(ok && !changed);
+    show({ scene: 2, kind: "pair", a: i, b: j, sig: hex(signature).slice(0, 16), ok, changed });
     say(`${parties[i].name} + ${parties[j].name}: signature ${hex(signature).slice(0, 24)}… ${ok ? "valid" : "NOT VALID"}; for a changed message: ${changed ? "ACCEPTED (wrong)" : "rejected"}.`);
   }
   const q = await taprootOutputKey(unhex(key).subarray(1));
   const forAddress = await sign(parties[0], parties[2], message, yes, true);
   const taprootOk = await bip340Verify(q, message, forAddress) && !(await bip340Verify(unhex(key).subarray(1), message, forAddress));
   results.push(taprootOk);
+  show({ scene: 2, kind: "address", address: p2trAddress(q), ok: taprootOk });
   say(`Bitcoin address of this key: ${p2trAddress(q)}. A signature for it: ${taprootOk ? "valid" : "NOT VALID"}.`);
   // one party alone, and a party that was not asked
   let alone = "refused";
@@ -297,13 +331,47 @@ export async function demo(say = () => {}) {
     await parties[0].ask(request(CMD.PACKAGE, { data: message, parts: [c] }));
     alone = "ACCEPTED (wrong)";
   } catch (e) { /* expected */ }
+  show({ scene: 3, kind: "alone", ok: alone === "refused" });
   say(`One share alone: ${alone}.`);
   let unasked = "refused";
   try { await parties[1].ask(request(CMD.S1, { data: message })); unasked = "SIGNED (wrong)"; } catch (e) { /* expected */ }
+  show({ scene: 3, kind: "unasked", ok: unasked === "refused" });
   say(`A party nobody approved: ${unasked}.`);
+  // changing keys: a next key beside the one in use, tried, then put in use
+  const rotated = await demoRotation(parties, key, yes, say, show);
+  results.push(rotated);
   const pass = results.every(Boolean) && alone === "refused" && unasked === "refused";
+  show({ scene: 4, kind: "end", ok: pass });
   say(pass ? "All checks passed." : "A CHECK FAILED.");
   return { pass, key, check, shares: parties.map(p => `${p.share} of ${p.of}`) };
+}
+
+// The three parties change to a new key: true if every check on the way holds.
+async function demoRotation(parties, oldKey, yes, say, show = () => {}) {
+  const message = utf8("a new key"), x = k => unhex(k).subarray(1);
+  const { key: newKey } = await keygen(parties, yes, true);
+  for (const p of parties) await readStatus(p);
+  const beside = newKey !== oldKey && parties.every(p => hex(p.key) === oldKey && p.next && hex(p.next.key) === newKey);
+  show({ scene: 4, kind: "next", ok: beside });
+  say(`A next key was created beside the one in use: ${beside ? "every party holds both" : "NOT HELD BY ALL"}.`);
+  const withOld = await sign(parties[0], parties[1], message, yes);
+  const withNew = await sign(parties[1], parties[2], message, yes, false, undefined, true);
+  const both = await bip340Verify(x(oldKey), message, withOld) && await bip340Verify(x(newKey), message, withNew)
+    && !(await bip340Verify(x(oldKey), message, withNew));
+  show({ scene: 4, kind: "both", ok: both });
+  say(`Before the change, each key signs for itself only: ${both ? "yes" : "NO"}.`);
+  for (const p of parties) await useNext(p, yes);
+  for (const p of parties) await readStatus(p);
+  const changed = parties.every(p => hex(p.key) === newKey && !p.next);
+  const after = await sign(parties[0], parties[2], message, yes);
+  const signs = await bip340Verify(x(newKey), message, after) && !(await bip340Verify(x(oldKey), message, after));
+  show({ scene: 4, kind: "switch", ok: changed && signs });
+  say(`After the change the new key is the one in use, and the old shares are erased: ${changed && signs ? "yes" : "NO"}.`);
+  let again = "refused";
+  try { await useNext(parties[0], yes); again = "ACCEPTED (wrong)"; } catch (e) { /* expected: there is no next key now */ }
+  show({ scene: 4, kind: "again", ok: again === "refused" });
+  say(`Changing keys with no next key: ${again}.`);
+  return beside && both && changed && signs && again === "refused";
 }
 
 // ---------------------------------------------------------------- the page
@@ -363,7 +431,30 @@ function out(id, text, cls) {
 
 function setState(state, text) { document.body.dataset.state = state; $("st").textContent = text; }
 
-// Shown while a board waits for its owner.
+// Shown while a board waits for its owner: which board, what for, and how long is left.
+const TOUCH_S = 15;                             // the board waits this long for a touch
+let promptTimer = null;
+function prompt(title, sub, colour, seconds) {
+  const box = $("prompt");
+  clearInterval(promptTimer);
+  box.textContent = "";
+  box.className = "prompt" + (colour ? ` c-${colour.toLowerCase()}` : "");
+  const words = el("div", "prompt-words");
+  words.append(el("div", "prompt-title", title), el("div", "prompt-sub", sub));
+  box.append(words);
+  if (seconds) {
+    const left = el("div", "prompt-secs", String(seconds)), bar = el("div", "prompt-bar");
+    bar.append(el("div"));
+    box.append(left, bar);
+    const end = Date.now() + seconds * 1000;
+    promptTimer = setInterval(() => {
+      if (box.hidden) { clearInterval(promptTimer); return; }
+      left.textContent = String(Math.max(0, Math.ceil((end - Date.now()) / 1000)));
+    }, 250);
+  }
+  box.hidden = false;
+}
+
 function turn(p, what) {
   const box = $("prompt");
   if (far?.role === "host" && far.flow) {
@@ -372,17 +463,89 @@ function turn(p, what) {
     else if (far.flow[2].state === "now") { flowSet(2, "done"); flowSet(3, "now"); }
   }
   if (p && p.kind === "board") {
-    box.textContent = `Touch now: ${label(p)}, plugged into this computer (${what})`;
-    box.hidden = false;
+    prompt(`Touch now: ${label(p)}`, `Plugged into this computer. To ${what}.`, nick(p), TOUCH_S);
     setState("touch", "Touch your board");
   } else if (p && p.kind === "remote") {
-    box.textContent = `Waiting for the other person to approve in their window: ${label(p)}`;
-    box.hidden = false;
+    prompt("Waiting for the other person", `They approve in their own window: ${label(p)}`, "", 0);
     setState("touch", "Waiting for the other person");
   } else {
     box.hidden = true;
     if (p) p.approve();                         // this page: the click that started this is the approval
   }
+}
+
+// ---------------------------------------------------------------- where the visitor is
+// The six steps with boards. A step that can't be done yet is folded to one line that says what
+// is missing; one that was done in this window is ticked. `did` is only what this window saw.
+const did = { sign: false, btc: false, note: false, rot: false };
+// One step is on screen at a time; the others wait beside it. Moving slides the new one in from
+// the side it comes from.
+let stepAt = 1;
+function showStep(n) {
+  n = Math.max(1, Math.min(6, n));
+  const from = n < stepAt ? "from-left" : n > stepAt ? "from-right" : "";
+  for (let k = 1; k <= 6; k++) {
+    const box = $(`s${k}`), tab = document.querySelector(`#stepbar a[data-step="${k}"]`);
+    box.classList.remove("from-left", "from-right");
+    box.classList.toggle("on", k === n);
+    tab.classList.toggle("current", k === n);
+    if (k === n) tab.setAttribute("aria-current", "step"); else tab.removeAttribute("aria-current");
+  }
+  if (from) $(`s${n}`).classList.add(from);
+  stepAt = n;
+  const name = k => document.querySelector(`#stepbar a[data-step="${k}"] span`).textContent;
+  $("b-step-back").hidden = n === 1;
+  $("b-step-next").hidden = n === 6;
+  if (n < 6) $("b-step-next").textContent = `Next: ${name(n + 1)}`;
+  $("step-count").textContent = `Step ${n} of 6`;
+}
+function renderSteps(list, holders, same) {
+  const local = here().length, guest = far?.role === "guest";
+  const needKey = "Create a shared key first (step 2).";
+  const steps = {
+    1: { done: local >= 2 },
+    2: { lock: !holders.length && local < 2 ? "Add a board first (step 1): a key needs 2 or 3 parties." : guest && !holders.length ? "A key is made where all its parties are: not from this window." : "", done: same },
+    3: { lock: holders.length < 2 ? needKey : "", done: did.sign },
+    4: { done: !!far?.peer },   // never locked: an invited signer answers from here
+    5: { lock: same ? "" : needKey, done: did.btc },
+    6: { lock: same ? "" : needKey, done: did.rot },
+  };
+  // The public note is an optional extra below the steps; it needs a key like the rest.
+  $("note-sec").classList.toggle("locked", !same);
+  $("note-sec").querySelector(".lockmsg").textContent = same ? "" : needKey;
+  for (const [n, st] of Object.entries(steps)) {
+    const box = $(`s${n}`), tab = document.querySelector(`#stepbar a[data-step="${n}"]`);
+    const state = st.lock ? "locked" : st.done ? "done" : "ready";
+    box.classList.toggle("locked", !!st.lock);
+    box.classList.toggle("done", state === "done");
+    const msg = box.querySelector(".lockmsg");
+    if (msg) msg.textContent = st.lock ?? "";
+    tab.className = state + (Number(n) === stepAt ? " current" : "");
+    tab.title = st.lock || (st.done ? "Done" : "Ready");
+  }
+}
+
+// A small drawing of a party for its card: a board in the colour its owner picked, or a browser
+// window, with the shares it holds. One in another place is drawn with a dashed outline.
+function deviceArt(p) {
+  const board = p.kind === "board" || (p.kind === "remote" && p.remoteKind !== "page"), W = 200, H = 124;
+  const svg = sv("svg", { class: `pic art${p.kind === "remote" ? " far" : ""}`, viewBox: "-14 -3 228 130", role: "img", "aria-label": board ? "A Dabao board" : "A browser window" });
+  if (board) {
+    svg.append(sv("rect", { class: "usb", x: -11, y: 46, width: 24, height: 32, rx: 4 }), sv("rect", { class: `pcb ${nick(p) ? "pcb-" + nick(p).toLowerCase() : ""}`, width: W, height: H, rx: 12 }));
+    for (const y of [8, H - 8]) for (let k = 0; k < 10; k++) svg.append(sv("circle", { class: "pin", cx: 19 + k * 18, cy: y, r: 3 }));
+    svg.append(sv("rect", { class: "soc", x: 22, y: 40, width: 44, height: 44, rx: 5 }));
+  } else {
+    svg.append(sv("rect", { class: "win", width: W, height: H, rx: 12 }), sv("line", { class: "winbar", x1: 0, y1: 24, x2: W, y2: 24 }));
+    for (let k = 0; k < 3; k++) svg.append(sv("circle", { class: "windot", cx: 16 + k * 14, cy: 12, r: 4 }));
+  }
+  const held = [...(p.share ? [[`s${p.share}`, `share ${p.share}`]] : []), ...(p.next ? [["next", "next share"]] : [])];
+  held.forEach(([cls, text], k) => {
+    const g = sv("g", { transform: `translate(${board ? 74 : 41},${(held.length > 1 ? 30 : 46) + k * 36})`, class: `piece ${cls}` });
+    g.append(sv("rect", { width: 118, height: 30, rx: 15 }), sv("circle", { class: "bow", cx: 18, cy: 15, r: 5.5 }), sv("path", { class: "bit", d: "M23.5 15h13M32 15v5M36.5 15v4" }), sv("text", { x: 76, y: 20 }, text));
+    svg.append(g);
+  });
+  if (!held.length) svg.append(sv("text", { class: "empty", x: board ? 133 : 100, y: 68 }, "no share"));
+  return svg;
 }
 
 function render() {
@@ -391,12 +554,13 @@ function render() {
   box.textContent = "";
   for (const p of list) {
     const card = el("div", "party" + (p.share ? ` has s${p.share}` : ""));
-    card.append(el("h3", "", label(p)), el("p", "where", `Share kept ${p.where}`));
+    card.append(deviceArt(p), el("h3", "", label(p)), el("p", "where", `Share kept ${p.where}`));
     const dl = el("dl");
     const row = (k, v, mono) => dl.append(el("dt", "", k), el("dd", mono ? "mono" : "", v));
     row("Software", p.version || "–");
     row("Holds", p.share ? `share ${p.share} of ${p.of}` : "no share");
     if (p.key) { row("Shared key", hex(p.key), true); row("Setup check", p.check, true); }
+    if (p.next) { row("Next key", hex(p.next.key), true); row("Its setup check", p.next.check, true); }
     card.append(dl);
     if (p.kind === "board") {
       if (p.nick && nickId(p) && nicks()[nickId(p)] !== p.nick) setNick(p, p.nick);   // a new key: keep the colour
@@ -447,8 +611,11 @@ function render() {
   $("b-add").disabled = busy || !navigator.hid;
   $("b-refresh").disabled = busy;
   $("b-demo").disabled = busy;
+  renderSteps(list, holders, same);
+  if (far) $("remote-box").open = true;
   renderFar();
   renderBitcoin().catch(e => log(`bitcoin: ${e.message}`));
+  renderRotate().catch(e => log(`new key: ${e.message}`));
   if (!busy) setState(boards.length ? "ready" : "none", boards.length ? `${boards.length} board${boards.length > 1 ? "s" : ""} + this browser` : "This browser only");
 }
 
@@ -545,6 +712,7 @@ async function signMessage() {
     if (viaFar) { flowSet(3, "done"); flowSet(4, ok ? "done" : "fail"); }
     out("sign-out", `Signed by ${label(pair[0])} and ${label(pair[1])}.\nMessage: ${text}\nPublic key (x-only): ${hex(xonly)}\nSignature: ${hex(signature)}\nChecked by this page with separate arithmetic: ${ok ? "VALID" : "NOT VALID"}`, ok ? "good" : "bad");
     log(`signature ${hex(signature)} ${ok ? "valid" : "NOT VALID"}`);
+    did.sign ||= ok;
   } catch (e) { if (viaFar) flowFail(e.message); out("sign-out", `Not signed: ${e.message}`, "bad"); throw e; }
 }
 
@@ -1024,7 +1192,158 @@ async function sendBitcoin() {
     link.href = `${API()}/tx/${id}`; link.target = "_blank"; link.rel = "noopener";
     box.append(el("span", "good", `Accepted by the Bitcoin ${$("net").value} network.\nSigned by ${label(pair[0])} and ${label(pair[1])}.\nTransaction: `), link);
     log(`bitcoin ${$("net").value} transaction ${id}`);
+    did.btc = true;
   } catch (e) { if (viaFar) flowFail(e.message); out("btc-out", `Not sent: ${e.message}`, "bad"); throw e; }
+}
+
+// ---------------------------------------------------------------- changing to a new key
+// The parties at this computer make a next key beside the one in use, try it, move the coins to its
+// address (signed with the key in use), and only then put it in use, which erases the old shares.
+// Every step asks each board's owner. Nothing here needs the old key to leave the boards.
+const MOVE_MOST = 8;                            // coins moved in one transaction: each needs a touch per board
+let rot = null;                                 // { key, check, q, address } of the next key the parties here agree on
+const rotDid = { key: "", tested: false, moved: false };   // what this window saw done with that next key
+
+// The next key of the parties here, if they agree on one. A party that already changed holds it as
+// its key in use: that is a change half done, and it can be finished.
+function nextHere() {
+  const list = here(), waiting = list.filter(p => p.next);
+  if (!waiting.length) return null;
+  const key = hex(waiting[0].next.key), check = waiting[0].next.check;
+  const agreed = waiting.every(p => hex(p.next.key) === key && p.next.check === check)
+    && list.every(p => p.next || (p.key && hex(p.key) === key && p.check === check));
+  return { key, check, agreed, waiting, half: waiting.length < list.length };
+}
+
+async function renderRotate() {
+  const list = here(), holders = list.filter(p => p.share), n = nextHere();
+  const old = list.filter(p => !p.twoKeys);
+  if (!n?.agreed) rot = null;
+  else if (!rot || rot.key !== n.key) { const q = await taprootOutputKey(unhex(n.key).subarray(1)); rot = { key: n.key, check: n.check, q, address: p2trAddress(q) }; }
+  $("rot-key").textContent = rot ? `${rot.key} (${rot.check})` : "none yet";
+  $("rot-addr").textContent = rot ? rot.address : "none yet";
+  const state = $("rot-state");
+  state.className = "note";
+  if (far?.role === "guest") state.textContent = "A new key is made where all its parties are: not from this window.";
+  else if (holders.length < 2 || holders.length < list.length) state.textContent = "The parties at this computer need a shared key first (step 2).";
+  else if (old.length) state.textContent = `${old.map(label).join(" and ")} can't hold a second key: ${old.length > 1 ? "they need" : "it needs"} firmware 0.14.0.`;
+  else if (n && !n.agreed) { state.className = "bad"; state.textContent = "The parties here hold different next keys. Create the next key again (step A)."; }
+  else if (n?.half) { state.className = "bad"; state.textContent = `The change is half done: ${n.waiting.map(label).join(" and ")} still ${n.waiting.length > 1 ? "have" : "has"} to change (step D).`; }
+  else state.textContent = n ? "A next key is stored beside the key in use. Nothing has changed yet." : "";
+  const can = !busy && far?.role !== "guest" && !old.length && holders.length === list.length && list.length >= 2 && list.length <= 3;
+  if (rotDid.key !== (rot?.key ?? "")) Object.assign(rotDid, { key: rot?.key ?? "", tested: false, moved: false });
+  const marks = { a: !!rot, b: rotDid.tested, c: rotDid.moved, d: false };
+  const now = Object.keys(marks).find(k => !marks[k]);
+  for (const [k, done] of Object.entries(marks)) {
+    const li = $(`rot-${k}`);
+    li.classList.toggle("done", done);
+    li.classList.toggle("now", can && k === now);
+  }
+  $("b-rot-new").disabled = !can || !!n?.half;
+  $("b-rot-test").disabled = !can || !rot || !!n?.half;
+  $("b-rot-move").disabled = !can || !rot || !btc || !!n?.half;
+  $("b-rot-use").disabled = !can || !rot;
+}
+
+// The two parties ticked in step 3, which must both be at this computer for these steps.
+function tickedHere() {
+  const names = [...$("signers").querySelectorAll("input:checked")].map(i => i.value);
+  const pair = here().filter(p => names.includes(p.name));
+  if (pair.length !== 2) throw new Error("tick exactly two parties in step 3, both at this computer");
+  return pair;
+}
+
+async function rotNew() {
+  const list = here();
+  if (list.some(p => p.next) && !confirm("These parties already hold a next key. This puts another in its place. The key in use is not touched. Go on?")) return;
+  out("rot-out", "Working…");
+  try {
+    const { key, check } = await keygen(list, turn, true);
+    out("rot-out", `A next key was created between ${list.length} parties and stored beside the key in use.\nPublic key ${key}\nAll parties report the same ${check}.\nNothing has changed yet: the key in use still signs.`, "good");
+    log(`next key ${key}, ${check}`);
+  } catch (e) { out("rot-out", `No next key was created: ${e.message}`, "bad"); throw e; }
+}
+
+async function rotTest() {
+  out("rot-out", "Working…");
+  try {
+    const pair = tickedHere(), text = "A test of the next key", message = utf8(text);
+    const signature = await sign(pair[0], pair[1], message, turn, false, { text }, true);
+    const ok = await bip340Verify(unhex(rot.key).subarray(1), message, signature);
+    const other = await bip340Verify(pair[0].key.subarray(1), message, signature);
+    if (!ok || other) throw new Error("the signature is not one of the next key");
+    out("rot-out", `The next key signs. Signed by ${label(pair[0])} and ${label(pair[1])} with their shares of it.\nSignature: ${hex(signature)}\nChecked by this page with separate arithmetic: VALID for the next key, and not for the key in use.`, "good");
+    log(`next key test signature ${hex(signature)} valid`);
+    rotDid.tested = true;
+  } catch (e) { out("rot-out", `The test did not pass: ${e.message}`, "bad"); throw e; }
+}
+
+// One transaction that spends the coins of the key in use and pays the next key's address. Each
+// coin is its own signature, so each board is touched once per coin.
+export async function moveTx(list, fromScript, toScript, rate) {
+  const picked = [...list].sort((a, b) => (b.value > a.value ? 1 : b.value < a.value ? -1 : 0)).slice(0, MOVE_MOST);
+  const tx = {
+    version: 2, locktime: 0,
+    inputs: picked.map(c => ({ txid: c.txid, vout: c.vout, sequence: 0xfffffffd, witness: [new Uint8Array(64)] })),
+    outputs: [{ value: 0n, script: toScript }],
+  };
+  const total = picked.reduce((a, c) => a + c.value, 0n), fee = BigInt(vsize(tx)) * rate;
+  if (total < fee + DUST) throw new Error(`the coins (${total} satoshi) are too small to pay the fee (${fee})`);
+  tx.outputs[0].value = total - fee;
+  return { tx, total, fee, spent: picked.map(c => ({ value: c.value, script: fromScript })), left: list.length - picked.length };
+}
+
+async function rotMove() {
+  out("rot-out", "Looking for coins…");
+  try {
+    const pair = tickedHere();
+    const list = await coins();
+    if (!list.length) throw new Error("the address of the key in use has no coins: there is nothing to move");
+    const { tx, total, fee, spent, left } = await moveTx(list, p2trScript(btc.q), p2trScript(rot.q), await feeRate());
+    const net = $("net").value, n = tx.inputs.length;
+    for (let i = 0; i < n; i++) {
+      const sighash = await taprootSighash(tx, i, spent);
+      out("rot-out", `Moving ${total} satoshi in ${n} coin${n > 1 ? "s" : ""} to ${rot.address}, fee ${fee}.\nSigning coin ${i + 1} of ${n}: each board asks for a touch…`);
+      const about = { btc: { net, tx: hex(serialize(tx, false)), index: i, spent: spent.map(c => ({ value: String(c.value), script: hex(c.script) })) } };
+      const signature = await sign(pair[0], pair[1], sighash, turn, true, about);
+      if (!(await bip340Verify(btc.q, sighash, signature))) throw new Error("a signature is not one for the old address; nothing was sent");
+      tx.inputs[i].witness = [signature];
+    }
+    const id = await txid(tx);
+    const sent = await reach("/api/tx", { method: "POST", body: hex(serialize(tx)) });
+    const reply = (await sent.text()).trim();
+    if (!sent.ok) throw new Error(`the network refused the transaction: ${reply}`);
+    if (reply !== id) throw new Error(`the network reports another transaction id (${reply}) than this page computed (${id})`);
+    const box = $("rot-out");
+    box.textContent = "";
+    const link = el("a", "", `${API()}/tx/${id}`);
+    link.href = `${API()}/tx/${id}`; link.target = "_blank"; link.rel = "noopener";
+    box.append(el("span", "good", `Accepted by the Bitcoin ${net} network: ${total - fee} satoshi now belong to the next key's address.\nSigned by ${label(pair[0])} and ${label(pair[1])} with the key in use.${left ? `\n${left} more coin${left > 1 ? "s are" : " is"} still at the old address: run this step again.` : ""}\nTransaction: `), link);
+    log(`bitcoin ${net}: moved ${total - fee} satoshi to the next key, transaction ${id}`);
+    rotDid.moved = !left;
+  } catch (e) { out("rot-out", `Not moved: ${e.message}`, "bad"); throw e; }
+}
+
+async function rotUse() {
+  const n = nextHere();
+  if (!n?.agreed) return;
+  let left = "This page could not check whether the old address still holds coins.";
+  if (btc && !n.half) {
+    try { const list = await coins(); left = list.length ? `THE OLD ADDRESS STILL HOLDS ${list.reduce((a, u) => a + u.value, 0n)} SATOSHI. They will be lost.` : "The old address holds no coins on this network."; }
+    catch (e) { /* said above */ }
+  } else if (n.half) left = "The change is half done; this finishes it.";
+  if (!confirm(`${left}\n\nEvery party here now erases its share of the key in use, for good, and uses the next key instead. Coins on any network and the Nostr account of the old key are lost with it.\n\nGo on?`)) return;
+  out("rot-out", "Working…");
+  const done = [];
+  try {
+    for (const p of n.waiting) { await useNext(p, turn); done.push(label(p)); }
+    out("rot-out", `The new key is in use. Each party erased its share of the old key.\nPublic key ${n.key}\nSetup check ${n.check}`, "good");
+    log(`changed to key ${n.key}`);
+    did.rot = true;
+  } catch (e) {
+    out("rot-out", `${done.length ? `Changed: ${done.join(", ")}. Then it stopped` : "Nothing was changed"}: ${e.message}${done.length ? "\nThe others still hold both keys. Run this step again to finish." : ""}`, "bad");
+    throw e;
+  }
 }
 
 // ---------------------------------------------------------------- a public note (Nostr)
@@ -1058,14 +1377,109 @@ async function postNote() {
     link.href = where; link.target = "_blank"; link.rel = "noopener";
     box.append(el("span", "good", `Posted. Signed by ${label(pair[0])} and ${label(pair[1])}; taken by ${took.filter(r => r.ok).map(r => r.url.replace("wss://", "")).join(" and ")}.\nNote id ${hex(id)}\nRead it: `), link);
     log(`nostr note ${hex(id)} posted as ${bech32("npub", account)}`);
+    did.note = true;
   } catch (e) { if (viaFar) flowFail(e.message); out("nostr-out", `Not posted: ${e.message}`, "bad"); throw e; }
 }
 
+// The demo runs in a moment; then the visitor clicks through what happened, one step at a time:
+// one sentence, one change in the picture. Whether a scene ends in a tick or a cross is a result
+// of that run, not a recording; the values themselves are in the details.
+const SCENES = ["Make the key", "Two sign", "One can't", "Rotate the key"];
+const CAST = ["Board 1", "Board 2", "This browser"];
+const BAD_LINE = /NOT VALID|NOT HELD|ACCEPTED|SIGNED \(wrong\)|: NO\.|FAILED|stopped/;
+const NO_KEY = "Two boards and this browser. There is no key yet.";
+
+const SVG = "http://www.w3.org/2000/svg";
+function sv(name, attrs = {}, text) {
+  const e = document.createElementNS(SVG, name);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+// The picture: two boards and a browser window. `shares` is what each holds ("old", "next",
+// "new", in that order of slots); `signers` who is signing, `refused` if that fails; `paper` the
+// thing to sign, if there is one: [title, what it says, class].
+function drawDemo({ shares = [], signers = [], refused = false, paper = null } = {}) {
+  const svg = $("demo-pic"), xs = [20, 260, 500], top = 34, W = 200, H = 124;
+  svg.textContent = "";
+  for (let n = 0; n < 3; n++) {
+    const on = signers.includes(n), cx = xs[n] + W / 2;
+    if (on && paper) svg.append(sv("line", { class: `wire ${refused ? "bad" : "on"}`, x1: cx, y1: top + H, x2: [300, 360, 420][n], y2: 214 }));
+    const g = sv("g", { transform: `translate(${xs[n]},${top})`, class: `dev${on ? (refused ? " refused" : " on") : ""}` });
+    if (n < 2) {
+      g.append(sv("rect", { class: "usb", x: -11, y: 46, width: 24, height: 32, rx: 4 }), sv("rect", { class: "pcb", width: W, height: H, rx: 12 }));
+      for (const y of [8, H - 8]) for (let k = 0; k < 10; k++) g.append(sv("circle", { class: "pin", cx: 19 + k * 18, cy: y, r: 3 }));
+      g.append(sv("rect", { class: "soc", x: 22, y: 40, width: 44, height: 44, rx: 5 }));
+    } else {
+      g.append(sv("rect", { class: "win", width: W, height: H, rx: 12 }), sv("line", { class: "winbar", x1: 0, y1: 24, x2: W, y2: 24 }));
+      for (let k = 0; k < 3; k++) g.append(sv("circle", { class: "windot", cx: 16 + k * 14, cy: 12, r: 4 }));
+    }
+    (shares[n] ?? []).forEach((kind, k) => {
+      const p = sv("g", { transform: `translate(${n < 2 ? 74 : 41},${(shares[n].length > 1 ? 30 : 46) + k * 36})`, class: `piece ${kind === "old" ? `s${n + 1}` : kind}` });
+      p.append(sv("rect", { width: 118, height: 30, rx: 15 }), sv("circle", { class: "bow", cx: 18, cy: 15, r: 5.5 }), sv("path", { class: "bit", d: "M23.5 15h13M32 15v5M36.5 15v4" }),
+        sv("text", { x: 76, y: 20 }, kind === "old" ? `share ${n + 1}` : kind === "next" ? "new share" : "new share"));
+      g.append(p);
+    });
+    svg.append(sv("text", { class: "dev-name", x: cx, y: top - 12 }, CAST[n]), g);
+  }
+  if (paper) {
+    const doc = sv("g", { class: `doc ${paper[2] ?? ""}` });
+    doc.append(sv("rect", { x: 230, y: 214, width: 260, height: 64, rx: 12 }), sv("text", { class: "doc-title", x: 360, y: 240 }, paper[0]), sv("text", { class: "doc-state", x: 360, y: 264 }, paper[1]));
+    svg.append(doc);
+  }
+}
+
+let demoAt = null;                              // the steps of the last run and where the visitor is: { steps, lines, i }
+
 async function runDemo() {
-  const lines = [];
-  const say = line => { lines.push(line); out("demo-out", lines.join("\n")); };
-  try { const r = await demo(say); out("demo-out", lines.join("\n"), r.pass ? "good" : "bad"); }
-  catch (e) { say(`The demo stopped: ${e.message}`); out("demo-out", lines.join("\n"), "bad"); throw e; }
+  const events = [], lines = { 1: [], 2: [], 3: [], 4: [] };
+  let scene = 1, stopped = null;
+  try { await demo(line => lines[scene].push(line), ev => { scene = ev.scene; events.push(ev); }); }
+  catch (e) { stopped = e; lines[scene].push(`The demo stopped: ${e.message}`); }
+  const ok = kind => events.some(e => e.kind === kind) && events.filter(e => e.kind === kind).every(e => e.ok !== false);
+  const fine = [ok("key"), ok("pair") && ok("address") && !events.some(e => e.kind === "pair" && e.changed), ok("alone") && ok("unasked"), ok("next") && ok("both") && ok("switch") && ok("again") && ok("end")];
+  const all = k => [[k], [k], [k]], msg = ["A message", "not signed yet"], done = ["A message", "signed ✓", "yes"];
+  // [scene, the sentence, the picture, true if this is what the scene showed, true if it is a refusal]
+  const steps = [
+    [1, "Two boards and this browser make a key together. Each keeps one share of it.", { shares: all("old") }],
+    [1, "The whole key was never in one place. There is nothing to write down, and nothing to steal.", { shares: all("old"), paper: ["The whole key", "was never put together", "ghost"] }, true],
+    [2, "A message needs a signature. Board 1 and Board 2 both approve.", { shares: all("old"), paper: msg, signers: [0, 1] }],
+    [2, "Signed. Any two of the three can do this.", { shares: all("old"), paper: done, signers: [0, 1] }, true],
+    [3, "Board 1 tries to sign alone. Refused: one share is not enough.", { shares: all("old"), paper: ["A message", "not signed ✗", "no"], signers: [0], refused: true }, true, true],
+    [4, "Key rotation: to replace an old key, each one gets a share of a new key, beside its old share.", { shares: [["old", "next"], ["old", "next"], ["old", "next"]] }],
+    [4, "Each one erases its old share. The new key is now in use.", { shares: all("new") }, true],
+  ].filter(([n]) => n === 1 || fine.slice(0, n - 1).every(Boolean));   // a scene that failed is the last one shown
+  demoAt = { steps, lines, fine, i: 0 };
+  showDemo();
+  if (stopped) throw stopped;
+}
+
+function showDemo() {
+  const caption = $("demo-caption"), tabs = [...$("demo-scenes").children], list = $("demo-lines");
+  const start = $("b-demo"), back = $("b-demo-back"), next = $("b-demo-next");
+  if (!demoAt) {                                // before the first run
+    drawDemo();
+    caption.className = "stage-caption";
+    caption.textContent = NO_KEY;
+    back.hidden = next.hidden = true;
+    $("demo-count").textContent = "";
+    return;
+  }
+  const { steps, lines, fine, i } = demoAt, [scene, words, picture, shows, refusal] = steps[i], last = i === steps.length - 1;
+  drawDemo(picture);
+  const good = fine[scene - 1];
+  caption.className = `stage-caption${shows ? (good && !refusal ? " yes" : " no") : ""}`;
+  caption.textContent = shows && !good ? "A check failed in this scene. Open the technical details below." : words + (last && shows && good && scene === 4 ? " All checks passed." : "");
+  tabs.forEach((t, k) => { t.className = k < scene - 1 || (k === scene - 1 && shows) ? (fine[k] ? "done" : "fail") : k === scene - 1 ? "now" : ""; });
+  list.textContent = "";
+  for (const line of lines[scene]) list.append(el("li", BAD_LINE.test(line) ? "no" : "yes", line));
+  $("demo-count").textContent = `Step ${i + 1} of ${steps.length}`;
+  back.hidden = false; back.disabled = i === 0;
+  next.hidden = last;
+  start.hidden = !last;
+  start.textContent = "Run it again";
+  if (!last) next.textContent = shows ? `Next: ${SCENES[scene]}` : "Next";
 }
 
 // ---------------------------------------------------------------- the firmware file check
@@ -1074,8 +1488,17 @@ async function runDemo() {
 // listed underneath and never fills a slot.
 const LOADER = "395fabaad8d83f76bf9c98c11da07a3bdff8529fc685265268560d61e6758fd7";
 // Two builds are published: one for a board with a display wired to it, one for a board without.
-// The check takes the files of either, and never a mix of the two.
+// The check takes the files of either, and never a mix of the two. The builds before 0.14.0 are
+// still known, so an older download is named for what it is.
 export const BUILDS = [
+  { label: "Seedless Remote MPC signer 0.14.0 (for a board with a display)", files: {
+    "loader.uf2": LOADER,
+    "xous.uf2": "4495bcac0eb960898e1ba20597f73d38f12d9813cab43de625b8fbac34de4aa9",
+    "apps.uf2": "c8919ee13ba0c03e8a870282355e65538a23303778163a051ca1199f424e9a4a" } },
+  { label: "Seedless Remote MPC signer 0.14.0 (for a board without a display)", files: {
+    "loader.uf2": LOADER,
+    "xous.uf2": "2ec6cd0bdab30cd4e719335a7cbfbf06e5b9c956c4dfa0f2f0310410e1842ed6",
+    "apps.uf2": "d9c1399facb316fc4300fc4434edef0cd589c8ca7687da4cacb37dde501d35a7" } },
   { label: "Seedless Remote MPC signer 0.11.0 (for a board with a display)", files: {
     "loader.uf2": LOADER,
     "xous.uf2": "c12f1c40035278db9902dc15e250f43623ac316f1d150889018da41176805cef",
@@ -1138,7 +1561,7 @@ export async function fwAdd(box, files) {
     const here = ORDER.find(n => BUILDS.some(b => b.files[n] === hash));
     const from = here === "loader.uf2" ? box.fw.build : BUILDS.findIndex(b => b.files[here] === hash);
     if (here && box.fw.build !== undefined && from !== box.fw.build) {
-      box.fw.strays.push(`✗ ${f.name} is the published ${here} of the other build, ${BUILDS[from].label}. Don't mix the two builds: start over with the three files of one.`);
+      box.fw.strays.push(`✗ ${f.name} is the published ${here} of another build, ${BUILDS[from].label}. Don't mix builds: start over with the three files of one.`);
     } else if (here) {
       box.fw.slots[here] = { file: f.name, size: f.size };
       if (from !== undefined) box.fw.build = from;
@@ -1169,15 +1592,27 @@ async function start() {
       const i = boards.findIndex(b => b.device === e.device);
       if (i >= 0) { log(`${boards[i].name} was unplugged`); boards.splice(i, 1); render(); }
     });
-  } else log("this browser has no WebHID: boards need Chrome or Edge on a computer. The demo below works anywhere.");
+  } else log("this browser has no WebHID: boards need Chrome or Edge on a computer. The demo at the top works anywhere.");
   $("b-add").onclick = guard(addBoard);
   $("b-refresh").onclick = guard(async () => {});
   $("b-keygen").onclick = guard(createKey);
   $("b-sign").onclick = guard(signMessage);
   $("b-demo").onclick = guard(runDemo);
+  $("b-demo-next").onclick = () => { if (demoAt && demoAt.i < demoAt.steps.length - 1) { demoAt.i++; showDemo(); } };
+  $("b-demo-back").onclick = () => { if (demoAt?.i) { demoAt.i--; showDemo(); } };
+  showDemo();
+  // The walkthrough is folded away until asked for; opening it starts it.
+  // The walkthrough opens as a card over the page, and starts by itself the first time.
+  $("b-demo-open").onclick = () => { $("demo-box").showModal(); if (!demoAt && !busy) $("b-demo").click(); };
+  $("demo-close").onclick = () => $("demo-box").close();
+  $("demo-box").addEventListener("click", e => { if (e.target === $("demo-box")) $("demo-box").close(); });
   $("b-btc-check").onclick = guard(async () => { try { await coins(); out("btc-out", ""); } catch (e) { out("btc-out", `Could not check: ${e.message}`, "bad"); throw e; } });
   $("b-btc-send").onclick = guard(sendBitcoin);
   $("b-nostr").onclick = guard(postNote);
+  $("b-rot-new").onclick = guard(rotNew);
+  $("b-rot-test").onclick = guard(rotTest);
+  $("b-rot-move").onclick = guard(rotMove);
+  $("b-rot-use").onclick = guard(rotUse);
   $("net").onchange = () => { $("btc-coins").textContent = "not checked yet"; render(); };
   $("b-invite").onclick = () => invite().catch(e => log(`remote: ${e.message}`));
   $("b-hangup").onclick = hangUp;
@@ -1185,6 +1620,43 @@ async function start() {
   $("b-approve").onclick = guard(approveFar);
   $("b-refuse").onclick = () => refuseFar().then(render);
   $("far-party").onchange = () => { if (far?.role === "guest") hello(); };
+  $("b-step-back").onclick = () => showStep(stepAt - 1);
+  $("b-step-next").onclick = () => showStep(stepAt + 1);
+  showStep(1);
+  // A link straight to the BIP-360 note opens the step that holds it.
+  if (location.hash === "#bip360") { showStep(6); $("bip360").open = true; $("bip360").scrollIntoView({ block: "center" }); }
+  // "Why the Dabao": a tile opens its card over the page, so the page itself never moves.
+  const why = $("why-dialog");
+  let whyCards = [], whyAt = 0;
+  const showWhy = (set, n) => {
+    if (set) whyCards = [...why.querySelectorAll(`.whycard[data-set="${set}"]`)];
+    whyAt = (n + whyCards.length) % whyCards.length;
+    for (const c of why.querySelectorAll(".whycard")) c.classList.toggle("on", c === whyCards[whyAt]);
+    if (set) $("why-kicker").textContent = set === "board" ? "On the board" : "Why the Dabao";
+    $("why-count").textContent = `${whyAt + 1} of ${whyCards.length}`;
+    $("why-next").textContent = `Next: ${whyCards[(whyAt + 1) % whyCards.length].querySelector("h2").textContent}`;
+    if (!why.open) why.showModal();
+  };
+  for (const t of document.querySelectorAll(".tile[data-why]")) t.onclick = () => showWhy(t.parentElement.dataset.set, Number(t.dataset.why));
+  // The switch above the tiles: the reasons, or the parts of the board this project uses.
+  for (const tab of document.querySelectorAll(".tileswitch button")) tab.onclick = () => {
+    for (const x of document.querySelectorAll(".tileswitch button")) { x.classList.toggle("on", x === tab); x.setAttribute("aria-selected", x === tab); }
+    for (const row of document.querySelectorAll(".tiles[data-set]")) row.classList.toggle("off", row.dataset.set !== tab.dataset.set);
+  };
+  $("why-close").onclick = () => why.close();
+  $("why-prev").onclick = () => showWhy(null, whyAt - 1);
+  $("why-next").onclick = () => showWhy(null, whyAt + 1);
+  why.addEventListener("click", e => { if (e.target === why) why.close(); });   // a click on the dimmed page
+  why.addEventListener("keydown", e => { if (e.key === "ArrowRight") showWhy(null, whyAt + 1); if (e.key === "ArrowLeft") showWhy(null, whyAt - 1); });
+  // A link to a folded part of the page opens it.
+  document.addEventListener("click", e => {
+    const a = e.target.closest?.('a[href^="#"]'), target = a && document.getElementById(a.getAttribute("href").slice(1));
+    const step = /^#s([1-6])$/.exec(a?.getAttribute("href") ?? "");
+    if (step) { showStep(Number(step[1])); if (a.closest("#stepbar")) e.preventDefault(); }
+    if (a?.getAttribute("href") === "#bip360") showStep(6);
+    const fold = target?.matches("details") ? target : target?.querySelector(":scope > details");
+    if (fold) fold.open = true;
+  });
   await refresh();
   // An invite link opened in a tab that already shows this page only changes the part after "#",
   // which does not load the page again by itself.
@@ -1193,7 +1665,7 @@ async function start() {
     if (m && far?.secret !== m[1]) location.reload();
   });
   const invited = /^#join=([0-9a-f]{64})$/.exec(location.hash);
-  if (invited) await join(invited[1]).catch(e => log(`remote: ${e.message}`));
+  if (invited) { await join(invited[1]).catch(e => log(`remote: ${e.message}`)); showStep(4); }
 }
 
 if (typeof document !== "undefined" && document.getElementById("parties")) {
