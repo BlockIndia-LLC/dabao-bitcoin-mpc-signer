@@ -1577,6 +1577,8 @@ async function start() {
   $("b-demo-next").onclick = () => { if (demoAt && demoAt.i < demoAt.steps.length - 1) { demoAt.i++; showDemo(); } };
   $("b-demo-back").onclick = () => { if (demoAt?.i) { demoAt.i--; showDemo(); } };
   showDemo();
+  // The walkthrough is folded away until asked for; opening it starts it.
+  $("demo-box").addEventListener("toggle", () => { if ($("demo-box").open && !demoAt && !busy) $("b-demo").click(); });
   $("b-btc-check").onclick = guard(async () => { try { await coins(); out("btc-out", ""); } catch (e) { out("btc-out", `Could not check: ${e.message}`, "bad"); throw e; } });
   $("b-btc-send").onclick = guard(sendBitcoin);
   $("b-nostr").onclick = guard(postNote);
