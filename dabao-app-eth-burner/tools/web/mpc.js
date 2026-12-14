@@ -1,4 +1,4 @@
-// Seedless Remote MPC signer: one key shared between Dabao boards and this browser (FROST, secp256k1, BIP-340; 2-of-2 or 2-of-3).
+// Seedless Bitcoin MPC Signer: one key shared between Dabao boards and this browser (FROST, secp256k1, BIP-340; 2-of-2 or 2-of-3).
 //
 // This page does two jobs:
 //  * it carries the messages between the parties. Nothing it carries lets it sign or learn the key:

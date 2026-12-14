@@ -11,7 +11,7 @@ fresh key in a key rotation:
 [the transaction](https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1).
 It is the Bitcoin counterpart to the Ethereum signer this repository is forked from, which is why the
 repository is still called `ethereum-app`. Test network only; not audited. See
-[Seedless Remote MPC signer: a wallet with no seed phrase](#seedless-remote-mpc-signer-a-wallet-with-no-seed-phrase).
+[Seedless Bitcoin MPC Signer: a wallet with no seed phrase](#seedless-bitcoin-mpc-signer-a-wallet-with-no-seed-phrase).
 
 ![Nothing signs until you touch the board: the computer asks over USB, you touch a bare pad, the chip signs](docs/02-touch-to-confirm.png)
 
@@ -23,7 +23,7 @@ signer for a bare dabao (version 0.1.0: firmware, USB protocol and Python client
 
 BlocksIndia added: touch to confirm on pad `PB1` (0.3.0), the split into a front desk and an approver
 (0.4.0), the sealed keystore (0.5.0), the bootloader verification record, the browser page, the
-build-from-scratch steps and the Windows host scripts. On this branch: the Seedless Remote MPC signer (0.8.0 to
+build-from-scratch steps and the Windows host scripts. On this branch: the Seedless Bitcoin MPC Signer (0.8.0 to
 0.10.0) around the Zcash Foundation's FROST library, its browser page and its Bitcoin test-network proof.
 
 ## Why open hardware
@@ -164,7 +164,9 @@ What the split still does **not** do:
 So the seed is out of the front desk's reach by both routes, memory and keystore, and the split is the
 structure that a display owned by the approver would complete.
 
-## Seedless Remote MPC signer: a wallet with no seed phrase
+## Seedless Bitcoin MPC Signer: a wallet with no seed phrase
+
+Formerly "Seedless Remote MPC signer": the firmware releases up to 0.14.0 carry that name. Remote signing and key rotation are two of its features.
 
 Branch `mpc-signer` (0.10.0) adds threshold signing, the kind of multi-party computation (MPC) that
 wallets use. One signing key is split into shares: each Dabao
@@ -176,7 +178,7 @@ What comes out is one ordinary Schnorr signature (BIP-340), the kind Bitcoin Tap
 checks it can tell that more than one device made it.
 
 **Try it: <https://dabao.blocksindia.com/mpc.html>.** The page's three-party demo runs without boards.
-With boards you need two, each with the Seedless Remote MPC signer firmware; the page links the
+With boards you need two, each with the Seedless Bitcoin MPC Signer firmware; the page links the
 [ready-made files](https://github.com/BlockIndia-LLC/ethereum-app/releases/tag/shared-key-v0.10.0) and
 checks a download against their fingerprints.
 
@@ -765,7 +767,7 @@ no driver, nothing to install (PowerShell 7).
 | `dabao-sign-hello.ps1` | sends an EIP-191 request for `Hello`; touch `PB1` to approve |
 | `dabao-touch-meter.ps1` | shows the touch sensor's reading twice a second (`probe-confirm`) |
 | `dabao-hid-send.ps1 -Hex <type and message> [-Match <text>]` | sends one raw request and prints the reply; `-Match` picks one board when two are plugged in |
-| `dabao-mpc.ps1 status\|keygen\|sign` | Seedless Remote MPC signer: carries the messages between two boards (and, with `-Cloud 1`, a software party in a codespace), then checks the signature |
+| `dabao-mpc.ps1 status\|keygen\|sign` | Seedless Bitcoin MPC Signer: carries the messages between two boards (and, with `-Cloud 1`, a software party in a codespace), then checks the signature |
 | `bip340-verify.ps1` | checks a Schnorr (BIP-340) signature; used by `dabao-mpc.ps1` |
 
 The Ethereum scripts don't check signatures: the signer of a reply was recovered with `tools/ethlib.py`.
@@ -808,6 +810,6 @@ Not run on a board yet: sign-typed-data, a second board.
 | `src/transport.rs` | HID (device) and TCP (emulator) transports; answers get-version |
 | `protocol.cddl` | protocol definition |
 | `tools/eth_client.py`, `tools/ethlib.py` | host client and its Ethereum helpers |
-| `tools/web/` | browser wallet page (WebHID) and a local server for it; `mpc.html` is the Seedless Remote MPC signer page |
+| `tools/web/` | browser wallet page (WebHID) and a local server for it; `mpc.html` is the Seedless Bitcoin MPC Signer page |
 | `tools/windows/*.ps1` | Windows host scripts: flash, sign, touch meter, raw requests |
 | `docs/` | illustrations for this README |

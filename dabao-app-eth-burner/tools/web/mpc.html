@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self' https://mempool.space https://blockstream.info wss://nos.lol wss://relay.primal.net; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Seedless Remote MPC signer for Dabao: a Bitcoin signer with no seed phrase</title>
+<title>Seedless Bitcoin MPC Signer for Dabao: a Bitcoin signer with no seed phrase</title>
 <meta name="description" content="A Bitcoin signer with no seed phrase, for Dabao boards. One key is split into three shares; any two sign together, and the whole key never exists anywhere. Test network only.">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="stylesheet" href="style.css">
@@ -14,7 +14,7 @@
 
 <header class="bar">
   <div class="bar-in">
-    <span class="brand">Seedless Remote MPC signer</span>
+    <span class="brand">Seedless Bitcoin MPC Signer</span>
     <span class="by">by <a href="https://blocksindia.com/" target="_blank" rel="noopener">BlocksIndia</a></span>
     <span class="grow"></span>
     <span id="st" class="chip st">Starting</span>
@@ -27,7 +27,8 @@
 
   <section class="hero">
     <div class="herohead">
-      <h1>A Bitcoin signer with no seed phrase</h1>
+      <div class="titles"><h1>A Bitcoin signer with no seed phrase</h1>
+      <p class="tags"><span>Remote signing</span><span>Key rotation</span><span>On open hardware</span></p></div>
       <button type="button" id="b-demo-open" class="demobtn"><b>See how it works</b><span>1 minute, no boards needed</span></button>
     </div>
     <p class="lead">One signing key is split into three shares, kept in three places. <b>Any two sign together, even from two different places. One alone can do nothing.</b></p>
@@ -85,7 +86,7 @@
     <p id="agree" class="note"></p>
     <details class="more">
       <summary>More about this</summary>
-      <p class="note">A board needs the <a href="#firmware">Seedless Remote MPC signer firmware</a>. Close other tabs that talk to the board, such as the Workbench, first. This browser's share is kept in this browser's storage for this site: it is not sealed in a chip like a board's share, and clearing site data deletes it. Boards look alike: the share number is what tells them apart, so a sticker with its share number on each board helps.</p>
+      <p class="note">A board needs the <a href="#firmware">Seedless Bitcoin MPC Signer firmware</a>. Close other tabs that talk to the board, such as the Workbench, first. This browser's share is kept in this browser's storage for this site: it is not sealed in a chip like a board's share, and clearing site data deletes it. Boards look alike: the share number is what tells them apart, so a sticker with its share number on each board helps.</p>
     </details>
   </section>
 
@@ -243,7 +244,7 @@
         <dd><code id="nostr-npub">create a key first</code></dd>
       </dl>
       <label class="note" for="nostr-text">The note. It is public, and it cannot be taken back.</label>
-      <input type="text" id="nostr-text" value="Signed by 2 of 3 shares of a key that never existed in one place. Dabao, Seedless Remote MPC signer." maxlength="280">
+      <input type="text" id="nostr-text" value="Signed by 2 of 3 shares of a key that never existed in one place. Dabao, Seedless Bitcoin MPC Signer." maxlength="280">
       <button id="b-nostr">Sign and post the note</button>
       <div id="nostr-out" class="out"></div>
       <details class="more">
