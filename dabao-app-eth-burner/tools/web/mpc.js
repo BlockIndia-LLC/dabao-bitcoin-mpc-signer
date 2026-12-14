@@ -482,9 +482,9 @@ const did = { sign: false, btc: false, note: false, rot: false };
 // the side it comes from.
 let stepAt = 1;
 function showStep(n) {
-  n = Math.max(1, Math.min(6, n));
+  n = Math.max(1, Math.min(7, n));
   const from = n < stepAt ? "from-left" : n > stepAt ? "from-right" : "";
-  for (let k = 1; k <= 6; k++) {
+  for (let k = 1; k <= 7; k++) {
     const box = $(`s${k}`), tab = document.querySelector(`#stepbar a[data-step="${k}"]`);
     box.classList.remove("from-left", "from-right");
     box.classList.toggle("on", k === n);
@@ -495,9 +495,10 @@ function showStep(n) {
   stepAt = n;
   const name = k => document.querySelector(`#stepbar a[data-step="${k}"] span`).textContent;
   $("b-step-back").hidden = n === 1;
-  $("b-step-next").hidden = n === 6;
-  if (n < 6) $("b-step-next").textContent = `Next: ${name(n + 1)}`;
-  $("step-count").textContent = `Step ${n} of 6`;
+  $("b-step-next").hidden = n === 7;
+  if (n < 7) $("b-step-next").textContent = `Next: ${name(n + 1)}`;
+  $("b-step-next").classList.toggle("ahead", n === 6);
+  $("step-count").textContent = n === 7 ? "Looking ahead" : `Step ${n} of 6`;
 }
 function renderSteps(list, holders, same) {
   const local = here().length, guest = far?.role === "guest";
@@ -523,6 +524,10 @@ function renderSteps(list, holders, same) {
     tab.className = state + (Number(n) === stepAt ? " current" : "");
     tab.title = st.lock || (st.done ? "Done" : "Ready");
   }
+  // The last stop is not a step: a look ahead, which lights up once key rotation is done.
+  const flag = document.querySelector('#stepbar a[data-step="7"]');
+  flag.className = "flag" + (did.rot ? " lit" : "") + (stepAt === 7 ? " current" : "");
+  flag.title = "What could come next: not built yet";
 }
 
 // A small drawing of a party for its card: a board in the colour its owner picked, or a browser
@@ -1653,7 +1658,7 @@ async function start() {
   // A link to a folded part of the page opens it.
   document.addEventListener("click", e => {
     const a = e.target.closest?.('a[href^="#"]'), target = a && document.getElementById(a.getAttribute("href").slice(1));
-    const step = /^#s([1-6])$/.exec(a?.getAttribute("href") ?? "");
+    const step = /^#s([1-7])$/.exec(a?.getAttribute("href") ?? "");
     if (step) { showStep(Number(step[1])); if (a.closest("#stepbar")) e.preventDefault(); }
     if (a?.getAttribute("href") === "#bip360") showStep(6);
     const fold = target?.matches("details") ? target : target?.querySelector(":scope > details");

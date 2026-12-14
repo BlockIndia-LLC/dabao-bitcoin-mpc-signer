@@ -79,7 +79,7 @@ h2.group { margin: 30px 2px 10px; font-size: 14px; letter-spacing: .08em; text-t
 .stepbar a.done { border-color: var(--ok); }
 .stepbar a.done b { border-color: var(--ok); background: var(--ok); color: var(--bg); font-size: 0; }
 .stepbar a.done b::before { content: "\2713"; font-size: 13px; }
-.stepbox, #remote, #firmware, #why-bitcoin, #next { scroll-margin-top: 120px; }
+.stepbox, #remote, #firmware, #why-bitcoin { scroll-margin-top: 120px; }
 .stepbox .lockmsg { display: none; margin: 6px 0 0; }
 .stepbox.locked .lockmsg { display: block; }
 .stepbox.locked .body, .stepbox.locked #keygen-sum { display: none; }
@@ -479,3 +479,37 @@ button.tile:hover::after, button.tile:focus-visible::after { background: var(--a
 .arch .badge { fill: var(--ok); }
 .arch .tick { fill: none; stroke: var(--bg); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .facts span a { color: var(--accent); }
+
+/* the last stop: a look ahead, not a step */
+.stepbar a.flag b { border-style: dashed; border-color: var(--muted); color: var(--muted); font-size: 16px; }
+.stepbar a.flag span { color: var(--muted); font-style: italic; }
+.stepbar a.flag::before { background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 11px); }
+.stepbar a.done + a.flag::before { background: repeating-linear-gradient(90deg, var(--accent) 0 6px, transparent 6px 11px); }
+.stepbar a.flag.lit b { border-style: solid; border-color: var(--accent); color: var(--accent); animation: flag-glow 2.4s ease-in-out 3; }
+.stepbar a.flag.lit span { color: var(--accent); }
+.stepbar a.flag.current b { background: var(--accent); border-style: solid; border-color: var(--accent); color: var(--on-accent); }
+.stepbar a.flag.current span { color: var(--text); font-style: normal; }
+@keyframes flag-glow { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent); } 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 30%, transparent); } }
+#b-step-next.ahead { background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #fff)); }
+#b-step-next.ahead::after { content: " \2605"; }
+
+/* the look-ahead panel: a short road of three stops that appear one after another */
+.roadmap .road-lead { font-size: 16px; }
+.road { list-style: none; margin: 18px 0 14px; padding: 0; position: relative; display: grid; gap: 14px; }
+.road::before { content: ""; position: absolute; left: 19px; top: 20px; bottom: 20px; width: 3px; background: linear-gradient(var(--accent), color-mix(in srgb, var(--accent) 20%, transparent)); transform-origin: top; }
+.road li { position: relative; display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: start; }
+.road-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--bg); border: 2px dashed var(--accent); color: var(--accent); font-weight: 800; }
+.road li > div { padding: 12px 16px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 10px; background: var(--inset); }
+.road small { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.road b { display: block; font-size: 17px; margin: 2px 0 4px; }
+.road p { margin: 0; color: var(--muted); line-height: 1.5; }
+.road a { color: var(--accent); }
+.roadmap.on .road::before { animation: road-line .7s ease-out both; }
+.roadmap.on .road li { animation: road-in .45s ease-out both; }
+.roadmap.on .road li:nth-child(1) { animation-delay: .15s; }
+.roadmap.on .road li:nth-child(2) { animation-delay: .35s; }
+.roadmap.on .road li:nth-child(3) { animation-delay: .55s; }
+@keyframes road-line { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes road-in { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .roadmap.on .road::before, .roadmap.on .road li, .stepbar a.flag.lit b { animation: none; } }
+.roadmap h2::after { content: "Not built yet"; border-style: dashed; }
