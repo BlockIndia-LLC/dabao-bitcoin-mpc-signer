@@ -287,3 +287,21 @@ main { overflow-x: clip; }
 .morelinks a:hover { border-color: var(--link); }
 @media (max-width: 760px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .tile { transition: none; } }
+
+/* proof as four cards, each opening its evidence; and a quiet row of jumps down the page */
+.proofs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 10px 0 14px; }
+.proofcard { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 11px 34px 11px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--ok) 35%, var(--line)); background: linear-gradient(160deg, color-mix(in srgb, var(--ok) 9%, var(--inset)), var(--inset) 70%); color: var(--text); text-decoration: none; transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease; }
+.proofcard small { font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--ok); }
+.proofcard b { font-size: 15px; line-height: 1.25; }
+.proofcard span { font-size: 12.5px; color: var(--muted); }
+.proofcard::after { content: "\2197"; position: absolute; top: 9px; right: 12px; font-size: 16px; color: var(--muted); transition: transform .15s ease, color .15s ease; }
+.proofcard:hover { transform: translateY(-2px); border-color: var(--ok); box-shadow: 0 6px 18px rgb(0 0 0 / .25); }
+.proofcard:hover::after { transform: translate(2px, -2px); color: var(--ok); }
+.jumps { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; margin: 2px 0 22px; padding: 0 4px; font-size: 14px; }
+.jumps span { font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.jumps a { position: relative; padding: 3px 0; color: var(--text); text-decoration: none; font-weight: 600; }
+.jumps a::after { content: " \2193"; color: var(--accent); }
+.jumps a::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .2s ease; }
+.jumps a:hover::before { transform: scaleX(1); }
+@media (max-width: 760px) { .proofs { grid-template-columns: repeat(2, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .proofcard, .proofcard::after, .jumps a::before { transition: none; } }

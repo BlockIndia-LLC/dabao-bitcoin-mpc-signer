@@ -30,12 +30,12 @@
     <p class="lead">One signing key is split into three shares, kept in three places. <b>Any two sign together. One alone can do nothing.</b></p>
     <p class="note pitch">Built for Bitcoin, on open hardware. It is the Bitcoin counterpart to the <a href="https://github.com/btchip/ethereum-app" target="_blank" rel="noopener">Universal Ethereum Signer</a> this project grew from. Test network only; not audited.</p>
     <p class="note proof">It works on real hardware. Two Dabao boards signed <a href="https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1" target="_blank" rel="noopener">this Bitcoin Testnet4 payment</a>; neither one held the whole key.</p>
-    <p class="prooflinks"><span>Proof</span>
-      <a href="https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1" target="_blank" rel="noopener">Key rotation payment, Testnet4</a>
-      <a href="https://mempool.space/signet/tx/9b02cf48df4a29c5dca6679c475d9a23a311790e3cce49ae079cfe90148a7fb8" target="_blank" rel="noopener">Payment on Signet</a>
-      <a href="https://njump.me/note1ytcul58ycnc0jrj96mu36tt6y5kddz2nqyrkre28ksu0jh8umfwq6j5qqh" target="_blank" rel="noopener">Note signed by two boards</a>
-      <a href="https://github.com/betrusted-io/xous-core/issues/1039" target="_blank" rel="noopener">Driver bug we reported</a>
-    </p>
+    <div class="proofs" aria-label="Proof">
+      <a class="proofcard" href="https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1" target="_blank" rel="noopener"><small>Bitcoin Testnet4</small><b>Key rotation payment</b><span>Signed by two boards</span></a>
+      <a class="proofcard" href="https://mempool.space/signet/tx/9b02cf48df4a29c5dca6679c475d9a23a311790e3cce49ae079cfe90148a7fb8" target="_blank" rel="noopener"><small>Bitcoin Signet</small><b>Confirmed payment</b><span>Two of three shares signed</span></a>
+      <a class="proofcard" href="https://njump.me/note1ytcul58ycnc0jrj96mu36tt6y5kddz2nqyrkre28ksu0jh8umfwq6j5qqh" target="_blank" rel="noopener"><small>Nostr</small><b>Public note</b><span>Signed by two boards</span></a>
+      <a class="proofcard" href="https://github.com/betrusted-io/xous-core/issues/1039" target="_blank" rel="noopener"><small>GitHub</small><b>Driver bug report</b><span>Found here, sent upstream</span></a>
+    </div>
     <details id="demo-box" class="demo-fold">
     <summary><b>New here? See how it works</b><span>A one-minute walkthrough in this page. No boards needed.</span></summary>
     <div id="demo-stage" class="stage">
@@ -68,7 +68,13 @@
     <a class="tile" href="#why-dabao"><b>Three BIO cores</b><span>Touch pad, display and status light, each on its own core, at the same time.</span></a>
     <a class="tile" href="#why-dabao"><b>Open silicon</b><span>A co-signer's board can be checked, not only trusted.</span></a>
   </div>
-  <p class="morelinks">Also on this page: <a href="#firmware">the firmware</a> <a href="#why-bitcoin">why Bitcoin, not Ethereum</a> <a href="#bip360">a key that stays hidden (BIP-360)</a> <a href="#next">what could come next</a></p>
+  <nav class="jumps" aria-label="More on this page">
+    <span>More on this page</span>
+    <a href="#firmware">Firmware</a>
+    <a href="#why-bitcoin">Why Bitcoin, not Ethereum</a>
+    <a href="#bip360">A key that stays hidden (BIP-360)</a>
+    <a href="#next">What could come next</a>
+  </nav>
 
   <h2 class="group">With real boards: five steps</h2>
   <nav id="stepbar" class="stepbar" aria-label="Steps">
