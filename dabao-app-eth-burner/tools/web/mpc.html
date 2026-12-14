@@ -64,7 +64,7 @@
   <h2 class="group">Why the Dabao</h2>
   <div class="tiles">
     <a class="tile" href="#why-dabao"><b>Shares sealed in the chip</b><span>Each share stays in its own board. The whole key is never in one place.</span></a>
-    <a class="tile" href="#why-dabao"><b>Enforced by the chip</b><span>The chip's MMU keeps the part that approves apart from the part that talks to the computer.</span></a>
+    <a class="tile" href="#why-dabao"><b>USB code can't reach the key</b><span>Two separate programs, kept apart by the chip. Only the one that waits for a touch can sign.</span></a>
     <a class="tile" href="#why-dabao"><b>Three BIO cores</b><span>Touch pad, display and status light, each on its own core, at the same time.</span></a>
     <a class="tile" href="#why-dabao"><b>Open silicon</b><span>A co-signer's board can be checked, not only trusted.</span></a>
   </div>
@@ -270,7 +270,18 @@
     <h2>Why the Dabao for this?</h2>
     <ul class="why">
       <li><b>Shares sealed in the chip.</b> Each board keeps its share in the chip's own keystore, and stores or uses it only after a touch. No device ever holds the whole key.</li>
-      <li><b>Separate processes, enforced by the chip.</b> The part that talks to the computer runs apart from the part that approves, and the chip's MMU keeps their memory apart. A bug in the first can only ask; a signature still waits for a touch.</li>
+      <li><b>The code that faces USB cannot reach the key.</b> The firmware is two separate programs. The <i>front desk</i> talks to the computer over USB. The <i>approver</i> holds the share, reads the touch pad and signs. The chip's MMU keeps their memory apart, and the chip's key storage accepts one connection only, which the approver takes at start-up: the front desk is refused. So if the USB-facing code were ever taken over, it could only ask; a signature still waits for a touch.
+        <svg class="arch" viewBox="0 0 720 196" role="img" aria-label="The computer talks over USB to the front desk. A wall kept by the chip's MMU separates the front desk from the approver. Only the approver reaches the key storage; the front desk is refused.">
+          <rect class="box" x="6" y="58" width="118" height="64" rx="10"/><text class="t" x="65" y="86">Computer</text><text class="s" x="65" y="104">not trusted</text>
+          <path class="wire" d="M124 90H184"/><path class="head" d="M184 90l-9-5v10z"/><text class="s" x="154" y="80">USB</text>
+          <rect class="box" x="184" y="48" width="150" height="84" rx="10"/><text class="t" x="259" y="80">Front desk</text><text class="s" x="259" y="98">reads requests</text><text class="s" x="259" y="114">can only ask</text>
+          <path class="wall" d="M366 30V182"/><text class="w" x="366" y="8">MMU wall</text>
+          <path class="wire" d="M334 90H398"/><path class="head" d="M398 90l-9-5v10z"/>
+          <rect class="box good" x="398" y="48" width="150" height="84" rx="10"/><text class="t" x="473" y="80">Approver</text><text class="s" x="473" y="98">waits for a touch</text><text class="s" x="473" y="114">then signs</text>
+          <path class="wire ok" d="M548 90H596"/><path class="head ok" d="M596 90l-9-5v10z"/>
+          <rect class="box good" x="596" y="48" width="118" height="84" rx="10"/><text class="t" x="655" y="80">Key storage</text><text class="s" x="655" y="98">the share</text><text class="s" x="655" y="114">one connection</text>
+          <path class="wire no" d="M259 132V168H655V140"/><path class="head no" d="M655 132l-5 9h10z"/><text class="n" x="457" y="162">refused</text><path class="cross" d="M344 160l14 14M358 160l-14 14"/>
+        </svg></li>
       <li><b>BIO cores.</b> The touch pad, the display and the status light each run on their own BIO core, at the same time.
         <span class="note">Running three at once exposed a typing mistake in a driver of the open-source operating system (<code>0xb0111</code> where <code>0b0111</code> is meant): a mistake in software, not in the chip. The firmware works around it, and it is <a href="https://github.com/betrusted-io/xous-core/issues/1039" target="_blank" rel="noopener">reported upstream</a>.</span></li>
       <li><b>Open silicon.</b> With a shared key you also rely on your co-signer's board. This chip's design is published and its bootloader can be rebuilt and matched, so that board can be checked, not only trusted.</li>

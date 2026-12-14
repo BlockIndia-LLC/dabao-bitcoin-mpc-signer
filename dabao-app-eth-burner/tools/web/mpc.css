@@ -312,3 +312,19 @@ main { overflow-x: clip; }
 #s4 > details > summary { list-style: none; cursor: default; pointer-events: none; }
 #s4 > details > summary::-webkit-details-marker { display: none; }
 #s4 > details > summary h2 { width: 100%; }
+
+/* the two programs and the wall between them */
+.arch { display: block; width: 100%; max-width: 720px; height: auto; margin: 12px 0 2px; }
+.arch .box { fill: var(--inset); stroke: var(--line); stroke-width: 2; }
+.arch .box.good { stroke: var(--ok); }
+.arch text { text-anchor: middle; fill: var(--text); font-family: inherit; }
+.arch .t { font-size: 15px; font-weight: 700; }
+.arch .s { font-size: 12px; fill: var(--muted); }
+.arch .w { font-size: 12px; font-weight: 700; fill: var(--accent); dominant-baseline: hanging; }
+.arch .n { font-size: 12.5px; font-weight: 700; fill: var(--bad, #e5746b); }
+.arch .wire { fill: none; stroke: var(--muted); stroke-width: 2; }
+.arch .wire.ok { stroke: var(--ok); }
+.arch .wire.no { stroke: var(--bad, #e5746b); stroke-dasharray: 6 5; }
+.arch .head { fill: var(--muted); } .arch .head.ok { fill: var(--ok); } .arch .head.no { fill: var(--bad, #e5746b); }
+.arch .wall { stroke: var(--accent); stroke-width: 3; stroke-dasharray: 3 6; stroke-linecap: round; }
+.arch .cross { stroke: var(--bad, #e5746b); stroke-width: 3; stroke-linecap: round; }
