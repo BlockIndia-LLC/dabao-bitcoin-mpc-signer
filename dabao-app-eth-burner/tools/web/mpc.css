@@ -437,3 +437,11 @@ button.tile:hover::after, button.tile:focus-visible::after { letter-spacing: .06
 .tilestack .tiles { grid-area: 2 / 1; }
 .tilehint .h-link, .tilestack[data-at="proof"] .tilehint .h-open { display: none; }
 .tilestack[data-at="proof"] .tilehint .h-link { display: inline; }
+
+/* no hint line, no corner sign: the "Read more" at the foot of a tile is a small button of its own */
+.tilehint { display: none; }
+.tilestack .tiles { grid-area: 1 / 1; }
+button.tile { padding-right: 14px; }
+button.tile::before { content: none; }
+button.tile::after { content: "Read more  \2192"; align-self: flex-start; margin-top: 10px; padding: 4px 11px; border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line)); border-radius: 999px; font-size: 12px; letter-spacing: 0; white-space: pre; transition: background .2s ease, color .2s ease, padding .2s ease; }
+button.tile:hover::after, button.tile:focus-visible::after { background: var(--accent); color: var(--on-accent); letter-spacing: 0; padding-right: 15px; }
