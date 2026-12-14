@@ -263,3 +263,5 @@ main { overflow-x: clip; }
 .step-nav { margin: 0 0 22px; padding: 12px 22px 16px; background: var(--panel); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 14px 14px; }
 .step-nav::before { content: ""; position: absolute; left: 22px; right: 22px; top: 0; height: 1px; background: var(--line); }
 @media (prefers-reduced-motion: reduce) { .stepbox.from-right > *, .stepbox.from-left > * { animation: none; } }
+
+.hero .pitch { margin: -4px 0 12px; }

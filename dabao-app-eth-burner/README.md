@@ -4,7 +4,13 @@
 bao1x, no screen): a burner wallet with no PIN and no recovery phrase, which signs only when the pad
 `PB1` is touched.
 
-On this branch, `mpc-signer`, two boards can also share one key, so that neither holds all of it: see
+**On this branch, `mpc-signer`: a Bitcoin signer with no seed phrase.** One signing key is split into
+three shares between Dabao boards and a browser. Any two sign together, and the whole key never exists
+anywhere. It has signed a payment on Bitcoin's test network with two boards, and moved the coins to a
+fresh key in a key rotation:
+[the transaction](https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1).
+It is the Bitcoin counterpart to the Ethereum signer this repository is forked from, which is why the
+repository is still called `ethereum-app`. Test network only; not audited. See
 [Seedless Remote MPC signer: a wallet with no seed phrase](#seedless-remote-mpc-signer-a-wallet-with-no-seed-phrase).
 
 ![Nothing signs until you touch the board: the computer asks over USB, you touch a bare pad, the chip signs](docs/02-touch-to-confirm.png)

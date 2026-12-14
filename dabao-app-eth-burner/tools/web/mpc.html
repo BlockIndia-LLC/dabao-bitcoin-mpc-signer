@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self' https://mempool.space https://blockstream.info wss://nos.lol wss://relay.primal.net; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Seedless Remote MPC signer for Dabao: one key, three shares, any two sign</title>
-<meta name="description" content="Split one signing key between Dabao boards and this browser. Any two sign together; the whole key never exists anywhere.">
+<title>Seedless Remote MPC signer for Dabao: a Bitcoin signer with no seed phrase</title>
+<meta name="description" content="A Bitcoin signer with no seed phrase, for Dabao boards. One key is split into three shares; any two sign together, and the whole key never exists anywhere. Test network only.">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="mpc.css">
@@ -26,8 +26,9 @@
   <div id="prompt" class="prompt" hidden></div>
 
   <section class="hero">
-    <h1>A wallet with no seed phrase</h1>
+    <h1>A Bitcoin signer with no seed phrase</h1>
     <p class="lead">One signing key is split into three shares, kept in three places. <b>Any two sign together. One alone can do nothing.</b></p>
+    <p class="note pitch">Built for Bitcoin, on open hardware. It is the Bitcoin counterpart to the <a href="https://github.com/btchip/ethereum-app" target="_blank" rel="noopener">Universal Ethereum Signer</a> this project grew from. Test network only; not audited.</p>
     <details id="demo-box" class="demo-fold">
     <summary><b>New here? See how it works</b><span>A one-minute walkthrough in this page. No boards needed.</span></summary>
     <div id="demo-stage" class="stage">
