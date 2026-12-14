@@ -158,13 +158,13 @@
         <summary>More about this</summary>
         <p class="note">The parties make the next key beside the one in use, try it, move the coins to it, and only then let go of the old one. A board with a display shows the amount going to <i>this board's next key</i>. All parties must be at this computer, as for creating a key. Boards need firmware 0.14.0, which keeps two shares side by side. Moving coins takes up to 8 coins at a time.</p>
       </details>
-      <details class="more" id="bip360">
-        <summary>What comes next: a new key that stays hidden (Bitcoin proposal BIP-360)</summary>
-        <p class="note"><b>Today.</b> The kind of address this page uses (Taproot) shows the public half of the key to everyone from the moment coins arrive. Key rotation limits how long that matters: a key holds coins for a while, and after the rotation it is empty for good.</p>
-        <p class="note"><b>What the proposal changes.</b> <a href="https://bips.dev/360/" target="_blank" rel="noopener">BIP-360</a> proposes a new kind of Bitcoin address that shows only a fingerprint of the key. The public key stays hidden until the coins are spent. With it, every key rotation would move the coins to a key that nobody has seen yet. That matters most against a future quantum computer, which needs a public key to start from.</p>
-        <p class="note"><b>Where it stands.</b> BIP-360 is a draft. It is not part of Bitcoin today, and this page does not use it. Two limits would remain even with it: the key is shown at the moment of spending, and the signature is still the kind Bitcoin uses now, which is not quantum-safe. Not built or tested here; it is the step we would take next.</p>
-      </details>
     </div>
+    <details class="more" id="bip360">
+      <summary>What comes next: a new key that stays hidden (Bitcoin proposal BIP-360)</summary>
+      <p class="note"><b>Today.</b> The kind of address this page uses (Taproot) shows the public half of the key to everyone from the moment coins arrive. Key rotation limits how long that matters: a key holds coins for a while, and after the rotation it is empty for good.</p>
+      <p class="note"><b>What the proposal changes.</b> <a href="https://bips.dev/360/" target="_blank" rel="noopener">BIP-360</a> proposes a new kind of Bitcoin address that shows only a fingerprint of the key. The public key stays hidden until the coins are spent. With it, every key rotation would move the coins to a key that nobody has seen yet. That matters most against a future quantum computer, which needs a public key to start from.</p>
+      <p class="note"><b>Where it stands.</b> BIP-360 is a draft. It is not part of Bitcoin today, and this page does not use it. Two limits would remain even with it: the key is shown at the moment of spending, and the signature is still the kind Bitcoin uses now, which is not quantum-safe. Not built or tested here; it is the step we would take next.</p>
+    </details>
   </section>
 
   <div id="step-nav" class="step-nav">

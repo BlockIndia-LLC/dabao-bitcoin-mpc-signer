@@ -1619,6 +1619,8 @@ async function start() {
   $("b-step-back").onclick = () => showStep(stepAt - 1);
   $("b-step-next").onclick = () => showStep(stepAt + 1);
   showStep(1);
+  // A link straight to the BIP-360 note opens the step that holds it.
+  if (location.hash === "#bip360") { showStep(5); $("bip360").open = true; $("bip360").scrollIntoView({ block: "center" }); }
   // A link to a folded part of the page opens it.
   document.addEventListener("click", e => {
     const a = e.target.closest?.('a[href^="#"]'), target = a && document.getElementById(a.getAttribute("href").slice(1));
