@@ -220,12 +220,7 @@
         <p class="note">The parties make the next key beside the one in use, try it, move the coins to it, and only then let go of the old one. A board with a display shows the amount going to <i>this board's next key</i>. All parties must be at this computer, as for creating a key. Boards need firmware 0.14.0, which keeps two shares side by side. Moving coins takes up to 8 coins at a time.</p>
       </details>
     </div>
-    <details class="more" id="bip360">
-      <summary>What comes next: a new key that stays hidden (Bitcoin proposal BIP-360)</summary>
-      <p class="note"><b>Today.</b> The kind of address this page uses (Taproot) shows the public half of the key to everyone from the moment coins arrive. Key rotation limits how long that matters: a key holds coins for a while, and after the rotation it is empty for good.</p>
-      <p class="note"><b>What the proposal changes.</b> <a href="https://bips.dev/360/" target="_blank" rel="noopener">BIP-360</a> proposes a new kind of Bitcoin address that shows only a fingerprint of the key. The public key stays hidden until the coins are spent. With it, every key rotation would move the coins to a key that nobody has seen yet. That matters most against a future quantum computer, which needs a public key to start from.</p>
-      <p class="note"><b>Where it stands.</b> BIP-360 is a draft. It is not part of Bitcoin today, and this page does not use it. Two limits would remain even with it: the key is shown at the moment of spending, and the signature is still the kind Bitcoin uses now, which is not quantum-safe. Not built or tested here; it is the step we would take next.</p>
-    </details>
+    <a class="nextlink" href="#bip360"><small>What comes next</small><b>A new key that stays hidden: Bitcoin proposal BIP-360</b><span>Read more &#8594;</span></a>
   </section>
 
   <section id="s7" class="stepbox roadmap" data-n="7">
@@ -234,7 +229,7 @@
     <ol class="road">
       <li><span class="road-dot">1</span><div><small>Already in the FROST library</small><b>Replace a lost share</b><p>The two holders that are left help a new board to a share of the same key. The whole key is still never in one place, and the Bitcoin address stays the same.</p></div></li>
       <li><span class="road-dot">2</span><div><small>Already in the FROST library</small><b>Renew all shares</b><p>Every holder gets a fresh share of the same key, and the old shares stop working. A stolen board's share becomes useless.</p></div></li>
-      <li><span class="road-dot">3</span><div><small>Bitcoin proposal, draft</small><b>Keys that stay hidden (BIP-360)</b><p>Each key rotation could move the coins to a key nobody has seen yet. <a href="#bip360">More in step 6</a>.</p></div></li>
+      <li><span class="road-dot">3</span><div><small>Bitcoin proposal, draft</small><b>Keys that stay hidden (BIP-360)</b><p>Each key rotation could move the coins to a key nobody has seen yet.</p><a class="readmore" href="#bip360">Read more &#8594;</a></div></li>
     </ol>
     <p class="note">The first two need no new cryptography: the FROST library this signer uses already has them. Neither has been tried here, in code or on a board. BIP-360 is not part of Bitcoin today.</p>
   </section>
@@ -421,6 +416,27 @@
         <p><b>USB is the risky side.</b> Whatever a computer sends arrives here first, so this is where an attack would start. On the board, one small program, the <i>front desk</i>, does all the USB work and nothing else. It holds no share and cannot sign.</p>
         <p><b>What we added.</b> The signer this project started from was a single program. We split it in two, so the chip's MMU wall stands between USB and the key, and we locked the chip's key storage to the other program. At every start the board tests this itself: the front desk tries to open the key storage, and is refused.</p>
         <p class="note">The page only carries messages between the boards. It checks every signature itself.</p>
+      </article>
+      <article class="whycard" data-set="next" data-why="0" id="bip360">
+        <h2>A new key that stays hidden: BIP-360</h2>
+        <p>Key rotation moves the coins to a fresh key. With <a href="https://bips.dev/360/" target="_blank" rel="noopener">BIP-360</a>, that fresh key would also stay unseen until the coins are spent.</p>
+        <svg class="arch hide" viewBox="0 0 720 206" role="img" aria-label="Today, with Taproot, the public key is visible from the moment coins arrive until they are spent. With BIP-360, only a fingerprint is visible until the moment of spending.">
+          <text class="lbl" x="6" y="46">Today: Taproot</text>
+          <text class="lbl" x="6" y="132">With BIP-360</text>
+          <circle class="ev" cx="196" cy="40" r="7"/><circle class="ev" cx="676" cy="40" r="7"/>
+          <rect class="seen" x="196" y="30" width="480" height="20" rx="10"/><text class="bt" x="436" y="44">public key visible to everyone</text>
+          <circle class="ev" cx="196" cy="126" r="7"/><circle class="ev" cx="676" cy="126" r="7"/>
+          <rect class="fp" x="196" y="116" width="440" height="20" rx="10"/><text class="bt dim" x="416" y="130">only a fingerprint of the key</text>
+          <rect class="seen" x="636" y="116" width="40" height="20" rx="6"/>
+          <text class="s" x="196" y="78">coins arrive</text><text class="s" x="676" y="78">coins spent</text>
+          <text class="s" x="196" y="164">coins arrive</text><text class="s" x="656" y="164">key shown when spent</text>
+          <path class="axis" d="M196 190H676"/><path class="head" d="M676 190l-9-5v10z"/><text class="s" x="436" y="204">time</text>
+        </svg>
+        <ul class="facts">
+          <li><i>&#9719;</i><b>Today</b><span>A Taproot address shows the public key from the moment coins arrive. Rotation limits how long that matters: after it, the old key is empty for good.</span></li>
+          <li><i>&#10140;</i><b>What it changes</b><span>Only a fingerprint shows until the spend, so every rotation would move the coins to a key nobody has seen. That matters most against a future quantum computer.</span></li>
+          <li><i>&#9432;</i><b>Where it stands</b><span>A draft, not part of Bitcoin today, and not used here. The key still shows when spent, and the signature is not quantum-safe.</span></li>
+        </ul>
       </article>
     </div>
     <div class="whyfoot"><button type="button" id="why-prev" class="quiet">Back</button><button type="button" id="why-next">Next</button></div>

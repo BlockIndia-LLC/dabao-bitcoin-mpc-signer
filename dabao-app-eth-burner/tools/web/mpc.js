@@ -1631,7 +1631,6 @@ async function start() {
   $("b-step-next").onclick = () => showStep(stepAt + 1);
   showStep(1);
   // A link straight to the BIP-360 note opens the step that holds it.
-  if (location.hash === "#bip360") { showStep(6); $("bip360").open = true; $("bip360").scrollIntoView({ block: "center" }); }
   // "Why the Dabao": a tile opens its card over the page, so the page itself never moves.
   const why = $("why-dialog");
   let whyCards = [], whyAt = 0;
@@ -1639,11 +1638,13 @@ async function start() {
     if (set) whyCards = [...why.querySelectorAll(`.whycard[data-set="${set}"]`)];
     whyAt = (n + whyCards.length) % whyCards.length;
     for (const c of why.querySelectorAll(".whycard")) c.classList.toggle("on", c === whyCards[whyAt]);
-    if (set) $("why-kicker").textContent = set === "board" ? "Built on the Dabao" : "Why the Dabao";
+    if (set) $("why-kicker").textContent = { board: "Built on the Dabao", next: "What comes next" }[set] ?? "Why the Dabao";
+    why.classList.toggle("single", whyCards.length === 1);
     $("why-count").textContent = `${whyAt + 1} of ${whyCards.length}`;
     $("why-next").textContent = `Next: ${whyCards[(whyAt + 1) % whyCards.length].querySelector("h2").textContent}`;
     if (!why.open) why.showModal();
   };
+  if (location.hash === "#bip360") queueMicrotask(() => showWhy("next", 0));
   for (const t of document.querySelectorAll(".tile[data-why]")) t.onclick = () => showWhy(t.parentElement.dataset.set, Number(t.dataset.why));
   // The switch above the tiles: the reasons, or the parts of the board this project uses.
   for (const tab of document.querySelectorAll(".tileswitch button")) tab.onclick = () => {
@@ -1662,7 +1663,7 @@ async function start() {
     const a = e.target.closest?.('a[href^="#"]'), target = a && document.getElementById(a.getAttribute("href").slice(1));
     const step = /^#s([1-7])$/.exec(a?.getAttribute("href") ?? "");
     if (step) { showStep(Number(step[1])); if (a.closest("#stepbar")) e.preventDefault(); }
-    if (a?.getAttribute("href") === "#bip360") showStep(6);
+    if (a?.getAttribute("href") === "#bip360") { e.preventDefault(); showWhy("next", 0); return; }
     const fold = target?.matches("details") ? target : target?.querySelector(":scope > details");
     if (fold) fold.open = true;
   });
