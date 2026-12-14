@@ -54,14 +54,13 @@
     </details>
   </section>
 
-  <h2 class="group">With real boards: six steps</h2>
+  <h2 class="group">With real boards: five steps</h2>
   <nav id="stepbar" class="stepbar" aria-label="Steps">
     <a href="#s1" data-step="1"><b>1</b><span>Boards</span></a>
     <a href="#s2" data-step="2"><b>2</b><span>Key</span></a>
     <a href="#s3" data-step="3"><b>3</b><span>Sign</span></a>
     <a href="#s4" data-step="4"><b>4</b><span>Bitcoin</span></a>
-    <a href="#s5" data-step="5"><b>5</b><span>Note</span></a>
-    <a href="#s6" data-step="6"><b>6</b><span>New key</span></a>
+    <a href="#s5" data-step="5"><b>5</b><span>New key</span></a>
   </nav>
 
   <section id="s1" class="stepbox" data-n="1">
@@ -132,26 +131,6 @@
   </section>
 
   <section id="s5" class="stepbox" data-n="5">
-    <h2>Post a public note as this key <span class="tag">Nostr</span></h2>
-    <p class="lockmsg note"></p>
-    <div class="body">
-      <p>The same split key is also an account on Nostr, an open network for short public posts. A note goes out only when two shares sign it.</p>
-      <dl class="kv">
-        <dt>Account</dt>
-        <dd><code id="nostr-npub">create a key first</code></dd>
-      </dl>
-      <label class="note" for="nostr-text">The note. It is public, and it cannot be taken back.</label>
-      <input type="text" id="nostr-text" value="Signed by 2 of 3 shares of a key that never existed in one place. Dabao, Seedless Remote MPC signer." maxlength="280">
-      <button id="b-nostr">Sign and post the note</button>
-      <div id="nostr-out" class="out"></div>
-      <details class="more">
-        <summary>More about this</summary>
-        <p class="note">Nobody holds this account's whole key: not you, and not this page. The two parties ticked in step 3 sign. The note goes to the relays nos.lol and relay.primal.net, which learn the account, the note and your network address. This is one key used two ways: the Bitcoin address in step 4 comes from an adjusted form of it, so a signature for one is no use for the other, but anyone can work out that the account and the address belong together, and the same shares control both. A separate key for each is the next step. Use it for test posts only.</p>
-      </details>
-    </div>
-  </section>
-
-  <section id="s6" class="stepbox" data-n="6">
     <h2>Change to a new key</h2>
     <p class="lockmsg note"></p>
     <div class="body">
@@ -171,7 +150,7 @@
         <li id="rot-c"><div><b>Move the coins.</b> The coins of step 4 go to the next key's address. The key in use signs, once per coin.</div>
           <button id="b-rot-move">Move the coins to the next key</button></li>
         <li id="rot-d" class="danger"><div><b>Switch, and erase the old key.</b> Every party makes the next key the one in use and erases its share of the old key.
-          <span class="warn">This cannot be undone. Whatever the old key still controls is lost with it: coins left at its address on any network, and its Nostr account of step 5, which does not move to the new key.</span></div>
+          <span class="warn">This cannot be undone. Whatever the old key still controls is lost with it: coins left at its address on any network, and its Nostr account (the optional public note), which does not move to the new key.</span></div>
           <button id="b-rot-use">Use the next key and erase the old one</button></li>
       </ol>
       <div id="rot-out" class="out"></div>
@@ -232,6 +211,28 @@
     </details>
   </section>
 
+  <section id="note-sec" class="extra">
+    <details id="note-box" class="step">
+    <summary><h2>Post a public note as this key <span class="tag">optional</span></h2></summary>
+    <p class="lockmsg note"></p>
+    <div class="body">
+      <p>The same split key is also an account on Nostr, an open network for short public posts. A note goes out only when two shares sign it.</p>
+      <dl class="kv">
+        <dt>Account</dt>
+        <dd><code id="nostr-npub">create a key first</code></dd>
+      </dl>
+      <label class="note" for="nostr-text">The note. It is public, and it cannot be taken back.</label>
+      <input type="text" id="nostr-text" value="Signed by 2 of 3 shares of a key that never existed in one place. Dabao, Seedless Remote MPC signer." maxlength="280">
+      <button id="b-nostr">Sign and post the note</button>
+      <div id="nostr-out" class="out"></div>
+      <details class="more">
+        <summary>More about this</summary>
+        <p class="note">Nobody holds this account's whole key: not you, and not this page. The two parties picked in step 3 sign. The note goes to the relays nos.lol and relay.primal.net, which learn the account, the note and your network address. This is one key used two ways: the Bitcoin address in step 4 comes from an adjusted form of it, so a signature for one is no use for the other, but anyone can work out that the account and the address belong together, and the same shares control both. A separate key for each is the next step. Use it for test posts only.</p>
+      </details>
+    </div>
+    </details>
+  </section>
+
   <section id="log-sec">
     <details id="log-box" class="step">
       <summary><h2>What happened <span class="tag">log</span></h2></summary>
@@ -244,7 +245,7 @@
   <section id="firmware">
     <details class="step">
     <summary><h2>The firmware for the boards</h2></summary>
-    <p class="note">You do not need this to try the page: the demo at the top runs without boards. To hold shares in real boards you need two Dabao boards, each with this firmware. You can <a href="https://github.com/BlockIndia-LLC/ethereum-app/tree/mpc-signer/dabao-app-eth-burner" rel="noopener">build it from source</a>, or use the three ready-made files. There are two builds of firmware 0.14.0. A board with a small display wired to it shows what it is asked to sign before you touch it. A board without a display signs on a touch alone. The two sign together. Changing to a new key (step 6) needs 0.14.0 on every board; the older builds 0.11.0 and 0.10.0 do everything else.</p>
+    <p class="note">You do not need this to try the page: the demo at the top runs without boards. To hold shares in real boards you need two Dabao boards, each with this firmware. You can <a href="https://github.com/BlockIndia-LLC/ethereum-app/tree/mpc-signer/dabao-app-eth-burner" rel="noopener">build it from source</a>, or use the three ready-made files. There are two builds of firmware 0.14.0. A board with a small display wired to it shows what it is asked to sign before you touch it. A board without a display signs on a touch alone. The two sign together. Changing to a new key (step 5) needs 0.14.0 on every board; the older builds 0.11.0 and 0.10.0 do everything else.</p>
     <p class="warn"><b>Installing this changes your board for good.</b> The files are signed with the public developer key. A Baochip-1x that boots a developer image erases its factory secrets and counts itself, permanently, as a developer device. It also replaces the firmware that is on the board now. This build does MPC signing only.</p>
     <ol class="steps">
       <li>Download <code>loader.uf2</code>, <code>xous.uf2</code> and <code>apps.uf2</code> of one build: <a href="https://github.com/BlockIndia-LLC/ethereum-app/releases/tag/shared-key-v0.14.0-plain" rel="noopener">0.14.0 for a board without a display</a>, or <a href="https://github.com/BlockIndia-LLC/ethereum-app/releases/tag/shared-key-v0.14.0-display" rel="noopener">0.14.0 for a board with one</a> (a Waveshare Pico-LCD-1.3 on eight wires; the release says which).</li>

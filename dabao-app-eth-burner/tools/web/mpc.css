@@ -238,3 +238,10 @@ details.step > summary h2 { display: inline-flex; width: calc(100% - 24px); vert
 main { overflow-x: clip; }
 @media (max-width: 640px) { .stepbar { display: flex; } .stepbar a span { font-size: 12px; } }
 @media (prefers-reduced-motion: reduce) { .stepbox.from-right, .stepbox.from-left { animation: none; } .stepbar a b { transition: none; } }
+
+/* optional extras below the steps */
+.extra { border-style: dashed; }
+.extra .lockmsg { display: none; margin: 6px 0 0; }
+.extra.locked .lockmsg { display: block; }
+.extra.locked .body { display: none; }
+.stepbar { max-width: 760px; margin-left: auto; margin-right: auto; }

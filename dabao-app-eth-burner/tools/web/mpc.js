@@ -475,16 +475,16 @@ function turn(p, what) {
 }
 
 // ---------------------------------------------------------------- where the visitor is
-// The six steps with boards. A step that can't be done yet is folded to one line that says what
+// The five steps with boards. A step that can't be done yet is folded to one line that says what
 // is missing; one that was done in this window is ticked. `did` is only what this window saw.
 const did = { sign: false, btc: false, note: false, rot: false };
 // One step is on screen at a time; the others wait beside it. Moving slides the new one in from
 // the side it comes from.
 let stepAt = 1;
 function showStep(n) {
-  n = Math.max(1, Math.min(6, n));
+  n = Math.max(1, Math.min(5, n));
   const from = n < stepAt ? "from-left" : n > stepAt ? "from-right" : "";
-  for (let k = 1; k <= 6; k++) {
+  for (let k = 1; k <= 5; k++) {
     const box = $(`s${k}`), tab = document.querySelector(`#stepbar a[data-step="${k}"]`);
     box.classList.remove("from-left", "from-right");
     box.classList.toggle("on", k === n);
@@ -495,9 +495,9 @@ function showStep(n) {
   stepAt = n;
   const name = k => document.querySelector(`#stepbar a[data-step="${k}"] span`).textContent;
   $("b-step-back").hidden = n === 1;
-  $("b-step-next").hidden = n === 6;
-  if (n < 6) $("b-step-next").textContent = `Next: ${name(n + 1)}`;
-  $("step-count").textContent = `Step ${n} of 6`;
+  $("b-step-next").hidden = n === 5;
+  if (n < 5) $("b-step-next").textContent = `Next: ${name(n + 1)}`;
+  $("step-count").textContent = `Step ${n} of 5`;
 }
 function renderSteps(list, holders, same) {
   const local = here().length, guest = far?.role === "guest";
@@ -507,9 +507,11 @@ function renderSteps(list, holders, same) {
     2: { lock: !holders.length && local < 2 ? "Add a board first (step 1): a key needs 2 or 3 parties." : guest && !holders.length ? "A key is made where all its parties are: not from this window." : "", done: same },
     3: { lock: holders.length < 2 ? needKey : "", done: did.sign },
     4: { lock: same ? "" : needKey, done: did.btc },
-    5: { lock: same ? "" : needKey, done: did.note },
-    6: { lock: same ? "" : needKey, done: did.rot },
+    5: { lock: same ? "" : needKey, done: did.rot },
   };
+  // The public note is an optional extra below the steps; it needs a key like the rest.
+  $("note-sec").classList.toggle("locked", !same);
+  $("note-sec").querySelector(".lockmsg").textContent = same ? "" : needKey;
   for (const [n, st] of Object.entries(steps)) {
     const box = $(`s${n}`), tab = document.querySelector(`#stepbar a[data-step="${n}"]`);
     const state = st.lock ? "locked" : st.done ? "done" : "ready";
@@ -1620,7 +1622,7 @@ async function start() {
   // A link to a folded part of the page opens it.
   document.addEventListener("click", e => {
     const a = e.target.closest?.('a[href^="#"]'), target = a && document.getElementById(a.getAttribute("href").slice(1));
-    const step = /^#s([1-6])$/.exec(a?.getAttribute("href") ?? "");
+    const step = /^#s([1-5])$/.exec(a?.getAttribute("href") ?? "");
     if (step) { showStep(Number(step[1])); if (a.closest("#stepbar")) e.preventDefault(); }
     const fold = target?.matches("details") ? target : target?.querySelector(":scope > details");
     if (fold) fold.open = true;
