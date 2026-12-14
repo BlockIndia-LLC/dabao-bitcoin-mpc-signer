@@ -30,12 +30,6 @@
     <p class="lead">One signing key is split into three shares, kept in three places. <b>Any two sign together, even from two different places. One alone can do nothing.</b></p>
     <p class="note pitch">Built for Bitcoin, on open hardware. It is the Bitcoin counterpart to the <a href="https://github.com/btchip/ethereum-app" target="_blank" rel="noopener">Universal Ethereum Signer</a> this project grew from. Test network only; not audited.</p>
     <p class="note proof">It works on real hardware. Two Dabao boards signed <a href="https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1" target="_blank" rel="noopener">this Bitcoin Testnet4 payment</a>; neither one held the whole key.</p>
-    <div class="proofs" aria-label="Proof">
-      <a class="proofcard" href="https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1" target="_blank" rel="noopener"><small>Bitcoin Testnet4</small><b>Key rotation payment</b><span>Signed by two boards</span></a>
-      <a class="proofcard" href="https://mempool.space/signet/tx/9b02cf48df4a29c5dca6679c475d9a23a311790e3cce49ae079cfe90148a7fb8" target="_blank" rel="noopener"><small>Bitcoin Signet</small><b>Confirmed payment</b><span>Two of three shares signed</span></a>
-      <a class="proofcard" href="https://njump.me/note1ytcul58ycnc0jrj96mu36tt6y5kddz2nqyrkre28ksu0jh8umfwq6j5qqh" target="_blank" rel="noopener"><small>Nostr</small><b>Public note</b><span>Signed by two boards</span></a>
-      <a class="proofcard" href="https://github.com/betrusted-io/xous-core/issues/1039" target="_blank" rel="noopener"><small>GitHub</small><b>Driver bug report</b><span>Found here, sent upstream</span></a>
-    </div>
     <details id="demo-box" class="demo-fold">
     <summary><b>New here? See how it works</b><span>A one-minute walkthrough in this page. No boards needed.</span></summary>
     <div id="demo-stage" class="stage">
@@ -61,12 +55,19 @@
     </details>
   </section>
 
-  <div class="tileswitch" role="tablist" aria-label="About the board">
-    <button type="button" role="tab" class="on" aria-selected="true" data-set="why">Why the Dabao</button>
+  <div class="tileswitch" role="tablist" aria-label="Proof, reasons and board features">
+    <button type="button" role="tab" class="on" aria-selected="true" data-set="proof">Proof</button>
+    <button type="button" role="tab" aria-selected="false" data-set="why">Why the Dabao</button>
     <button type="button" role="tab" aria-selected="false" data-set="board">On the board</button>
   </div>
   <div class="tilestack">
-  <div class="tiles" data-set="why">
+  <div class="tiles proofs" data-set="proof">
+    <a class="proofcard" href="https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1" target="_blank" rel="noopener"><small>Bitcoin Testnet4</small><b>Key rotation payment</b><span>Signed by two boards</span></a>
+    <a class="proofcard" href="https://mempool.space/signet/tx/9b02cf48df4a29c5dca6679c475d9a23a311790e3cce49ae079cfe90148a7fb8" target="_blank" rel="noopener"><small>Bitcoin Signet</small><b>Confirmed payment</b><span>Two of three shares signed</span></a>
+    <a class="proofcard" href="https://njump.me/note1ytcul58ycnc0jrj96mu36tt6y5kddz2nqyrkre28ksu0jh8umfwq6j5qqh" target="_blank" rel="noopener"><small>Nostr</small><b>Public note</b><span>Signed by two boards</span></a>
+    <a class="proofcard" href="https://github.com/betrusted-io/xous-core/issues/1039" target="_blank" rel="noopener"><small>GitHub</small><b>Driver bug report</b><span>Found here, sent upstream</span></a>
+  </div>
+  <div class="tiles off" data-set="why">
     <button type="button" class="tile" data-why="0"><b>Shares sealed in the chip</b><span>Each share stays in its own board. The whole key is never in one place.</span></button>
     <button type="button" class="tile" data-why="1"><b>USB code can't reach the key</b><span>Two separate programs, kept apart by the chip. Only the one that waits for a touch can sign.</span></button>
     <button type="button" class="tile" data-why="2"><b>Three BIO cores</b><span>Touch pad, display and status light, each on its own core, at the same time.</span></button>

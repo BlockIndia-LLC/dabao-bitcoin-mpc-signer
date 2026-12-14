@@ -374,3 +374,7 @@ button.whyclose { width: 34px; height: 34px; padding: 0; margin: 0; border: 1px 
 .dot.blue { background: #3b82f6; box-shadow: 0 0 10px #3b82f6; } .dot.amber { background: #f59e0b; box-shadow: 0 0 10px #f59e0b; }
 .dot.green { background: #22c55e; box-shadow: 0 0 10px #22c55e; } .dot.red { background: #ef4444; box-shadow: 0 0 10px #ef4444; }
 .dot.plain { background: transparent; border: 2px solid var(--muted); box-sizing: border-box; }
+
+/* the proof cards are the first set under the switch */
+.tilestack .tiles.proofs { margin: 0; }
+@media (max-width: 760px) { .tilestack .tiles.proofs { grid-template-columns: repeat(2, 1fr); } }
