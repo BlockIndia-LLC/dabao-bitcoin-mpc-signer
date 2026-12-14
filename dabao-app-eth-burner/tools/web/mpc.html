@@ -56,12 +56,12 @@
 
   <h2 class="group">With real boards: six steps</h2>
   <nav id="stepbar" class="stepbar" aria-label="Steps">
-    <a href="#s1" data-step="1"><b>1</b> Boards</a>
-    <a href="#s2" data-step="2"><b>2</b> Key</a>
-    <a href="#s3" data-step="3"><b>3</b> Sign</a>
-    <a href="#s4" data-step="4"><b>4</b> Bitcoin</a>
-    <a href="#s5" data-step="5"><b>5</b> Note</a>
-    <a href="#s6" data-step="6"><b>6</b> New key</a>
+    <a href="#s1" data-step="1"><b>1</b><span>Boards</span></a>
+    <a href="#s2" data-step="2"><b>2</b><span>Key</span></a>
+    <a href="#s3" data-step="3"><b>3</b><span>Sign</span></a>
+    <a href="#s4" data-step="4"><b>4</b><span>Bitcoin</span></a>
+    <a href="#s5" data-step="5"><b>5</b><span>Note</span></a>
+    <a href="#s6" data-step="6"><b>6</b><span>New key</span></a>
   </nav>
 
   <section id="s1" class="stepbox" data-n="1">
@@ -74,50 +74,6 @@
     <details class="more">
       <summary>More about this</summary>
       <p class="note">A board needs the <a href="#firmware">Seedless Remote MPC signer firmware</a>. Close other tabs that talk to the board, such as the Workbench, first. This browser's share is kept in this browser's storage for this site: it is not sealed in a chip like a board's share, and clearing site data deletes it. Boards look alike: the share number is what tells them apart, so a sticker with its share number on each board helps.</p>
-    </details>
-  </section>
-
-  <section id="remote">
-    <details id="remote-box" class="step">
-    <summary><h2>A signer in another place <span class="tag">optional</span></h2></summary>
-    <div id="far-host">
-      <p>The two shares that sign do not have to be in one room. If someone else holds a share of this key on their own board, invite them: their board stays with them, and nothing is signed until they read the request on their own screen and approve it.</p>
-      <button id="b-invite" class="quiet">Invite a signer in another place</button>
-      <div id="far-link" hidden>
-        <label class="note" for="far-url">Send this link to that one person, privately. Anyone who has it can ask them to sign.</label>
-        <input type="text" id="far-url" readonly>
-        <button id="b-copy" class="quiet">Copy the link</button>
-        <button id="b-hangup" class="quiet">End the session</button>
-      </div>
-      <p id="far-state" class="note"></p>
-      <p id="far-hclash" class="warn" hidden></p>
-    </div>
-    <div id="far-guest" hidden>
-      <p><b>You were invited to sign with your share.</b> Add your board in step 1 if it is not listed. Requests from the other person show up here; nothing is signed until you approve one.</p>
-      <p id="far-gstate" class="note"></p>
-      <label class="note" for="far-party">Answer with</label>
-      <select id="far-party"></select>
-      <p id="far-clash" class="warn" hidden></p>
-      <p id="far-none" class="warn" hidden>Nothing at this computer holds a share yet: add your board in step 1.</p>
-      <div id="far-ask" class="ask" hidden>
-        <h3 id="far-what"></h3>
-        <dl id="far-lines" class="kv"></dl>
-        <p id="far-warn" class="warn" hidden></p>
-        <button id="b-approve">Approve</button>
-        <button id="b-refuse" class="quiet">Refuse</button>
-        <p class="note">This page worked out what is being signed from the request itself. After you approve, a board also asks for a touch.</p>
-      </div>
-    </div>
-    <div id="far-map" class="map" hidden></div>
-    <ol id="far-steps" class="flow" hidden></ol>
-    <details id="far-wire-box" class="wire" hidden open>
-      <summary>What went through the relays: <span id="far-wire-n">0</span> notes</summary>
-      <table>
-        <thead><tr><th>Time</th><th></th><th>What the note said (only the two pages can read this)</th><th>What a relay saw</th></tr></thead>
-        <tbody id="far-wire"></tbody>
-      </table>
-    </details>
-    <p class="note">The two pages talk through public Nostr relays (nos.lol and relay.primal.net). Every note is encrypted with a key from the link, so a relay cannot read or forge one; it can only delay or drop it, and it sees each side's network address. Both pages must stay open, and each board must stay plugged in, until the signature is done. Creating a key still happens with all its parties at one computer.</p>
     </details>
   </section>
 
@@ -224,6 +180,56 @@
         <p class="note">The parties make the next key beside the one in use, try it, move the coins to it, and only then let go of the old one. A board with a display shows the amount going to <i>this board's next key</i>. All parties must be at this computer, as for creating a key. Boards need firmware 0.14.0, which keeps two shares side by side. Moving coins takes up to 8 coins at a time.</p>
       </details>
     </div>
+  </section>
+
+  <div id="step-nav" class="step-nav">
+    <button id="b-step-back" class="quiet">Back</button>
+    <span id="step-count" class="note"></span>
+    <button id="b-step-next">Next</button>
+  </div>
+
+  <section id="remote">
+    <details id="remote-box" class="step">
+    <summary><h2>A signer in another place <span class="tag">optional</span></h2></summary>
+    <div id="far-host">
+      <p>The two shares that sign do not have to be in one room. If someone else holds a share of this key on their own board, invite them: their board stays with them, and nothing is signed until they read the request on their own screen and approve it.</p>
+      <button id="b-invite" class="quiet">Invite a signer in another place</button>
+      <div id="far-link" hidden>
+        <label class="note" for="far-url">Send this link to that one person, privately. Anyone who has it can ask them to sign.</label>
+        <input type="text" id="far-url" readonly>
+        <button id="b-copy" class="quiet">Copy the link</button>
+        <button id="b-hangup" class="quiet">End the session</button>
+      </div>
+      <p id="far-state" class="note"></p>
+      <p id="far-hclash" class="warn" hidden></p>
+    </div>
+    <div id="far-guest" hidden>
+      <p><b>You were invited to sign with your share.</b> Add your board in step 1 if it is not listed. Requests from the other person show up here; nothing is signed until you approve one.</p>
+      <p id="far-gstate" class="note"></p>
+      <label class="note" for="far-party">Answer with</label>
+      <select id="far-party"></select>
+      <p id="far-clash" class="warn" hidden></p>
+      <p id="far-none" class="warn" hidden>Nothing at this computer holds a share yet: add your board in step 1.</p>
+      <div id="far-ask" class="ask" hidden>
+        <h3 id="far-what"></h3>
+        <dl id="far-lines" class="kv"></dl>
+        <p id="far-warn" class="warn" hidden></p>
+        <button id="b-approve">Approve</button>
+        <button id="b-refuse" class="quiet">Refuse</button>
+        <p class="note">This page worked out what is being signed from the request itself. After you approve, a board also asks for a touch.</p>
+      </div>
+    </div>
+    <div id="far-map" class="map" hidden></div>
+    <ol id="far-steps" class="flow" hidden></ol>
+    <details id="far-wire-box" class="wire" hidden open>
+      <summary>What went through the relays: <span id="far-wire-n">0</span> notes</summary>
+      <table>
+        <thead><tr><th>Time</th><th></th><th>What the note said (only the two pages can read this)</th><th>What a relay saw</th></tr></thead>
+        <tbody id="far-wire"></tbody>
+      </table>
+    </details>
+    <p class="note">The two pages talk through public Nostr relays (nos.lol and relay.primal.net). Every note is encrypted with a key from the link, so a relay cannot read or forge one; it can only delay or drop it, and it sees each side's network address. Both pages must stay open, and each board must stay plugged in, until the signature is done. Creating a key still happens with all its parties at one computer.</p>
+    </details>
   </section>
 
   <section id="log-sec">

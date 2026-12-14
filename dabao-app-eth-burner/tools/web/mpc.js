@@ -478,6 +478,27 @@ function turn(p, what) {
 // The six steps with boards. A step that can't be done yet is folded to one line that says what
 // is missing; one that was done in this window is ticked. `did` is only what this window saw.
 const did = { sign: false, btc: false, note: false, rot: false };
+// One step is on screen at a time; the others wait beside it. Moving slides the new one in from
+// the side it comes from.
+let stepAt = 1;
+function showStep(n) {
+  n = Math.max(1, Math.min(6, n));
+  const from = n < stepAt ? "from-left" : n > stepAt ? "from-right" : "";
+  for (let k = 1; k <= 6; k++) {
+    const box = $(`s${k}`), tab = document.querySelector(`#stepbar a[data-step="${k}"]`);
+    box.classList.remove("from-left", "from-right");
+    box.classList.toggle("on", k === n);
+    tab.classList.toggle("current", k === n);
+    if (k === n) tab.setAttribute("aria-current", "step"); else tab.removeAttribute("aria-current");
+  }
+  if (from) $(`s${n}`).classList.add(from);
+  stepAt = n;
+  const name = k => document.querySelector(`#stepbar a[data-step="${k}"] span`).textContent;
+  $("b-step-back").hidden = n === 1;
+  $("b-step-next").hidden = n === 6;
+  if (n < 6) $("b-step-next").textContent = `Next: ${name(n + 1)}`;
+  $("step-count").textContent = `Step ${n} of 6`;
+}
 function renderSteps(list, holders, same) {
   const local = here().length, guest = far?.role === "guest";
   const needKey = "Create a shared key first (step 2).";
@@ -496,7 +517,7 @@ function renderSteps(list, holders, same) {
     box.classList.toggle("done", state === "done");
     const msg = box.querySelector(".lockmsg");
     if (msg) msg.textContent = st.lock ?? "";
-    tab.className = state;
+    tab.className = state + (Number(n) === stepAt ? " current" : "");
     tab.title = st.lock || (st.done ? "Done" : "Ready");
   }
 }
@@ -1593,9 +1614,14 @@ async function start() {
   $("b-approve").onclick = guard(approveFar);
   $("b-refuse").onclick = () => refuseFar().then(render);
   $("far-party").onchange = () => { if (far?.role === "guest") hello(); };
+  $("b-step-back").onclick = () => showStep(stepAt - 1);
+  $("b-step-next").onclick = () => showStep(stepAt + 1);
+  showStep(1);
   // A link to a folded part of the page opens it.
   document.addEventListener("click", e => {
     const a = e.target.closest?.('a[href^="#"]'), target = a && document.getElementById(a.getAttribute("href").slice(1));
+    const step = /^#s([1-6])$/.exec(a?.getAttribute("href") ?? "");
+    if (step) { showStep(Number(step[1])); if (a.closest("#stepbar")) e.preventDefault(); }
     const fold = target?.matches("details") ? target : target?.querySelector(":scope > details");
     if (fold) fold.open = true;
   });
