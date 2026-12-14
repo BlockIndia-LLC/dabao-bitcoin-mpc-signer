@@ -351,3 +351,23 @@ button.whyclose { width: 34px; height: 34px; padding: 0; margin: 0; border: 1px 
 .whyclose { margin: 0; }
 .whyfoot { display: flex; justify-content: space-between; gap: 10px; padding: 12px 22px 16px; border-top: 1px solid var(--line); }
 @media (prefers-reduced-motion: reduce) { .whydlg[open], .whycard.on { animation: none; } }
+
+/* the switch above the tiles, and the second set of tiles */
+.tileswitch { display: inline-flex; gap: 4px; margin: 30px 0 10px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--inset); }
+.tileswitch button { margin: 0; padding: 6px 16px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.tileswitch button:hover { color: var(--text); }
+.tileswitch button.on { background: var(--accent); color: var(--on-accent); }
+.tiles[hidden] { display: none; }
+.tiles { min-height: 122px; }
+.tiles.six { grid-template-columns: repeat(6, 1fr); }
+.tiles.six .tile { padding: 11px 12px; }
+.tiles.six .tile b { font-size: 14px; }
+.tiles.six .tile span { font-size: 12.5px; }
+@media (max-width: 900px) { .tiles.six { grid-template-columns: repeat(3, 1fr); } }
+.lights { list-style: none; margin: 4px 0 14px; padding: 0; display: grid; gap: 8px; }
+.lights li { display: grid; grid-template-columns: 22px 130px 1fr; align-items: center; gap: 10px; font-size: 16px; }
+.lights span { color: var(--muted); }
+.dot { width: 16px; height: 16px; border-radius: 50%; display: inline-block; }
+.dot.blue { background: #3b82f6; box-shadow: 0 0 10px #3b82f6; } .dot.amber { background: #f59e0b; box-shadow: 0 0 10px #f59e0b; }
+.dot.green { background: #22c55e; box-shadow: 0 0 10px #22c55e; } .dot.red { background: #ef4444; box-shadow: 0 0 10px #ef4444; }
+.dot.plain { background: transparent; border: 2px solid var(--muted); box-sizing: border-box; }

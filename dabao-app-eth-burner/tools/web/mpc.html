@@ -61,12 +61,23 @@
     </details>
   </section>
 
-  <h2 class="group">Why the Dabao</h2>
-  <div class="tiles">
+  <div class="tileswitch" role="tablist" aria-label="About the board">
+    <button type="button" role="tab" class="on" aria-selected="true" data-set="why">Why the Dabao</button>
+    <button type="button" role="tab" aria-selected="false" data-set="board">On the board</button>
+  </div>
+  <div class="tiles" data-set="why">
     <button type="button" class="tile" data-why="0"><b>Shares sealed in the chip</b><span>Each share stays in its own board. The whole key is never in one place.</span></button>
     <button type="button" class="tile" data-why="1"><b>USB code can't reach the key</b><span>Two separate programs, kept apart by the chip. Only the one that waits for a touch can sign.</span></button>
     <button type="button" class="tile" data-why="2"><b>Three BIO cores</b><span>Touch pad, display and status light, each on its own core, at the same time.</span></button>
     <button type="button" class="tile" data-why="3"><b>Open silicon</b><span>A co-signer's board can be checked, not only trusted.</span></button>
+  </div>
+  <div class="tiles six" data-set="board" hidden>
+    <button type="button" class="tile" data-why="0"><b>Touch pad</b><span>A bare pad is the yes. Nothing signs without a fingertip.</span></button>
+    <button type="button" class="tile" data-why="1"><b>Display</b><span>The board shows the request itself before it asks.</span></button>
+    <button type="button" class="tile" data-why="2"><b>Status light</b><span>Blue, amber, green, red: what the board is doing.</span></button>
+    <button type="button" class="tile" data-why="3"><b>Buttons</b><span>Green approves. Red refuses at once.</span></button>
+    <button type="button" class="tile" data-why="4"><b>True random numbers</b><span>Secrets come from the chip's own generator.</span></button>
+    <button type="button" class="tile" data-why="5"><b>USB, no driver</b><span>The board talks straight to a web page.</span></button>
   </div>
 
   <h2 class="group">With real boards: six steps</h2>
@@ -269,11 +280,11 @@
   <dialog id="why-dialog" class="whydlg" aria-labelledby="why-kicker">
     <div class="whyhead"><span id="why-kicker">Why the Dabao</span><span id="why-count" class="whycount"></span><button type="button" id="why-close" class="whyclose" aria-label="Close">&times;</button></div>
     <div class="whybody">
-      <article class="whycard" data-why="0">
+      <article class="whycard" data-set="why" data-why="0">
         <h2>Shares sealed in the chip</h2>
         <p>Each board keeps its share in the chip's own keystore, and stores or uses it only after a touch. No device ever holds the whole key.</p>
       </article>
-      <article class="whycard" data-why="1">
+      <article class="whycard" data-set="why" data-why="1">
         <h2>The code that faces USB cannot reach the key</h2>
         <p>The firmware is two separate programs. The <i>front desk</i> talks to the computer over USB. The <i>approver</i> holds the share, reads the touch pad and signs. The chip's MMU keeps their memory apart, and the chip's key storage accepts one connection only, which the approver takes at start-up: the front desk is refused. So if the USB-facing code were ever taken over, it could only ask; a signature still waits for a touch.</p>
         <svg class="arch" viewBox="0 0 720 196" role="img" aria-label="The computer talks over USB to the front desk. A wall kept by the chip's MMU separates the front desk from the approver. Only the approver reaches the key storage; the front desk is refused.">
@@ -288,14 +299,55 @@
           <path class="wire no" d="M259 132V168H655V140"/><path class="head no" d="M655 132l-5 9h10z"/><text class="n" x="457" y="162">refused</text><path class="cross" d="M344 160l14 14M358 160l-14 14"/>
         </svg>
       </article>
-      <article class="whycard" data-why="2">
+      <article class="whycard" data-set="why" data-why="2">
         <h2>BIO cores</h2>
         <p>The touch pad, the display and the status light each run on their own BIO core, at the same time.</p>
         <span class="note">Running three at once exposed a typing mistake in a driver of the open-source operating system (<code>0xb0111</code> where <code>0b0111</code> is meant): a mistake in software, not in the chip. The firmware works around it, and it is <a href="https://github.com/betrusted-io/xous-core/issues/1039" target="_blank" rel="noopener">reported upstream</a>.</span>
       </article>
-      <article class="whycard" data-why="3">
+      <article class="whycard" data-set="why" data-why="3">
         <h2>Open silicon</h2>
         <p>With a shared key you also rely on your co-signer's board. This chip's design is published and its bootloader can be rebuilt and matched, so that board can be checked, not only trusted.</p>
+      </article>
+      <article class="whycard" data-set="board" data-why="0">
+        <h2>Touch pad</h2>
+        <p>A bare pad on the board, pin PB1, is the "yes". No part is added: a BIO core measures how long the pad takes to charge, and a fingertip makes that longer.</p>
+        <p>A request waits up to 15 seconds for the touch. A finger that is already resting on the pad approves nothing: it has to leave and come back.</p>
+      </article>
+      <article class="whycard" data-set="board" data-why="1">
+        <h2>Display</h2>
+        <p>A small 240 x 240 display, driven by one BIO core, shows every request before the board asks for a touch. What it shows is worked out by the board, not taken from the computer.</p>
+        <p>For a Bitcoin payment it shows each address in full and the fee. If the request does not match what is to be signed, or cannot be shown, the board refuses and does not ask for a touch.</p>
+      </article>
+      <article class="whycard" data-set="board" data-why="2">
+        <h2>Status light</h2>
+        <p>One coloured light, driven by its own BIO core, tells you what the board is doing from across the desk. It works with or without the display.</p>
+        <ul class="lights">
+          <li><i class="dot blue"></i><b>Blue</b><span>idle</span></li>
+          <li><i class="dot amber"></i><b>Amber</b><span>waiting for a touch</span></li>
+          <li><i class="dot green"></i><b>Green</b><span>done: approved, signed or stored</span></li>
+          <li><i class="dot red"></i><b>Red</b><span>not approved, or something failed</span></li>
+        </ul>
+        <p class="note">Green and red last five seconds, then the light is blue again, so an old green never looks like a new approval.</p>
+      </article>
+      <article class="whycard" data-set="board" data-why="3">
+        <h2>Buttons</h2>
+        <ul class="lights">
+          <li><i class="dot green"></i><b>Green button</b><span>approves</span></li>
+          <li><i class="dot red"></i><b>Red button</b><span>refuses at once, with no 15 second wait</span></li>
+          <li><i class="dot plain"></i><b>Joystick</b><span>moves a long request up and down, one line at a time</span></li>
+        </ul>
+        <p><b>Read to the end.</b> A request longer than the display cannot be approved until its last line has been shown.</p>
+        <p><b>A held button does nothing.</b> A button counts only after the board has seen it released, so a shorted wire approves nothing.</p>
+      </article>
+      <article class="whycard" data-set="board" data-why="4">
+        <h2>True random numbers</h2>
+        <p>A board's share of the key, and the one-time secret numbers each signature needs, come from the chip's own hardware random number generator.</p>
+        <p>They are made inside the board and are not supplied by the computer or the web page.</p>
+      </article>
+      <article class="whycard" data-set="board" data-why="5">
+        <h2>USB, no driver</h2>
+        <p>The board appears to the computer as a plain USB device that Chrome or Edge can talk to directly (WebHID). There is nothing to install: plug in the board, open this page, and choose the board.</p>
+        <p>The page only carries messages between the boards. It checks every signature itself.</p>
       </article>
     </div>
     <div class="whyfoot"><button type="button" id="why-prev" class="quiet">Back</button><button type="button" id="why-next">Next</button></div>

@@ -1623,21 +1623,28 @@ async function start() {
   // A link straight to the BIP-360 note opens the step that holds it.
   if (location.hash === "#bip360") { showStep(6); $("bip360").open = true; $("bip360").scrollIntoView({ block: "center" }); }
   // "Why the Dabao": a tile opens its card over the page, so the page itself never moves.
-  const why = $("why-dialog"), whyCards = [...why.querySelectorAll(".whycard")];
-  let whyAt = 0;
-  const showWhy = n => {
+  const why = $("why-dialog");
+  let whyCards = [], whyAt = 0;
+  const showWhy = (set, n) => {
+    if (set) whyCards = [...why.querySelectorAll(`.whycard[data-set="${set}"]`)];
     whyAt = (n + whyCards.length) % whyCards.length;
-    whyCards.forEach((c, k) => c.classList.toggle("on", k === whyAt));
+    for (const c of why.querySelectorAll(".whycard")) c.classList.toggle("on", c === whyCards[whyAt]);
+    if (set) $("why-kicker").textContent = set === "board" ? "On the board" : "Why the Dabao";
     $("why-count").textContent = `${whyAt + 1} of ${whyCards.length}`;
     $("why-next").textContent = `Next: ${whyCards[(whyAt + 1) % whyCards.length].querySelector("h2").textContent}`;
     if (!why.open) why.showModal();
   };
-  for (const t of document.querySelectorAll(".tile[data-why]")) t.onclick = () => showWhy(Number(t.dataset.why));
+  for (const t of document.querySelectorAll(".tile[data-why]")) t.onclick = () => showWhy(t.parentElement.dataset.set, Number(t.dataset.why));
+  // The switch above the tiles: the reasons, or the parts of the board this project uses.
+  for (const tab of document.querySelectorAll(".tileswitch button")) tab.onclick = () => {
+    for (const x of document.querySelectorAll(".tileswitch button")) { x.classList.toggle("on", x === tab); x.setAttribute("aria-selected", x === tab); }
+    for (const row of document.querySelectorAll(".tiles[data-set]")) row.hidden = row.dataset.set !== tab.dataset.set;
+  };
   $("why-close").onclick = () => why.close();
-  $("why-prev").onclick = () => showWhy(whyAt - 1);
-  $("why-next").onclick = () => showWhy(whyAt + 1);
+  $("why-prev").onclick = () => showWhy(null, whyAt - 1);
+  $("why-next").onclick = () => showWhy(null, whyAt + 1);
   why.addEventListener("click", e => { if (e.target === why) why.close(); });   // a click on the dimmed page
-  why.addEventListener("keydown", e => { if (e.key === "ArrowRight") showWhy(whyAt + 1); if (e.key === "ArrowLeft") showWhy(whyAt - 1); });
+  why.addEventListener("keydown", e => { if (e.key === "ArrowRight") showWhy(null, whyAt + 1); if (e.key === "ArrowLeft") showWhy(null, whyAt - 1); });
   // A link to a folded part of the page opens it.
   document.addEventListener("click", e => {
     const a = e.target.closest?.('a[href^="#"]'), target = a && document.getElementById(a.getAttribute("href").slice(1));
