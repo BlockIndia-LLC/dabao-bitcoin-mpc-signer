@@ -63,10 +63,10 @@
 
   <h2 class="group">Why the Dabao</h2>
   <div class="tiles">
-    <a class="tile" href="#why-dabao"><b>Shares sealed in the chip</b><span>Each share stays in its own board. The whole key is never in one place.</span></a>
-    <a class="tile" href="#why-dabao"><b>USB code can't reach the key</b><span>Two separate programs, kept apart by the chip. Only the one that waits for a touch can sign.</span></a>
-    <a class="tile" href="#why-dabao"><b>Three BIO cores</b><span>Touch pad, display and status light, each on its own core, at the same time.</span></a>
-    <a class="tile" href="#why-dabao"><b>Open silicon</b><span>A co-signer's board can be checked, not only trusted.</span></a>
+    <button type="button" class="tile" data-why="0"><b>Shares sealed in the chip</b><span>Each share stays in its own board. The whole key is never in one place.</span></button>
+    <button type="button" class="tile" data-why="1"><b>USB code can't reach the key</b><span>Two separate programs, kept apart by the chip. Only the one that waits for a touch can sign.</span></button>
+    <button type="button" class="tile" data-why="2"><b>Three BIO cores</b><span>Touch pad, display and status light, each on its own core, at the same time.</span></button>
+    <button type="button" class="tile" data-why="3"><b>Open silicon</b><span>A co-signer's board can be checked, not only trusted.</span></button>
   </div>
 
   <h2 class="group">With real boards: six steps</h2>
@@ -266,11 +266,16 @@
 
   <h2 class="group">About this project</h2>
 
-  <section id="why-dabao">
-    <h2>Why the Dabao for this?</h2>
-    <ul class="why">
-      <li><b>Shares sealed in the chip.</b> Each board keeps its share in the chip's own keystore, and stores or uses it only after a touch. No device ever holds the whole key.</li>
-      <li><b>The code that faces USB cannot reach the key.</b> The firmware is two separate programs. The <i>front desk</i> talks to the computer over USB. The <i>approver</i> holds the share, reads the touch pad and signs. The chip's MMU keeps their memory apart, and the chip's key storage accepts one connection only, which the approver takes at start-up: the front desk is refused. So if the USB-facing code were ever taken over, it could only ask; a signature still waits for a touch.
+  <dialog id="why-dialog" class="whydlg" aria-labelledby="why-kicker">
+    <div class="whyhead"><span id="why-kicker">Why the Dabao</span><span id="why-count" class="whycount"></span><button type="button" id="why-close" class="whyclose" aria-label="Close">&times;</button></div>
+    <div class="whybody">
+      <article class="whycard" data-why="0">
+        <h2>Shares sealed in the chip</h2>
+        <p>Each board keeps its share in the chip's own keystore, and stores or uses it only after a touch. No device ever holds the whole key.</p>
+      </article>
+      <article class="whycard" data-why="1">
+        <h2>The code that faces USB cannot reach the key</h2>
+        <p>The firmware is two separate programs. The <i>front desk</i> talks to the computer over USB. The <i>approver</i> holds the share, reads the touch pad and signs. The chip's MMU keeps their memory apart, and the chip's key storage accepts one connection only, which the approver takes at start-up: the front desk is refused. So if the USB-facing code were ever taken over, it could only ask; a signature still waits for a touch.</p>
         <svg class="arch" viewBox="0 0 720 196" role="img" aria-label="The computer talks over USB to the front desk. A wall kept by the chip's MMU separates the front desk from the approver. Only the approver reaches the key storage; the front desk is refused.">
           <rect class="box" x="6" y="58" width="118" height="64" rx="10"/><text class="t" x="65" y="86">Computer</text><text class="s" x="65" y="104">not trusted</text>
           <path class="wire" d="M124 90H184"/><path class="head" d="M184 90l-9-5v10z"/><text class="s" x="154" y="80">USB</text>
@@ -281,12 +286,20 @@
           <path class="wire ok" d="M548 90H596"/><path class="head ok" d="M596 90l-9-5v10z"/>
           <rect class="box good" x="596" y="48" width="118" height="84" rx="10"/><text class="t" x="655" y="80">Key storage</text><text class="s" x="655" y="98">the share</text><text class="s" x="655" y="114">one connection</text>
           <path class="wire no" d="M259 132V168H655V140"/><path class="head no" d="M655 132l-5 9h10z"/><text class="n" x="457" y="162">refused</text><path class="cross" d="M344 160l14 14M358 160l-14 14"/>
-        </svg></li>
-      <li><b>BIO cores.</b> The touch pad, the display and the status light each run on their own BIO core, at the same time.
-        <span class="note">Running three at once exposed a typing mistake in a driver of the open-source operating system (<code>0xb0111</code> where <code>0b0111</code> is meant): a mistake in software, not in the chip. The firmware works around it, and it is <a href="https://github.com/betrusted-io/xous-core/issues/1039" target="_blank" rel="noopener">reported upstream</a>.</span></li>
-      <li><b>Open silicon.</b> With a shared key you also rely on your co-signer's board. This chip's design is published and its bootloader can be rebuilt and matched, so that board can be checked, not only trusted.</li>
-    </ul>
-  </section>
+        </svg>
+      </article>
+      <article class="whycard" data-why="2">
+        <h2>BIO cores</h2>
+        <p>The touch pad, the display and the status light each run on their own BIO core, at the same time.</p>
+        <span class="note">Running three at once exposed a typing mistake in a driver of the open-source operating system (<code>0xb0111</code> where <code>0b0111</code> is meant): a mistake in software, not in the chip. The firmware works around it, and it is <a href="https://github.com/betrusted-io/xous-core/issues/1039" target="_blank" rel="noopener">reported upstream</a>.</span>
+      </article>
+      <article class="whycard" data-why="3">
+        <h2>Open silicon</h2>
+        <p>With a shared key you also rely on your co-signer's board. This chip's design is published and its bootloader can be rebuilt and matched, so that board can be checked, not only trusted.</p>
+      </article>
+    </div>
+    <div class="whyfoot"><button type="button" id="why-prev" class="quiet">Back</button><button type="button" id="why-next">Next</button></div>
+  </dialog>
 
   <section id="firmware">
     <details class="step">

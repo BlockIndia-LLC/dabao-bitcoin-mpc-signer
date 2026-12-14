@@ -1622,6 +1622,22 @@ async function start() {
   showStep(1);
   // A link straight to the BIP-360 note opens the step that holds it.
   if (location.hash === "#bip360") { showStep(6); $("bip360").open = true; $("bip360").scrollIntoView({ block: "center" }); }
+  // "Why the Dabao": a tile opens its card over the page, so the page itself never moves.
+  const why = $("why-dialog"), whyCards = [...why.querySelectorAll(".whycard")];
+  let whyAt = 0;
+  const showWhy = n => {
+    whyAt = (n + whyCards.length) % whyCards.length;
+    whyCards.forEach((c, k) => c.classList.toggle("on", k === whyAt));
+    $("why-count").textContent = `${whyAt + 1} of ${whyCards.length}`;
+    $("why-next").textContent = `Next: ${whyCards[(whyAt + 1) % whyCards.length].querySelector("h2").textContent}`;
+    if (!why.open) why.showModal();
+  };
+  for (const t of document.querySelectorAll(".tile[data-why]")) t.onclick = () => showWhy(Number(t.dataset.why));
+  $("why-close").onclick = () => why.close();
+  $("why-prev").onclick = () => showWhy(whyAt - 1);
+  $("why-next").onclick = () => showWhy(whyAt + 1);
+  why.addEventListener("click", e => { if (e.target === why) why.close(); });   // a click on the dimmed page
+  why.addEventListener("keydown", e => { if (e.key === "ArrowRight") showWhy(whyAt + 1); if (e.key === "ArrowLeft") showWhy(whyAt - 1); });
   // A link to a folded part of the page opens it.
   document.addEventListener("click", e => {
     const a = e.target.closest?.('a[href^="#"]'), target = a && document.getElementById(a.getAttribute("href").slice(1));

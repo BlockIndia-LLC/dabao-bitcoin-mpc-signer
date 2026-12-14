@@ -328,3 +328,26 @@ main { overflow-x: clip; }
 .arch .head { fill: var(--muted); } .arch .head.ok { fill: var(--ok); } .arch .head.no { fill: var(--bad, #e5746b); }
 .arch .wall { stroke: var(--accent); stroke-width: 3; stroke-dasharray: 3 6; stroke-linecap: round; }
 .arch .cross { stroke: var(--bad, #e5746b); stroke-width: 3; stroke-linecap: round; }
+
+/* "Why the Dabao" opens as a card over the page */
+button.tile { font: inherit; font-weight: 400; text-align: left; cursor: pointer; margin: 0; }
+.whydlg { width: min(820px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 16px; background: var(--panel); color: var(--text); box-shadow: 0 24px 70px rgba(0, 0, 0, .55); overflow: hidden; }
+.whydlg[open] { display: flex; flex-direction: column; animation: why-in .18s ease-out; }
+.whydlg::backdrop { background: rgba(0, 0, 0, .62); }
+@keyframes why-in { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+.whyhead { display: flex; align-items: center; gap: 12px; padding: 12px 14px 10px 22px; border-bottom: 1px solid var(--line); }
+#why-kicker { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.whycount { font-size: 13px; color: var(--muted); margin-right: auto; }
+button.whyclose { width: 34px; height: 34px; padding: 0; margin: 0; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; }
+.whyclose:hover { border-color: var(--accent); color: var(--accent); }
+.whybody { padding: 18px 22px 8px; overflow: auto; min-height: 250px; }
+.whycard { display: none; }
+.whycard.on { display: block; animation: why-in .18s ease-out; }
+.whycard h2 { margin: 0 0 10px; font-size: 22px; }
+.whycard p { margin: 0 0 10px; font-size: 16px; line-height: 1.55; }
+.whycard .note { display: block; }
+.whycard .arch { margin: 16px auto 6px; }
+.whyfoot button { margin: 0; }
+.whyclose { margin: 0; }
+.whyfoot { display: flex; justify-content: space-between; gap: 10px; padding: 12px 22px 16px; border-top: 1px solid var(--line); }
+@media (prefers-reduced-motion: reduce) { .whydlg[open], .whycard.on { animation: none; } }
