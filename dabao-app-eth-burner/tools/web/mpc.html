@@ -36,10 +36,11 @@
     <p class="note proof">It works on real hardware. Two Dabao boards signed <a href="https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1" target="_blank" rel="noopener">this Bitcoin Testnet4 payment</a>; neither one held the whole key.</p>
   </section>
 
-  <div class="tileswitch" role="tablist" aria-label="Proof, reasons and board features">
-    <button type="button" role="tab" class="on" aria-selected="true" data-set="why">Why the Dabao</button>
-    <button type="button" role="tab" aria-selected="false" data-set="board">On the board</button>
-    <button type="button" role="tab" aria-selected="false" data-set="proof">Proof</button>
+  <div class="tileswitch" role="tablist" aria-label="Why the Dabao, what this signer uses on it, and where it has signed">
+    <button type="button" role="tab" class="on" aria-selected="true" data-set="why"><i aria-hidden="true">&#9670;</i><b>Why the Dabao</b><small>What this chip gives a signer</small></button>
+    <button type="button" role="tab" aria-selected="false" data-set="board"><i aria-hidden="true">&#9881;</i><b>Built on the Dabao</b><small>The parts of the board this signer uses</small></button>
+    <button type="button" role="tab" aria-selected="false" data-set="proof"><i aria-hidden="true">&#10003;</i><b>Signed for real</b><small>In public, on Bitcoin, Nostr and GitHub</small></button>
+    <span class="tabbar" aria-hidden="true"></span>
   </div>
   <div class="tilestack">
   <div class="tiles proofs off" data-set="proof">

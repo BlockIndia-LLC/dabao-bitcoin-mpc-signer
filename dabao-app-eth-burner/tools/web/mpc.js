@@ -1632,7 +1632,7 @@ async function start() {
     if (set) whyCards = [...why.querySelectorAll(`.whycard[data-set="${set}"]`)];
     whyAt = (n + whyCards.length) % whyCards.length;
     for (const c of why.querySelectorAll(".whycard")) c.classList.toggle("on", c === whyCards[whyAt]);
-    if (set) $("why-kicker").textContent = set === "board" ? "On the board" : "Why the Dabao";
+    if (set) $("why-kicker").textContent = set === "board" ? "Built on the Dabao" : "Why the Dabao";
     $("why-count").textContent = `${whyAt + 1} of ${whyCards.length}`;
     $("why-next").textContent = `Next: ${whyCards[(whyAt + 1) % whyCards.length].querySelector("h2").textContent}`;
     if (!why.open) why.showModal();
@@ -1642,6 +1642,7 @@ async function start() {
   for (const tab of document.querySelectorAll(".tileswitch button")) tab.onclick = () => {
     for (const x of document.querySelectorAll(".tileswitch button")) { x.classList.toggle("on", x === tab); x.setAttribute("aria-selected", x === tab); }
     for (const row of document.querySelectorAll(".tiles[data-set]")) row.classList.toggle("off", row.dataset.set !== tab.dataset.set);
+    tab.parentElement.style.setProperty("--at", [...tab.parentElement.querySelectorAll("button")].indexOf(tab));
   };
   $("why-close").onclick = () => why.close();
   $("why-prev").onclick = () => showWhy(null, whyAt - 1);
