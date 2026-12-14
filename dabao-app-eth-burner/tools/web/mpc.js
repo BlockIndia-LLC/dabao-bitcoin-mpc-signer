@@ -1,4 +1,4 @@
-// Seedless Remote MPC signer: one key shared between Dabao boards and this browser (FROST, secp256k1, BIP-340; 2-of-2 or 2-of-3).
+// Seedless Bitcoin MPC Signer: one key shared between Dabao boards and this browser (FROST, secp256k1, BIP-340; 2-of-2 or 2-of-3).
 //
 // This page does two jobs:
 //  * it carries the messages between the parties. Nothing it carries lets it sign or learn the key:
@@ -482,9 +482,9 @@ const did = { sign: false, btc: false, note: false, rot: false };
 // the side it comes from.
 let stepAt = 1;
 function showStep(n) {
-  n = Math.max(1, Math.min(6, n));
+  n = Math.max(1, Math.min(7, n));
   const from = n < stepAt ? "from-left" : n > stepAt ? "from-right" : "";
-  for (let k = 1; k <= 6; k++) {
+  for (let k = 1; k <= 7; k++) {
     const box = $(`s${k}`), tab = document.querySelector(`#stepbar a[data-step="${k}"]`);
     box.classList.remove("from-left", "from-right");
     box.classList.toggle("on", k === n);
@@ -495,9 +495,10 @@ function showStep(n) {
   stepAt = n;
   const name = k => document.querySelector(`#stepbar a[data-step="${k}"] span`).textContent;
   $("b-step-back").hidden = n === 1;
-  $("b-step-next").hidden = n === 6;
-  if (n < 6) $("b-step-next").textContent = `Next: ${name(n + 1)}`;
-  $("step-count").textContent = `Step ${n} of 6`;
+  $("b-step-next").hidden = n === 7;
+  if (n < 7) $("b-step-next").textContent = `Next: ${name(n + 1)}`;
+  $("b-step-next").classList.toggle("ahead", n === 6);
+  $("step-count").textContent = n === 7 ? "Looking ahead" : `Step ${n} of 6`;
 }
 function renderSteps(list, holders, same) {
   const local = here().length, guest = far?.role === "guest";
@@ -506,7 +507,9 @@ function renderSteps(list, holders, same) {
     1: { done: local >= 2 },
     2: { lock: !holders.length && local < 2 ? "Add a board first (step 1): a key needs 2 or 3 parties." : guest && !holders.length ? "A key is made where all its parties are: not from this window." : "", done: same },
     3: { lock: holders.length < 2 ? needKey : "", done: did.sign },
-    4: { done: !!far?.peer },   // never locked: an invited signer answers from here
+    // never locked: an invited signer answers from here. Until there is a key here or a session,
+    // it is drawn quiet like its neighbours rather than as the one open step in a row of locks.
+    4: { done: !!far?.peer, quiet: !far && holders.length < 2 },
     5: { lock: same ? "" : needKey, done: did.btc },
     6: { lock: same ? "" : needKey, done: did.rot },
   };
@@ -515,7 +518,7 @@ function renderSteps(list, holders, same) {
   $("note-sec").querySelector(".lockmsg").textContent = same ? "" : needKey;
   for (const [n, st] of Object.entries(steps)) {
     const box = $(`s${n}`), tab = document.querySelector(`#stepbar a[data-step="${n}"]`);
-    const state = st.lock ? "locked" : st.done ? "done" : "ready";
+    const state = st.lock ? "locked" : st.done ? "done" : st.quiet ? "quiet" : "ready";
     box.classList.toggle("locked", !!st.lock);
     box.classList.toggle("done", state === "done");
     const msg = box.querySelector(".lockmsg");
@@ -523,6 +526,10 @@ function renderSteps(list, holders, same) {
     tab.className = state + (Number(n) === stepAt ? " current" : "");
     tab.title = st.lock || (st.done ? "Done" : "Ready");
   }
+  // The last stop is not a step: a look ahead, which lights up once key rotation is done.
+  const flag = document.querySelector('#stepbar a[data-step="7"]');
+  flag.className = "flag" + (did.rot ? " lit" : "") + (stepAt === 7 ? " current" : "");
+  flag.title = "What could come next: not built yet";
 }
 
 // A small drawing of a party for its card: a board in the colour its owner picked, or a browser
@@ -1624,7 +1631,6 @@ async function start() {
   $("b-step-next").onclick = () => showStep(stepAt + 1);
   showStep(1);
   // A link straight to the BIP-360 note opens the step that holds it.
-  if (location.hash === "#bip360") { showStep(6); $("bip360").open = true; $("bip360").scrollIntoView({ block: "center" }); }
   // "Why the Dabao": a tile opens its card over the page, so the page itself never moves.
   const why = $("why-dialog");
   let whyCards = [], whyAt = 0;
@@ -1632,16 +1638,20 @@ async function start() {
     if (set) whyCards = [...why.querySelectorAll(`.whycard[data-set="${set}"]`)];
     whyAt = (n + whyCards.length) % whyCards.length;
     for (const c of why.querySelectorAll(".whycard")) c.classList.toggle("on", c === whyCards[whyAt]);
-    if (set) $("why-kicker").textContent = set === "board" ? "On the board" : "Why the Dabao";
+    if (set) $("why-kicker").textContent = { board: "Built on the Dabao", next: "What comes next" }[set] ?? "Why the Dabao";
+    why.classList.toggle("single", whyCards.length === 1);
     $("why-count").textContent = `${whyAt + 1} of ${whyCards.length}`;
     $("why-next").textContent = `Next: ${whyCards[(whyAt + 1) % whyCards.length].querySelector("h2").textContent}`;
     if (!why.open) why.showModal();
   };
+  if (location.hash === "#bip360") queueMicrotask(() => showWhy("next", 0));
   for (const t of document.querySelectorAll(".tile[data-why]")) t.onclick = () => showWhy(t.parentElement.dataset.set, Number(t.dataset.why));
   // The switch above the tiles: the reasons, or the parts of the board this project uses.
   for (const tab of document.querySelectorAll(".tileswitch button")) tab.onclick = () => {
     for (const x of document.querySelectorAll(".tileswitch button")) { x.classList.toggle("on", x === tab); x.setAttribute("aria-selected", x === tab); }
     for (const row of document.querySelectorAll(".tiles[data-set]")) row.classList.toggle("off", row.dataset.set !== tab.dataset.set);
+    document.querySelector(".tilestack").dataset.at = tab.dataset.set;
+    tab.parentElement.style.setProperty("--at", [...tab.parentElement.querySelectorAll("button")].indexOf(tab));
   };
   $("why-close").onclick = () => why.close();
   $("why-prev").onclick = () => showWhy(null, whyAt - 1);
@@ -1651,9 +1661,9 @@ async function start() {
   // A link to a folded part of the page opens it.
   document.addEventListener("click", e => {
     const a = e.target.closest?.('a[href^="#"]'), target = a && document.getElementById(a.getAttribute("href").slice(1));
-    const step = /^#s([1-6])$/.exec(a?.getAttribute("href") ?? "");
+    const step = /^#s([1-7])$/.exec(a?.getAttribute("href") ?? "");
     if (step) { showStep(Number(step[1])); if (a.closest("#stepbar")) e.preventDefault(); }
-    if (a?.getAttribute("href") === "#bip360") showStep(6);
+    if (a?.getAttribute("href") === "#bip360") { e.preventDefault(); showWhy("next", 0); return; }
     const fold = target?.matches("details") ? target : target?.querySelector(":scope > details");
     if (fold) fold.open = true;
   });

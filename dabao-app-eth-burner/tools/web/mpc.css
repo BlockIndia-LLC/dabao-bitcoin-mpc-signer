@@ -79,7 +79,7 @@ h2.group { margin: 30px 2px 10px; font-size: 14px; letter-spacing: .08em; text-t
 .stepbar a.done { border-color: var(--ok); }
 .stepbar a.done b { border-color: var(--ok); background: var(--ok); color: var(--bg); font-size: 0; }
 .stepbar a.done b::before { content: "\2713"; font-size: 13px; }
-.stepbox, #remote, #firmware, #why-bitcoin, #next { scroll-margin-top: 120px; }
+.stepbox, #remote, #firmware, #why-bitcoin { scroll-margin-top: 120px; }
 .stepbox .lockmsg { display: none; margin: 6px 0 0; }
 .stepbox.locked .lockmsg { display: block; }
 .stepbox.locked .body, .stepbox.locked #keygen-sum { display: none; }
@@ -214,7 +214,8 @@ details.step > summary h2 { display: inline-flex; width: calc(100% - 24px); vert
 .stepbar a { position: relative; flex: 1; flex-direction: column; gap: 5px; padding: 0 2px; border: 0; background: none; font-size: 13.5px; }
 .stepbar a::before { content: ""; position: absolute; top: 16px; right: 50%; width: 100%; height: 3px; background: var(--line); z-index: 0; }
 .stepbar a:first-child::before { display: none; }
-.stepbar a.done::before, .stepbar a.ready::before { background: var(--accent); }
+/* a line is gold once the step before it is done: progress, not whether the next step is open */
+.stepbar a.done + a::before { background: var(--accent); }
 .stepbar a b { position: relative; z-index: 1; width: 34px; height: 34px; font-size: 15px; background: var(--bg); transition: transform .2s ease, background-color .2s ease, box-shadow .2s ease; }
 .stepbar a.locked { opacity: 1; }
 .stepbar a.current b { background: var(--accent); color: var(--on-accent); border-color: var(--accent); transform: scale(1.15); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); }
@@ -394,3 +395,149 @@ button.demobtn:hover { filter: brightness(1.08); }
 @media (max-width: 700px) { .herohead { flex-direction: column; } }
 
 .whycard .ours { margin-top: 12px; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--inset); border-radius: 0 10px 10px 0; font-size: 15px; }
+
+/* the switch: three wide tabs, a gold bar that slides under the chosen one, and the tiles fading in */
+.tileswitch { --at: 0; position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 30px 0 12px; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); overflow: hidden; }
+.tileswitch button { position: relative; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 12px; row-gap: 2px; align-items: center; margin: 0; padding: 14px 18px 16px; border: 0; border-radius: 0; background: transparent; color: var(--muted); text-align: left; letter-spacing: 0; text-transform: none; transition: background .2s ease, color .2s ease; }
+.tileswitch button + button { border-left: 1px solid var(--line); }
+.tileswitch button i { grid-row: 1 / 3; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--inset); font-style: normal; font-size: 18px; color: var(--muted); transition: all .2s ease; }
+.tileswitch button b { font-size: 16px; color: var(--text); opacity: .75; transition: opacity .2s ease; }
+.tileswitch button small { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.tileswitch button:hover { background: var(--inset); }
+.tileswitch button:hover b { opacity: 1; }
+.tileswitch button.on { background: color-mix(in srgb, var(--accent) 9%, var(--panel)); color: var(--text); }
+.tileswitch button.on b { opacity: 1; color: var(--accent); }
+.tileswitch button.on i { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 45%, transparent); }
+.tileswitch .tabbar { position: absolute; left: 0; bottom: 0; width: calc(100% / 3); height: 3px; background: var(--accent); transform: translateX(calc(var(--at) * 100%)); transition: transform .3s cubic-bezier(.4, 0, .2, 1); }
+.tilestack .tiles:not(.off) { animation: tiles-in .3s ease-out; }
+.tilestack .tiles.off { pointer-events: none; }
+@keyframes tiles-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (max-width: 760px) { .tileswitch button { grid-template-columns: 1fr; padding: 12px; } .tileswitch button i { grid-row: auto; width: 30px; height: 30px; } .tileswitch button small { display: none; } }
+@media (prefers-reduced-motion: reduce) { .tileswitch .tabbar, .tilestack .tiles:not(.off) { transition: none; animation: none; } }
+
+/* tabs and tiles are one card: the chosen tab opens into the panel below it */
+.tileswitch { --stack: color-mix(in srgb, var(--accent) 7%, var(--panel)); margin-bottom: 0; border-bottom: 0; border-radius: 14px 14px 0 0; background: var(--inset); }
+.tileswitch button { border-bottom: 1px solid var(--line); }
+.tileswitch button.on { background: var(--stack); border-bottom-color: transparent; }
+.tileswitch .tabbar { top: 0; bottom: auto; }
+.tilestack { margin: 0 0 22px; padding: 16px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 14px 14px; background: color-mix(in srgb, var(--accent) 7%, var(--panel)); }
+.tilestack .tile { background: var(--panel); }
+
+/* a tile that opens a card says so: a "Read more" line, a + in the corner, and a lift on hover */
+button.tile { position: relative; padding-right: 34px; padding-bottom: 12px; }
+button.tile span { flex: 1; }
+button.tile::before { content: "+"; position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line)); color: var(--accent); font-size: 15px; font-weight: 700; line-height: 1; transition: transform .2s ease, background .2s ease, color .2s ease; }
+button.tile::after { content: "Read more \203A"; margin-top: 8px; font-size: 12.5px; font-weight: 700; color: var(--accent); letter-spacing: .02em; transition: letter-spacing .2s ease; }
+button.tile:hover, button.tile:focus-visible { border-color: var(--accent); box-shadow: 0 8px 22px rgb(0 0 0 / .3), 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent); }
+button.tile:hover::before, button.tile:focus-visible::before { background: var(--accent); color: var(--on-accent); transform: rotate(90deg); }
+button.tile:hover::after, button.tile:focus-visible::after { letter-spacing: .06em; }
+.tilehint { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+.tilehint b { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { button.tile::before, button.tile::after { transition: none; } }
+.tilehint { grid-area: 1 / 1; }
+.tilestack .tiles { grid-area: 2 / 1; }
+.tilehint .h-link, .tilestack[data-at="proof"] .tilehint .h-open { display: none; }
+.tilestack[data-at="proof"] .tilehint .h-link { display: inline; }
+
+/* no hint line, no corner sign: the "Read more" at the foot of a tile is a small button of its own */
+.tilehint { display: none; }
+.tilestack .tiles { grid-area: 1 / 1; }
+button.tile { padding-right: 14px; }
+button.tile::before { content: none; }
+button.tile::after { content: "Read more  \2192"; align-self: flex-start; margin-top: 10px; padding: 4px 11px; border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line)); border-radius: 999px; font-size: 12px; letter-spacing: 0; white-space: pre; transition: background .2s ease, color .2s ease, padding .2s ease; }
+button.tile:hover::after, button.tile:focus-visible::after { background: var(--accent); color: var(--on-accent); letter-spacing: 0; padding-right: 15px; }
+
+/* the three features, as tags under the headline */
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+.tags span { padding: 3px 10px; border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--line)); border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.tags span, .tags a { padding: 3px 10px; border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--line)); border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); text-decoration: none; }
+.tags a { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 55%, var(--line)); background: color-mix(in srgb, var(--ok) 10%, transparent); transition: background .15s ease, color .15s ease; }
+.tags a::after { content: " \2197"; }
+.tags a:hover { background: var(--ok); color: var(--bg, #0b1410); }
+
+/* "Shares sealed in the chip": three places, a lock on each board's share, and the key that is never whole */
+.arch .lk path, .arch .lk rect { fill: none; stroke: var(--ok); stroke-width: 2.2; stroke-linecap: round; }
+.arch .lk rect { fill: color-mix(in srgb, var(--ok) 18%, transparent); }
+.arch .lk.open path, .arch .lk.open rect { stroke: var(--warn); }
+.arch .lk.open rect { fill: color-mix(in srgb, var(--warn) 15%, transparent); }
+.arch .k { font-size: 14px; font-weight: 700; text-anchor: start; }
+.arch .ghostkey { fill: none; stroke: var(--bad, #e5746b); stroke-width: 2; stroke-dasharray: 7 6; }
+.arch .gone { text-decoration: line-through; fill: var(--muted); }
+.facts { list-style: none; margin: 14px 0 4px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.facts li { display: grid; grid-template-columns: 34px 1fr; column-gap: 10px; row-gap: 2px; align-items: start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--inset); }
+.facts i { grid-row: 1 / 3; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent); font-style: normal; font-size: 17px; }
+.facts b { font-size: 14px; }
+.facts span { font-size: 13px; color: var(--muted); line-height: 1.4; }
+@media (max-width: 700px) { .facts { grid-template-columns: 1fr; } }
+
+/* the BIO cores and open silicon drawings */
+.arch .chip { fill: color-mix(in srgb, var(--accent) 5%, transparent); stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4 5; }
+.arch .box.core { stroke: var(--accent); }
+.arch .box.idle { stroke-dasharray: 4 4; opacity: .7; }
+.arch .t.sm { font-size: 14px; }
+.arch .n.ok { fill: var(--ok); }
+.arch .badge { fill: var(--ok); }
+.arch .tick { fill: none; stroke: var(--bg); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.facts span a { color: var(--accent); }
+
+/* the last stop: a look ahead, not a step */
+.stepbar a.flag b { border-style: dashed; border-color: var(--muted); color: var(--muted); font-size: 16px; }
+.stepbar a.flag span { color: var(--muted); font-style: italic; }
+.stepbar a.flag::before { background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 11px); }
+.stepbar a.done + a.flag::before { background: repeating-linear-gradient(90deg, var(--accent) 0 6px, transparent 6px 11px); }
+.stepbar a.flag.lit b { border-style: solid; border-color: var(--accent); color: var(--accent); animation: flag-glow 2.4s ease-in-out 3; }
+.stepbar a.flag.lit span { color: var(--accent); }
+.stepbar a.flag.current b { background: var(--accent); border-style: solid; border-color: var(--accent); color: var(--on-accent); }
+.stepbar a.flag.current span { color: var(--text); font-style: normal; }
+@keyframes flag-glow { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent); } 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 30%, transparent); } }
+#b-step-next.ahead { background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #fff)); }
+#b-step-next.ahead::after { content: " \2605"; }
+
+/* the look-ahead panel: a short road of three stops that appear one after another */
+.roadmap .road-lead { font-size: 16px; }
+.road { list-style: none; margin: 18px 0 14px; padding: 0; position: relative; display: grid; gap: 14px; }
+.road::before { content: ""; position: absolute; left: 19px; top: 20px; bottom: 20px; width: 3px; background: linear-gradient(var(--accent), color-mix(in srgb, var(--accent) 20%, transparent)); transform-origin: top; }
+.road li { position: relative; display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: start; }
+.road-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--bg); border: 2px dashed var(--accent); color: var(--accent); font-weight: 800; }
+.road li > div { padding: 12px 16px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 10px; background: var(--inset); }
+.road small { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.road b { display: block; font-size: 17px; margin: 2px 0 4px; }
+.road p { margin: 0; color: var(--muted); line-height: 1.5; }
+.road a { color: var(--accent); }
+.roadmap.on .road::before { animation: road-line .7s ease-out both; }
+.roadmap.on .road li { animation: road-in .45s ease-out both; }
+.roadmap.on .road li:nth-child(1) { animation-delay: .15s; }
+.roadmap.on .road li:nth-child(2) { animation-delay: .35s; }
+.roadmap.on .road li:nth-child(3) { animation-delay: .55s; }
+@keyframes road-line { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes road-in { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .roadmap.on .road::before, .roadmap.on .road li, .stepbar a.flag.lit b { animation: none; } }
+.roadmap h2::after { content: "Not built yet"; border-style: dashed; }
+
+/* step 4 before it is in use: open, but drawn like the steps around it */
+.stepbar a.quiet { color: var(--muted); }
+.stepbar a.quiet b { border-color: var(--line); }
+.stepbar a.quiet.current b { background: var(--line); color: var(--text); border-color: var(--line); box-shadow: 0 0 0 4px color-mix(in srgb, var(--line) 40%, transparent); }
+.stepbar a.quiet.current { border-bottom-color: var(--muted); }
+#s4 h2::after { content: "Any time"; border-color: var(--line); color: var(--muted); }
+#s4.done h2::after { content: "\2713  Connected"; border-color: var(--ok); color: var(--ok); }
+
+/* a card that stands alone: no count, no Back or Next */
+.whydlg.single .whyfoot, .whydlg.single .whycount { display: none; }
+/* BIP-360: what is visible, and for how long */
+.arch .lbl { text-anchor: start; font-size: 14px; font-weight: 700; fill: var(--text); }
+.arch .ev { fill: var(--bg); stroke: var(--muted); stroke-width: 2; }
+.arch .seen { fill: color-mix(in srgb, var(--bad, #e5746b) 70%, transparent); }
+.arch .fp { fill: none; stroke: var(--ok); stroke-width: 2; stroke-dasharray: 6 5; }
+.arch .bt { font-size: 12.5px; font-weight: 700; fill: #fff; }
+.arch .bt.dim { fill: var(--ok); }
+.arch .axis { stroke: var(--line); stroke-width: 2; }
+/* the link from step 6, and the Read more on the road */
+.nextlink { display: grid; gap: 2px; margin: 14px 22px 18px; padding: 12px 16px; border: 1px dashed var(--accent); border-radius: 12px; background: color-mix(in srgb, var(--accent) 6%, transparent); color: var(--text); text-decoration: none; transition: background .2s ease, transform .2s ease; }
+.nextlink small { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.nextlink b { font-size: 15px; }
+.nextlink span { font-size: 13px; font-weight: 700; color: var(--accent); }
+.nextlink:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); transform: translateY(-1px); }
+.road .readmore { display: inline-block; margin-top: 8px; padding: 4px 11px; border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line)); border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--accent); text-decoration: none; transition: background .2s ease, color .2s ease; }
+.road .readmore:hover { background: var(--accent); color: var(--on-accent); }
+.whydlg.single .whyclose { margin-left: auto; }
