@@ -26,33 +26,14 @@
   <div id="prompt" class="prompt" hidden></div>
 
   <section class="hero">
-    <h1>A Bitcoin signer with no seed phrase</h1>
+    <div class="herohead">
+      <h1>A Bitcoin signer with no seed phrase</h1>
+      <button type="button" id="b-demo-open" class="demobtn"><b>See how it works</b><span>1 minute, no boards needed</span></button>
+    </div>
     <p class="lead">One signing key is split into three shares, kept in three places. <b>Any two sign together, even from two different places. One alone can do nothing.</b></p>
+    <p class="more-in">The whole key never exists anywhere, not even while it is being created, so there is nothing to write down and nothing a thief can copy from one place. The signature that comes out is an ordinary one (Schnorr, BIP-340, the kind Bitcoin Taproot uses).</p>
     <p class="note pitch">Built for Bitcoin, on open hardware. It is the Bitcoin counterpart to the <a href="https://github.com/btchip/ethereum-app" target="_blank" rel="noopener">Universal Ethereum Signer</a> this project grew from. Test network only; not audited.</p>
     <p class="note proof">It works on real hardware. Two Dabao boards signed <a href="https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1" target="_blank" rel="noopener">this Bitcoin Testnet4 payment</a>; neither one held the whole key.</p>
-    <details id="demo-box" class="demo-fold">
-    <summary><b>New here? See how it works</b><span>A one-minute walkthrough in this page. No boards needed.</span></summary>
-    <div id="demo-stage" class="stage">
-      <ol id="demo-scenes" class="scenes"><li>Make the key</li><li>Two sign</li><li>One can't</li><li>Rotate the key</li></ol>
-      <p id="demo-caption" class="stage-caption"></p>
-      <svg id="demo-pic" class="pic" viewBox="0 0 720 286" role="img" aria-label="Two boards and this browser, each holding a share, and the message they sign"></svg>
-      <div class="stage-go">
-        <button id="b-demo-back" class="quiet" hidden>Back</button>
-        <button id="b-demo">Start the demo</button>
-        <button id="b-demo-next" hidden>Next</button>
-        <span id="demo-count" class="note"></span>
-      </div>
-      <p class="note">No boards needed: in this demo the page plays all three parts, with the same code the boards run. It runs for real each time you start it, and nothing is stored. With real hardware, each board's owner approves with a touch.</p>
-      <details class="more">
-        <summary>Show the technical details of this scene</summary>
-        <ol id="demo-lines" class="checks"></ol>
-      </details>
-    </div>
-    </details>
-    <details class="more">
-      <summary>More about this</summary>
-      <p class="note">The whole key never exists anywhere, not even while it is being created, so there is nothing to write down and nothing a thief can copy from one place. The signature that comes out is an ordinary one (Schnorr, BIP-340, the kind Bitcoin Taproot uses).</p>
-    </details>
   </section>
 
   <div class="tileswitch" role="tablist" aria-label="Proof, reasons and board features">
@@ -280,6 +261,28 @@
   </section>
 
   <h2 class="group">About this project</h2>
+
+  <dialog id="demo-box" class="whydlg demodlg" aria-labelledby="demo-kicker">
+    <div class="whyhead"><span id="demo-kicker" class="kicker">How it works</span><span class="whycount">A walkthrough in this page. No boards needed.</span><button type="button" id="demo-close" class="whyclose" aria-label="Close">&times;</button></div>
+    <div class="whybody">
+    <div id="demo-stage" class="stage">
+      <ol id="demo-scenes" class="scenes"><li>Make the key</li><li>Two sign</li><li>One can't</li><li>Rotate the key</li></ol>
+      <p id="demo-caption" class="stage-caption"></p>
+      <svg id="demo-pic" class="pic" viewBox="0 0 720 286" role="img" aria-label="Two boards and this browser, each holding a share, and the message they sign"></svg>
+      <div class="stage-go">
+        <button id="b-demo-back" class="quiet" hidden>Back</button>
+        <button id="b-demo">Start the demo</button>
+        <button id="b-demo-next" hidden>Next</button>
+        <span id="demo-count" class="note"></span>
+      </div>
+      <p class="note">No boards needed: in this demo the page plays all three parts, with the same code the boards run. It runs for real each time you start it, and nothing is stored. With real hardware, each board's owner approves with a touch.</p>
+      <details class="more">
+        <summary>Show the technical details of this scene</summary>
+        <ol id="demo-lines" class="checks"></ol>
+      </details>
+    </div>
+    </div>
+  </dialog>
 
   <dialog id="why-dialog" class="whydlg" aria-labelledby="why-kicker">
     <div class="whyhead"><span id="why-kicker">Why the Dabao</span><span id="why-count" class="whycount"></span><button type="button" id="why-close" class="whyclose" aria-label="Close">&times;</button></div>

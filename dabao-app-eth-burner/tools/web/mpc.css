@@ -336,7 +336,7 @@ button.tile { font: inherit; font-weight: 400; text-align: left; cursor: pointer
 .whydlg::backdrop { background: rgba(0, 0, 0, .62); }
 @keyframes why-in { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
 .whyhead { display: flex; align-items: center; gap: 12px; padding: 12px 14px 10px 22px; border-bottom: 1px solid var(--line); }
-#why-kicker { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+#why-kicker, .whyhead .kicker { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
 .whycount { font-size: 13px; color: var(--muted); margin-right: auto; }
 button.whyclose { width: 34px; height: 34px; padding: 0; margin: 0; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; }
 .whyclose:hover { border-color: var(--accent); color: var(--accent); }
@@ -378,3 +378,17 @@ button.whyclose { width: 34px; height: 34px; padding: 0; margin: 0; border: 1px 
 /* the proof cards are the first set under the switch */
 .tilestack .tiles.proofs { margin: 0; }
 @media (max-width: 760px) { .tilestack .tiles.proofs { grid-template-columns: repeat(2, 1fr); } }
+
+/* the walkthrough: a button at the top right of the intro, opening a card over the page */
+.herohead { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 6px; }
+.herohead h1 { margin: 0; }
+button.demobtn { flex: none; margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 8px 16px 8px 40px; position: relative; border-radius: 12px; text-align: left; }
+button.demobtn::before { content: "\25B6"; position: absolute; left: 15px; top: 50%; transform: translateY(-50%); font-size: 14px; }
+button.demobtn b { font-size: 15px; }
+button.demobtn span { font-size: 12px; font-weight: 500; opacity: .8; }
+button.demobtn:hover { filter: brightness(1.08); }
+.hero .more-in { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--text); opacity: .86; }
+.demodlg { width: min(900px, calc(100vw - 32px)); }
+.demodlg .whybody { padding-top: 12px; }
+.demodlg .stage { margin: 0; }
+@media (max-width: 700px) { .herohead { flex-direction: column; } }

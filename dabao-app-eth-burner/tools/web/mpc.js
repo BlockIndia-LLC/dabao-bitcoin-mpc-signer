@@ -1602,7 +1602,10 @@ async function start() {
   $("b-demo-back").onclick = () => { if (demoAt?.i) { demoAt.i--; showDemo(); } };
   showDemo();
   // The walkthrough is folded away until asked for; opening it starts it.
-  $("demo-box").addEventListener("toggle", () => { if ($("demo-box").open && !demoAt && !busy) $("b-demo").click(); });
+  // The walkthrough opens as a card over the page, and starts by itself the first time.
+  $("b-demo-open").onclick = () => { $("demo-box").showModal(); if (!demoAt && !busy) $("b-demo").click(); };
+  $("demo-close").onclick = () => $("demo-box").close();
+  $("demo-box").addEventListener("click", e => { if (e.target === $("demo-box")) $("demo-box").close(); });
   $("b-btc-check").onclick = guard(async () => { try { await coins(); out("btc-out", ""); } catch (e) { out("btc-out", `Could not check: ${e.message}`, "bad"); throw e; } });
   $("b-btc-send").onclick = guard(sendBitcoin);
   $("b-nostr").onclick = guard(postNote);
