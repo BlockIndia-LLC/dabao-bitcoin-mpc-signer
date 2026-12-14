@@ -449,3 +449,7 @@ button.tile:hover::after, button.tile:focus-visible::after { background: var(--a
 /* the three features, as tags under the headline */
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
 .tags span { padding: 3px 10px; border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--line)); border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.tags span, .tags a { padding: 3px 10px; border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--line)); border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); text-decoration: none; }
+.tags a { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 55%, var(--line)); background: color-mix(in srgb, var(--ok) 10%, transparent); transition: background .15s ease, color .15s ease; }
+.tags a::after { content: " \2197"; }
+.tags a:hover { background: var(--ok); color: var(--bg, #0b1410); }
