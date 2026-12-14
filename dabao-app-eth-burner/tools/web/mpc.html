@@ -29,6 +29,13 @@
     <h1>A Bitcoin signer with no seed phrase</h1>
     <p class="lead">One signing key is split into three shares, kept in three places. <b>Any two sign together. One alone can do nothing.</b></p>
     <p class="note pitch">Built for Bitcoin, on open hardware. It is the Bitcoin counterpart to the <a href="https://github.com/btchip/ethereum-app" target="_blank" rel="noopener">Universal Ethereum Signer</a> this project grew from. Test network only; not audited.</p>
+    <p class="note proof">It works on real hardware. Two Dabao boards signed <a href="https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1" target="_blank" rel="noopener">this Bitcoin Testnet4 payment</a>; neither one held the whole key.</p>
+    <p class="prooflinks"><span>Proof</span>
+      <a href="https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1" target="_blank" rel="noopener">Key rotation payment, Testnet4</a>
+      <a href="https://mempool.space/signet/tx/9b02cf48df4a29c5dca6679c475d9a23a311790e3cce49ae079cfe90148a7fb8" target="_blank" rel="noopener">Payment on Signet</a>
+      <a href="https://njump.me/note1ytcul58ycnc0jrj96mu36tt6y5kddz2nqyrkre28ksu0jh8umfwq6j5qqh" target="_blank" rel="noopener">Note signed by two boards</a>
+      <a href="https://github.com/betrusted-io/xous-core/issues/1039" target="_blank" rel="noopener">Driver bug we reported</a>
+    </p>
     <details id="demo-box" class="demo-fold">
     <summary><b>New here? See how it works</b><span>A one-minute walkthrough in this page. No boards needed.</span></summary>
     <div id="demo-stage" class="stage">
@@ -48,7 +55,6 @@
       </details>
     </div>
     </details>
-    <p class="note proof">It works on real hardware. Two Dabao boards signed <a href="https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1" target="_blank" rel="noopener">this Bitcoin Testnet4 payment</a>; neither one held the whole key.</p>
     <details class="more">
       <summary>More about this</summary>
       <p class="note">The whole key never exists anywhere, not even while it is being created, so there is nothing to write down and nothing a thief can copy from one place. The signature that comes out is an ordinary one (Schnorr, BIP-340, the kind Bitcoin Taproot uses).</p>
@@ -96,6 +102,7 @@
     <div class="body">
       <p>Pick the two parties that sign. A board asks for a touch; this browser signs because you clicked.</p>
       <div id="signers" class="signers"></div>
+      <p class="boardhint"><b>Look at the board.</b> A board with a light turns it amber while it waits for you, then green when approved or red when not. A board with a display shows the request first: the green button approves, the red one refuses. A bare board approves with a fingertip on pad PB1.</p>
       <label class="note" for="msg">Message</label>
       <input type="text" id="msg" value="Hello from a key that was never in one place" maxlength="200">
       <button id="b-sign">Sign</button>
@@ -143,6 +150,7 @@
         <dd><code id="rot-addr">none yet</code></dd>
       </dl>
       <div id="rot-state" class="note"></div>
+      <p class="boardhint"><b>Look at the board.</b> A board with a light turns it amber while it waits for you at each part, then green when approved or red when not. A board with a display shows the request first: the green button approves, the red one refuses. A bare board approves with a fingertip on pad PB1.</p>
       <ol class="rot">
         <li id="rot-a"><div><b>Create the next key.</b> Every party stores a share of it. The key in use is not touched and still signs.</div>
           <button id="b-rot-new">Create the next key</button></li>
@@ -248,6 +256,17 @@
   </section>
 
   <h2 class="group">About this project</h2>
+
+  <section id="why-dabao">
+    <h2>Why the Dabao for this?</h2>
+    <ul class="why">
+      <li><b>Shares sealed in the chip.</b> Each board keeps its share in the chip's own keystore, and stores or uses it only after a touch. No device ever holds the whole key.</li>
+      <li><b>Separate processes, enforced by the chip.</b> The part that talks to the computer runs apart from the part that approves, and the chip's MMU keeps their memory apart. A bug in the first can only ask; a signature still waits for a touch.</li>
+      <li><b>BIO cores.</b> The touch pad, the display and the status light each run on their own BIO core, at the same time.
+        <span class="note">Running three at once exposed a typing mistake in a driver of the open-source operating system (<code>0xb0111</code> where <code>0b0111</code> is meant): a mistake in software, not in the chip. The firmware works around it, and it is <a href="https://github.com/betrusted-io/xous-core/issues/1039" target="_blank" rel="noopener">reported upstream</a>.</span></li>
+      <li><b>Open silicon.</b> With a shared key you also rely on your co-signer's board. This chip's design is published and its bootloader can be rebuilt and matched, so that board can be checked, not only trusted.</li>
+    </ul>
+  </section>
 
   <section id="firmware">
     <details class="step">
