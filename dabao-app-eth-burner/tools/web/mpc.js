@@ -507,7 +507,9 @@ function renderSteps(list, holders, same) {
     1: { done: local >= 2 },
     2: { lock: !holders.length && local < 2 ? "Add a board first (step 1): a key needs 2 or 3 parties." : guest && !holders.length ? "A key is made where all its parties are: not from this window." : "", done: same },
     3: { lock: holders.length < 2 ? needKey : "", done: did.sign },
-    4: { done: !!far?.peer },   // never locked: an invited signer answers from here
+    // never locked: an invited signer answers from here. Until there is a key here or a session,
+    // it is drawn quiet like its neighbours rather than as the one open step in a row of locks.
+    4: { done: !!far?.peer, quiet: !far && holders.length < 2 },
     5: { lock: same ? "" : needKey, done: did.btc },
     6: { lock: same ? "" : needKey, done: did.rot },
   };
@@ -516,7 +518,7 @@ function renderSteps(list, holders, same) {
   $("note-sec").querySelector(".lockmsg").textContent = same ? "" : needKey;
   for (const [n, st] of Object.entries(steps)) {
     const box = $(`s${n}`), tab = document.querySelector(`#stepbar a[data-step="${n}"]`);
-    const state = st.lock ? "locked" : st.done ? "done" : "ready";
+    const state = st.lock ? "locked" : st.done ? "done" : st.quiet ? "quiet" : "ready";
     box.classList.toggle("locked", !!st.lock);
     box.classList.toggle("done", state === "done");
     const msg = box.querySelector(".lockmsg");

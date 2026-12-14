@@ -513,3 +513,11 @@ button.tile:hover::after, button.tile:focus-visible::after { background: var(--a
 @keyframes road-in { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .roadmap.on .road::before, .roadmap.on .road li, .stepbar a.flag.lit b { animation: none; } }
 .roadmap h2::after { content: "Not built yet"; border-style: dashed; }
+
+/* step 4 before it is in use: open, but drawn like the steps around it */
+.stepbar a.quiet { color: var(--muted); }
+.stepbar a.quiet b { border-color: var(--line); }
+.stepbar a.quiet.current b { background: var(--line); color: var(--text); border-color: var(--line); box-shadow: 0 0 0 4px color-mix(in srgb, var(--line) 40%, transparent); }
+.stepbar a.quiet.current { border-bottom-color: var(--muted); }
+#s4 h2::after { content: "Any time"; border-color: var(--line); color: var(--muted); }
+#s4.done h2::after { content: "\2713  Connected"; border-color: var(--ok); color: var(--ok); }
