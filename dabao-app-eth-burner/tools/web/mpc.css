@@ -468,3 +468,13 @@ button.tile:hover::after, button.tile:focus-visible::after { background: var(--a
 .facts b { font-size: 14px; }
 .facts span { font-size: 13px; color: var(--muted); line-height: 1.4; }
 @media (max-width: 700px) { .facts { grid-template-columns: 1fr; } }
+
+/* the BIO cores and open silicon drawings */
+.arch .chip { fill: color-mix(in srgb, var(--accent) 5%, transparent); stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4 5; }
+.arch .box.core { stroke: var(--accent); }
+.arch .box.idle { stroke-dasharray: 4 4; opacity: .7; }
+.arch .t.sm { font-size: 14px; }
+.arch .n.ok { fill: var(--ok); }
+.arch .badge { fill: var(--ok); }
+.arch .tick { fill: none; stroke: var(--bg); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.facts span a { color: var(--accent); }

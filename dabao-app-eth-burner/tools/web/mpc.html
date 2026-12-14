@@ -319,16 +319,53 @@
           <rect class="box good" x="596" y="48" width="118" height="84" rx="10"/><text class="t" x="655" y="80">Key storage</text><text class="s" x="655" y="98">the share</text><text class="s" x="655" y="114">one connection</text>
           <path class="wire no" d="M259 132V168H655V140"/><path class="head no" d="M655 132l-5 9h10z"/><text class="n" x="457" y="162">refused</text><path class="cross" d="M344 160l14 14M358 160l-14 14"/>
         </svg>
+        <ul class="facts">
+          <li><i>&#9638;</i><b>Two programs, two memories</b><span>The front desk handles USB. The approver holds the share. The MMU keeps their memory apart.</span></li>
+          <li><i>&#128274;</i><b>One door to the key storage</b><span>The key storage takes one connection, and the approver takes it at start-up.</span></li>
+          <li><i>&#10003;</i><b>Checked at every start</b><span>The front desk tries to open the key storage, and the board reports that it was refused.</span></li>
+        </ul>
         <p class="ours"><b>What is ours.</b> The wall comes with the chip. Splitting the signer into two programs and locking the key storage to one of them is this project's work: on a standard board image, the key storage accepts any program.</p>
       </article>
       <article class="whycard" data-set="why" data-why="2">
         <h2>BIO cores</h2>
         <p>The touch pad, the display and the status light each run on their own BIO core, at the same time.</p>
+        <svg class="arch bio" viewBox="0 0 720 236" role="img" aria-label="Inside the chip, the main processor approves and signs. Three of its four small BIO cores each drive one part at the same time: the touch pad, the display and the status light.">
+          <rect class="chip" x="10" y="10" width="440" height="216" rx="16"/><text class="w" x="105" y="40">the Baochip-1x</text>
+          <rect class="box good" x="30" y="78" width="150" height="80" rx="10"/><text class="t" x="105" y="110">Main processor</text><text class="s" x="105" y="130">approves and signs</text>
+          <rect class="box core" x="260" y="34" width="150" height="40" rx="8"/><text class="t sm" x="335" y="59">BIO core</text>
+          <rect class="box core" x="260" y="88" width="150" height="40" rx="8"/><text class="t sm" x="335" y="113">BIO core</text>
+          <rect class="box core" x="260" y="142" width="150" height="40" rx="8"/><text class="t sm" x="335" y="167">BIO core</text>
+          <rect class="box idle" x="260" y="190" width="150" height="28" rx="8"/><text class="s" x="335" y="209">fourth core: free</text>
+          <path class="wire" d="M180 118H220V54H260M220 108H260M220 118V162H260"/>
+          <path class="wire ok" d="M410 54H520M410 108H520M410 162H520"/>
+          <rect class="box" x="520" y="30" width="190" height="48" rx="10"/><text class="t" x="615" y="52">Touch pad</text><text class="s" x="615" y="69">reads a fingertip</text>
+          <rect class="box" x="520" y="84" width="190" height="48" rx="10"/><text class="t" x="615" y="106">Display</text><text class="s" x="615" y="123">shows the request</text>
+          <rect class="box" x="520" y="138" width="190" height="48" rx="10"/><text class="t" x="615" y="160">Status light</text><text class="s" x="615" y="177">blue, amber, green, red</text>
+          <text class="n ok" x="615" y="210">all three at the same time</text>
+        </svg>
+        <ul class="facts">
+          <li><i>&#9889;</i><b>Side by side</b><span>Each part has a small core of its own, so the display and the light keep going while the pad is read.</span></li>
+          <li><i>&#9757;</i><b>A touch with no added part</b><span>A core times how long the bare pad takes to charge. A fingertip makes it longer.</span></li>
+          <li><i>&#9881;</i><b>A light driver of our own</b><span>The standard one wanted the display's channels, so this firmware has a smaller one that needs only one.</span></li>
+        </ul>
         <span class="note">Running three at once exposed a typing mistake in a driver of the open-source operating system (<code>0xb0111</code> where <code>0b0111</code> is meant): a mistake in software, not in the chip. The firmware works around it, and it is <a href="https://github.com/betrusted-io/xous-core/issues/1039" target="_blank" rel="noopener">reported upstream</a>.</span>
       </article>
       <article class="whycard" data-set="why" data-why="3">
         <h2>Open silicon</h2>
         <p>With a shared key you also rely on your co-signer's board. This chip's design is published and its bootloader can be rebuilt and matched, so that board can be checked, not only trusted.</p>
+        <svg class="arch chain" viewBox="0 0 720 162" role="img" aria-label="Four layers, each open to checking: the chip's design is published, the silicon can be imaged and compared, the bootloader was rebuilt and matched on the test board, and the operating system is open source.">
+          <rect class="box" x="6" y="20" width="160" height="92" rx="12"/><text class="t" x="86" y="50">Chip design</text><text class="s" x="86" y="72">published</text><text class="s" x="86" y="90">source</text>
+          <rect class="box" x="190" y="20" width="160" height="92" rx="12"/><text class="t" x="270" y="50">Silicon</text><text class="s" x="270" y="72">can be imaged and</text><text class="s" x="270" y="90">compared with it</text>
+          <rect class="box good" x="374" y="20" width="160" height="92" rx="12"/><text class="t" x="454" y="50">Bootloader</text><text class="s" x="454" y="72">rebuilt and matched,</text><text class="s" x="454" y="90">hash for hash</text>
+          <rect class="box" x="558" y="20" width="156" height="92" rx="12"/><text class="t" x="636" y="50">Xous</text><text class="s" x="636" y="72">open operating</text><text class="s" x="636" y="90">system, in Rust</text>
+          <path class="wire" d="M166 66H190M350 66H374M534 66H558"/>
+          <circle class="badge" cx="454" cy="134" r="11"/><path class="tick" d="M448 134l4 4 8 -8"/><text class="n ok" x="454" y="158">done on our test board</text>
+        </svg>
+        <ul class="facts">
+          <li><i>&#10003;</i><b>Matched on our board</b><span>The bootloader was rebuilt from source and matched with what the test board's chip reports. <a href="https://github.com/BlockIndia-LLC/ethereum-app/blob/mpc-signer/dabao-app-eth-burner/docs/VERIFICATION.md" target="_blank" rel="noopener">The record</a>.</span></li>
+          <li><i>&#128269;</i><b>Checkable from a web page</b><span>The Workbench reads a board's boot stages over USB and compares them with rebuilt ones.</span></li>
+          <li><i>&#9888;</i><b>Not open all the way</b><span>Some third-party blocks in the chip are closed. This signer's firmware can't yet be rebuilt byte for byte.</span></li>
+        </ul>
       </article>
       <article class="whycard" data-set="board" data-why="0">
         <h2>Touch pad</h2>
