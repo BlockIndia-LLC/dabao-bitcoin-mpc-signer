@@ -421,3 +421,19 @@ button.demobtn:hover { filter: brightness(1.08); }
 .tileswitch .tabbar { top: 0; bottom: auto; }
 .tilestack { margin: 0 0 22px; padding: 16px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 14px 14px; background: color-mix(in srgb, var(--accent) 7%, var(--panel)); }
 .tilestack .tile { background: var(--panel); }
+
+/* a tile that opens a card says so: a "Read more" line, a + in the corner, and a lift on hover */
+button.tile { position: relative; padding-right: 34px; padding-bottom: 12px; }
+button.tile span { flex: 1; }
+button.tile::before { content: "+"; position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line)); color: var(--accent); font-size: 15px; font-weight: 700; line-height: 1; transition: transform .2s ease, background .2s ease, color .2s ease; }
+button.tile::after { content: "Read more \203A"; margin-top: 8px; font-size: 12.5px; font-weight: 700; color: var(--accent); letter-spacing: .02em; transition: letter-spacing .2s ease; }
+button.tile:hover, button.tile:focus-visible { border-color: var(--accent); box-shadow: 0 8px 22px rgb(0 0 0 / .3), 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent); }
+button.tile:hover::before, button.tile:focus-visible::before { background: var(--accent); color: var(--on-accent); transform: rotate(90deg); }
+button.tile:hover::after, button.tile:focus-visible::after { letter-spacing: .06em; }
+.tilehint { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+.tilehint b { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { button.tile::before, button.tile::after { transition: none; } }
+.tilehint { grid-area: 1 / 1; }
+.tilestack .tiles { grid-area: 2 / 1; }
+.tilehint .h-link, .tilestack[data-at="proof"] .tilehint .h-open { display: none; }
+.tilestack[data-at="proof"] .tilehint .h-link { display: inline; }

@@ -1642,6 +1642,7 @@ async function start() {
   for (const tab of document.querySelectorAll(".tileswitch button")) tab.onclick = () => {
     for (const x of document.querySelectorAll(".tileswitch button")) { x.classList.toggle("on", x === tab); x.setAttribute("aria-selected", x === tab); }
     for (const row of document.querySelectorAll(".tiles[data-set]")) row.classList.toggle("off", row.dataset.set !== tab.dataset.set);
+    document.querySelector(".tilestack").dataset.at = tab.dataset.set;
     tab.parentElement.style.setProperty("--at", [...tab.parentElement.querySelectorAll("button")].indexOf(tab));
   };
   $("why-close").onclick = () => why.close();
