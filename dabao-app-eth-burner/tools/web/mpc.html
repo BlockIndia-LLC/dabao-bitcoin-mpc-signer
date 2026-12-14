@@ -27,7 +27,7 @@
 
   <section class="hero">
     <h1>A Bitcoin signer with no seed phrase</h1>
-    <p class="lead">One signing key is split into three shares, kept in three places. <b>Any two sign together. One alone can do nothing.</b></p>
+    <p class="lead">One signing key is split into three shares, kept in three places. <b>Any two sign together, even from two different places. One alone can do nothing.</b></p>
     <p class="note pitch">Built for Bitcoin, on open hardware. It is the Bitcoin counterpart to the <a href="https://github.com/btchip/ethereum-app" target="_blank" rel="noopener">Universal Ethereum Signer</a> this project grew from. Test network only; not audited.</p>
     <p class="note proof">It works on real hardware. Two Dabao boards signed <a href="https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1" target="_blank" rel="noopener">this Bitcoin Testnet4 payment</a>; neither one held the whole key.</p>
     <div class="proofs" aria-label="Proof">
@@ -69,13 +69,14 @@
     <a class="tile" href="#why-dabao"><b>Open silicon</b><span>A co-signer's board can be checked, not only trusted.</span></a>
   </div>
 
-  <h2 class="group">With real boards: five steps</h2>
+  <h2 class="group">With real boards: six steps</h2>
   <nav id="stepbar" class="stepbar" aria-label="Steps">
     <a href="#s1" data-step="1"><b>1</b><span>Boards</span></a>
     <a href="#s2" data-step="2"><b>2</b><span>Key</span></a>
     <a href="#s3" data-step="3"><b>3</b><span>Sign</span></a>
-    <a href="#s4" data-step="4"><b>4</b><span>Bitcoin</span></a>
-    <a href="#s5" data-step="5"><b>5</b><span>Key rotation</span></a>
+    <a href="#s4" data-step="4"><b>4</b><span>Remote</span></a>
+    <a href="#s5" data-step="5"><b>5</b><span>Bitcoin</span></a>
+    <a href="#s6" data-step="6"><b>6</b><span>Key rotation</span></a>
   </nav>
 
   <section id="s1" class="stepbox" data-n="1">
@@ -119,80 +120,8 @@
   </section>
 
   <section id="s4" class="stepbox" data-n="4">
-    <h2>Prove it on Bitcoin's test network</h2>
-    <p class="lockmsg note"></p>
-    <div class="body">
-      <p>The shared key has an ordinary Bitcoin address. Send it free test coins, then spend them with two shares: the Bitcoin network itself checks the signature.</p>
-      <dl class="kv">
-        <dt>Network</dt>
-        <dd><select id="net"><option value="signet">Signet</option><option value="testnet4">Testnet4</option></select></dd>
-        <dt>Address</dt>
-        <dd><code id="btc-addr">create a key first</code></dd>
-        <dt>Coins</dt>
-        <dd id="btc-coins">not checked yet</dd>
-        <dt>Free test coins</dt>
-        <dd><a id="btc-faucet" href="https://signetfaucet.com/" target="_blank" rel="noopener">signetfaucet.com</a></dd>
-      </dl>
-      <label class="note" for="btc-note">A note to write into the transaction, for everyone to read</label>
-      <input type="text" id="btc-note" value="Signed by 2 of 3 Dabao shares" maxlength="60">
-      <button id="b-btc-check" class="quiet">Check for coins</button>
-      <button id="b-btc-send">Sign and send a test transaction</button>
-      <div id="btc-out" class="out"></div>
-      <details class="more">
-        <summary>More about this</summary>
-        <p class="note">Test coins are free and worth nothing. Get some from a faucet (a site that gives them away) by pasting the address there, then check here. Faucets come and go; any faucet for the chosen network that accepts a <code>tb1p</code> address will do. This is test money only: do not send real bitcoin to this address.</p>
-        <p class="note">The two parties ticked in step 3 sign. The transaction sends the coins back to the same address, minus the network fee, and anyone can look it up. To look up coins and to send, this page talks to mempool.space, or to blockstream.info if that one can't be reached; the service learns the address and the transaction, which are public anyway. Boards need firmware 0.10.0 for this step.</p>
-      </details>
-    </div>
-  </section>
-
-  <section id="s5" class="stepbox" data-n="5">
-    <h2>Key rotation: change to a new key</h2>
-    <p class="lockmsg note"></p>
-    <div class="body">
-      <p>Replace a key that has been in use for a long time with a fresh one. Neither key is ever in one place.</p>
-      <dl class="kv">
-        <dt>Next key</dt>
-        <dd><code id="rot-key">none yet</code></dd>
-        <dt>Its address</dt>
-        <dd><code id="rot-addr">none yet</code></dd>
-      </dl>
-      <div id="rot-state" class="note"></div>
-      <p class="boardhint"><b>Look at the board.</b> A board with a light turns it amber while it waits for you at each part, then green when approved or red when not. A board with a display shows the request first: the green button approves, the red one refuses. A bare board approves with a fingertip on pad PB1.</p>
-      <ol class="rot">
-        <li id="rot-a"><div><b>Create the next key.</b> Every party stores a share of it. The key in use is not touched and still signs.</div>
-          <button id="b-rot-new">Create the next key</button></li>
-        <li id="rot-b"><div><b>Test it.</b> The two parties ticked in step 3 sign a test message with the next key.</div>
-          <button id="b-rot-test" class="quiet">Test the next key</button></li>
-        <li id="rot-c"><div><b>Move the coins.</b> The coins of step 4 go to the next key's address. The key in use signs, once per coin.</div>
-          <button id="b-rot-move">Move the coins to the next key</button></li>
-        <li id="rot-d" class="danger"><div><b>Switch, and erase the old key.</b> Every party makes the next key the one in use and erases its share of the old key.
-          <span class="warn">This cannot be undone. Whatever the old key still controls is lost with it: coins left at its address on any network, and its Nostr account (the optional public note), which does not move to the new key.</span></div>
-          <button id="b-rot-use">Use the next key and erase the old one</button></li>
-      </ol>
-      <div id="rot-out" class="out"></div>
-      <details class="more">
-        <summary>More about this</summary>
-        <p class="note">The parties make the next key beside the one in use, try it, move the coins to it, and only then let go of the old one. A board with a display shows the amount going to <i>this board's next key</i>. All parties must be at this computer, as for creating a key. Boards need firmware 0.14.0, which keeps two shares side by side. Moving coins takes up to 8 coins at a time.</p>
-      </details>
-    </div>
-    <details class="more" id="bip360">
-      <summary>What comes next: a new key that stays hidden (Bitcoin proposal BIP-360)</summary>
-      <p class="note"><b>Today.</b> The kind of address this page uses (Taproot) shows the public half of the key to everyone from the moment coins arrive. Key rotation limits how long that matters: a key holds coins for a while, and after the rotation it is empty for good.</p>
-      <p class="note"><b>What the proposal changes.</b> <a href="https://bips.dev/360/" target="_blank" rel="noopener">BIP-360</a> proposes a new kind of Bitcoin address that shows only a fingerprint of the key. The public key stays hidden until the coins are spent. With it, every key rotation would move the coins to a key that nobody has seen yet. That matters most against a future quantum computer, which needs a public key to start from.</p>
-      <p class="note"><b>Where it stands.</b> BIP-360 is a draft. It is not part of Bitcoin today, and this page does not use it. Two limits would remain even with it: the key is shown at the moment of spending, and the signature is still the kind Bitcoin uses now, which is not quantum-safe. Not built or tested here; it is the step we would take next.</p>
-    </details>
-  </section>
-
-  <div id="step-nav" class="step-nav">
-    <button id="b-step-back" class="quiet">Back</button>
-    <span id="step-count" class="note"></span>
-    <button id="b-step-next">Next</button>
-  </div>
-
-  <section id="remote">
-    <details id="remote-box" class="step">
-    <summary><h2>A signer in another place <span class="tag">optional</span></h2></summary>
+    <details id="remote-box" class="step" open>
+    <summary><h2>Sign from another place</h2></summary>
     <div id="far-host">
       <p>The two shares that sign do not have to be in one room. If someone else holds a share of this key on their own board, invite them: their board stays with them, and nothing is signed until they read the request on their own screen and approve it.</p>
       <button id="b-invite" class="quiet">Invite a signer in another place</button>
@@ -234,6 +163,78 @@
     </details>
   </section>
 
+  <section id="s5" class="stepbox" data-n="5">
+    <h2>Prove it on Bitcoin's test network</h2>
+    <p class="lockmsg note"></p>
+    <div class="body">
+      <p>The shared key has an ordinary Bitcoin address. Send it free test coins, then spend them with two shares: the Bitcoin network itself checks the signature.</p>
+      <dl class="kv">
+        <dt>Network</dt>
+        <dd><select id="net"><option value="signet">Signet</option><option value="testnet4">Testnet4</option></select></dd>
+        <dt>Address</dt>
+        <dd><code id="btc-addr">create a key first</code></dd>
+        <dt>Coins</dt>
+        <dd id="btc-coins">not checked yet</dd>
+        <dt>Free test coins</dt>
+        <dd><a id="btc-faucet" href="https://signetfaucet.com/" target="_blank" rel="noopener">signetfaucet.com</a></dd>
+      </dl>
+      <label class="note" for="btc-note">A note to write into the transaction, for everyone to read</label>
+      <input type="text" id="btc-note" value="Signed by 2 of 3 Dabao shares" maxlength="60">
+      <button id="b-btc-check" class="quiet">Check for coins</button>
+      <button id="b-btc-send">Sign and send a test transaction</button>
+      <div id="btc-out" class="out"></div>
+      <details class="more">
+        <summary>More about this</summary>
+        <p class="note">Test coins are free and worth nothing. Get some from a faucet (a site that gives them away) by pasting the address there, then check here. Faucets come and go; any faucet for the chosen network that accepts a <code>tb1p</code> address will do. This is test money only: do not send real bitcoin to this address.</p>
+        <p class="note">The two parties ticked in step 3 sign. The transaction sends the coins back to the same address, minus the network fee, and anyone can look it up. To look up coins and to send, this page talks to mempool.space, or to blockstream.info if that one can't be reached; the service learns the address and the transaction, which are public anyway. Boards need firmware 0.10.0 for this step.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="s6" class="stepbox" data-n="6">
+    <h2>Key rotation: change to a new key</h2>
+    <p class="lockmsg note"></p>
+    <div class="body">
+      <p>Replace a key that has been in use for a long time with a fresh one. Neither key is ever in one place.</p>
+      <dl class="kv">
+        <dt>Next key</dt>
+        <dd><code id="rot-key">none yet</code></dd>
+        <dt>Its address</dt>
+        <dd><code id="rot-addr">none yet</code></dd>
+      </dl>
+      <div id="rot-state" class="note"></div>
+      <p class="boardhint"><b>Look at the board.</b> A board with a light turns it amber while it waits for you at each part, then green when approved or red when not. A board with a display shows the request first: the green button approves, the red one refuses. A bare board approves with a fingertip on pad PB1.</p>
+      <ol class="rot">
+        <li id="rot-a"><div><b>Create the next key.</b> Every party stores a share of it. The key in use is not touched and still signs.</div>
+          <button id="b-rot-new">Create the next key</button></li>
+        <li id="rot-b"><div><b>Test it.</b> The two parties ticked in step 3 sign a test message with the next key.</div>
+          <button id="b-rot-test" class="quiet">Test the next key</button></li>
+        <li id="rot-c"><div><b>Move the coins.</b> The coins of step 5 go to the next key's address. The key in use signs, once per coin.</div>
+          <button id="b-rot-move">Move the coins to the next key</button></li>
+        <li id="rot-d" class="danger"><div><b>Switch, and erase the old key.</b> Every party makes the next key the one in use and erases its share of the old key.
+          <span class="warn">This cannot be undone. Whatever the old key still controls is lost with it: coins left at its address on any network, and its Nostr account (the optional public note), which does not move to the new key.</span></div>
+          <button id="b-rot-use">Use the next key and erase the old one</button></li>
+      </ol>
+      <div id="rot-out" class="out"></div>
+      <details class="more">
+        <summary>More about this</summary>
+        <p class="note">The parties make the next key beside the one in use, try it, move the coins to it, and only then let go of the old one. A board with a display shows the amount going to <i>this board's next key</i>. All parties must be at this computer, as for creating a key. Boards need firmware 0.14.0, which keeps two shares side by side. Moving coins takes up to 8 coins at a time.</p>
+      </details>
+    </div>
+    <details class="more" id="bip360">
+      <summary>What comes next: a new key that stays hidden (Bitcoin proposal BIP-360)</summary>
+      <p class="note"><b>Today.</b> The kind of address this page uses (Taproot) shows the public half of the key to everyone from the moment coins arrive. Key rotation limits how long that matters: a key holds coins for a while, and after the rotation it is empty for good.</p>
+      <p class="note"><b>What the proposal changes.</b> <a href="https://bips.dev/360/" target="_blank" rel="noopener">BIP-360</a> proposes a new kind of Bitcoin address that shows only a fingerprint of the key. The public key stays hidden until the coins are spent. With it, every key rotation would move the coins to a key that nobody has seen yet. That matters most against a future quantum computer, which needs a public key to start from.</p>
+      <p class="note"><b>Where it stands.</b> BIP-360 is a draft. It is not part of Bitcoin today, and this page does not use it. Two limits would remain even with it: the key is shown at the moment of spending, and the signature is still the kind Bitcoin uses now, which is not quantum-safe. Not built or tested here; it is the step we would take next.</p>
+    </details>
+  </section>
+
+  <div id="step-nav" class="step-nav">
+    <button id="b-step-back" class="quiet">Back</button>
+    <span id="step-count" class="note"></span>
+    <button id="b-step-next">Next</button>
+  </div>
+
   <section id="note-sec" class="extra">
     <details id="note-box" class="step">
     <summary><h2>Post a public note as this key <span class="tag">optional</span></h2></summary>
@@ -250,7 +251,7 @@
       <div id="nostr-out" class="out"></div>
       <details class="more">
         <summary>More about this</summary>
-        <p class="note">Nobody holds this account's whole key: not you, and not this page. The two parties picked in step 3 sign. The note goes to the relays nos.lol and relay.primal.net, which learn the account, the note and your network address. This is one key used two ways: the Bitcoin address in step 4 comes from an adjusted form of it, so a signature for one is no use for the other, but anyone can work out that the account and the address belong together, and the same shares control both. A separate key for each is the next step. Use it for test posts only.</p>
+        <p class="note">Nobody holds this account's whole key: not you, and not this page. The two parties picked in step 3 sign. The note goes to the relays nos.lol and relay.primal.net, which learn the account, the note and your network address. This is one key used two ways: the Bitcoin address in step 5 comes from an adjusted form of it, so a signature for one is no use for the other, but anyone can work out that the account and the address belong together, and the same shares control both. A separate key for each is the next step. Use it for test posts only.</p>
       </details>
     </div>
     </details>
@@ -279,7 +280,7 @@
   <section id="firmware">
     <details class="step">
     <summary><h2>The firmware for the boards</h2></summary>
-    <p class="note">You do not need this to try the page: the demo at the top runs without boards. To hold shares in real boards you need two Dabao boards, each with this firmware. You can <a href="https://github.com/BlockIndia-LLC/ethereum-app/tree/mpc-signer/dabao-app-eth-burner" rel="noopener">build it from source</a>, or use the three ready-made files. There are two builds of firmware 0.14.0. A board with a small display wired to it shows what it is asked to sign before you touch it. A board without a display signs on a touch alone. The two sign together. Key rotation (step 5) needs 0.14.0 on every board; the older builds 0.11.0 and 0.10.0 do everything else.</p>
+    <p class="note">You do not need this to try the page: the demo at the top runs without boards. To hold shares in real boards you need two Dabao boards, each with this firmware. You can <a href="https://github.com/BlockIndia-LLC/ethereum-app/tree/mpc-signer/dabao-app-eth-burner" rel="noopener">build it from source</a>, or use the three ready-made files. There are two builds of firmware 0.14.0. A board with a small display wired to it shows what it is asked to sign before you touch it. A board without a display signs on a touch alone. The two sign together. Key rotation (step 6) needs 0.14.0 on every board; the older builds 0.11.0 and 0.10.0 do everything else.</p>
     <p class="warn"><b>Installing this changes your board for good.</b> The files are signed with the public developer key. A Baochip-1x that boots a developer image erases its factory secrets and counts itself, permanently, as a developer device. It also replaces the firmware that is on the board now. This build does MPC signing only.</p>
     <ol class="steps">
       <li>Download <code>loader.uf2</code>, <code>xous.uf2</code> and <code>apps.uf2</code> of one build: <a href="https://github.com/BlockIndia-LLC/ethereum-app/releases/tag/shared-key-v0.14.0-plain" rel="noopener">0.14.0 for a board without a display</a>, or <a href="https://github.com/BlockIndia-LLC/ethereum-app/releases/tag/shared-key-v0.14.0-display" rel="noopener">0.14.0 for a board with one</a> (a Waveshare Pico-LCD-1.3 on eight wires; the release says which).</li>

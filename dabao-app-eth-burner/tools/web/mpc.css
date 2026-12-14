@@ -307,3 +307,8 @@ main { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) { .proofcard, .proofcard::after, .jumps a::before { transition: none; } }
 
 .tiles { margin-bottom: 22px; }
+
+/* step 4, signing from another place: its fold is always open inside the step */
+#s4 > details > summary { list-style: none; cursor: default; pointer-events: none; }
+#s4 > details > summary::-webkit-details-marker { display: none; }
+#s4 > details > summary h2 { width: 100%; }

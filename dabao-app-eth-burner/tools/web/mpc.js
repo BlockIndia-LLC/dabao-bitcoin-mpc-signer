@@ -475,16 +475,16 @@ function turn(p, what) {
 }
 
 // ---------------------------------------------------------------- where the visitor is
-// The five steps with boards. A step that can't be done yet is folded to one line that says what
+// The six steps with boards. A step that can't be done yet is folded to one line that says what
 // is missing; one that was done in this window is ticked. `did` is only what this window saw.
 const did = { sign: false, btc: false, note: false, rot: false };
 // One step is on screen at a time; the others wait beside it. Moving slides the new one in from
 // the side it comes from.
 let stepAt = 1;
 function showStep(n) {
-  n = Math.max(1, Math.min(5, n));
+  n = Math.max(1, Math.min(6, n));
   const from = n < stepAt ? "from-left" : n > stepAt ? "from-right" : "";
-  for (let k = 1; k <= 5; k++) {
+  for (let k = 1; k <= 6; k++) {
     const box = $(`s${k}`), tab = document.querySelector(`#stepbar a[data-step="${k}"]`);
     box.classList.remove("from-left", "from-right");
     box.classList.toggle("on", k === n);
@@ -495,9 +495,9 @@ function showStep(n) {
   stepAt = n;
   const name = k => document.querySelector(`#stepbar a[data-step="${k}"] span`).textContent;
   $("b-step-back").hidden = n === 1;
-  $("b-step-next").hidden = n === 5;
-  if (n < 5) $("b-step-next").textContent = `Next: ${name(n + 1)}`;
-  $("step-count").textContent = `Step ${n} of 5`;
+  $("b-step-next").hidden = n === 6;
+  if (n < 6) $("b-step-next").textContent = `Next: ${name(n + 1)}`;
+  $("step-count").textContent = `Step ${n} of 6`;
 }
 function renderSteps(list, holders, same) {
   const local = here().length, guest = far?.role === "guest";
@@ -506,8 +506,9 @@ function renderSteps(list, holders, same) {
     1: { done: local >= 2 },
     2: { lock: !holders.length && local < 2 ? "Add a board first (step 1): a key needs 2 or 3 parties." : guest && !holders.length ? "A key is made where all its parties are: not from this window." : "", done: same },
     3: { lock: holders.length < 2 ? needKey : "", done: did.sign },
-    4: { lock: same ? "" : needKey, done: did.btc },
-    5: { lock: same ? "" : needKey, done: did.rot },
+    4: { done: !!far?.peer },   // never locked: an invited signer answers from here
+    5: { lock: same ? "" : needKey, done: did.btc },
+    6: { lock: same ? "" : needKey, done: did.rot },
   };
   // The public note is an optional extra below the steps; it needs a key like the rest.
   $("note-sec").classList.toggle("locked", !same);
@@ -1620,13 +1621,13 @@ async function start() {
   $("b-step-next").onclick = () => showStep(stepAt + 1);
   showStep(1);
   // A link straight to the BIP-360 note opens the step that holds it.
-  if (location.hash === "#bip360") { showStep(5); $("bip360").open = true; $("bip360").scrollIntoView({ block: "center" }); }
+  if (location.hash === "#bip360") { showStep(6); $("bip360").open = true; $("bip360").scrollIntoView({ block: "center" }); }
   // A link to a folded part of the page opens it.
   document.addEventListener("click", e => {
     const a = e.target.closest?.('a[href^="#"]'), target = a && document.getElementById(a.getAttribute("href").slice(1));
-    const step = /^#s([1-5])$/.exec(a?.getAttribute("href") ?? "");
+    const step = /^#s([1-6])$/.exec(a?.getAttribute("href") ?? "");
     if (step) { showStep(Number(step[1])); if (a.closest("#stepbar")) e.preventDefault(); }
-    if (a?.getAttribute("href") === "#bip360") showStep(5);
+    if (a?.getAttribute("href") === "#bip360") showStep(6);
     const fold = target?.matches("details") ? target : target?.querySelector(":scope > details");
     if (fold) fold.open = true;
   });
@@ -1638,7 +1639,7 @@ async function start() {
     if (m && far?.secret !== m[1]) location.reload();
   });
   const invited = /^#join=([0-9a-f]{64})$/.exec(location.hash);
-  if (invited) await join(invited[1]).catch(e => log(`remote: ${e.message}`));
+  if (invited) { await join(invited[1]).catch(e => log(`remote: ${e.message}`)); showStep(4); }
 }
 
 if (typeof document !== "undefined" && document.getElementById("parties")) {
