@@ -1383,7 +1383,7 @@ async function postNote() {
 // The demo runs in a moment; then the visitor clicks through what happened, one step at a time:
 // one sentence, one change in the picture. Whether a scene ends in a tick or a cross is a result
 // of that run, not a recording; the values themselves are in the details.
-const SCENES = ["Make the key", "Two sign", "One can't", "Change the key"];
+const SCENES = ["Make the key", "Two sign", "One can't", "Rotate the key"];
 const CAST = ["Board 1", "Board 2", "This browser"];
 const BAD_LINE = /NOT VALID|NOT HELD|ACCEPTED|SIGNED \(wrong\)|: NO\.|FAILED|stopped/;
 const NO_KEY = "Two boards and this browser. There is no key yet.";
@@ -1446,7 +1446,7 @@ async function runDemo() {
     [2, "A message needs a signature. Board 1 and Board 2 both approve.", { shares: all("old"), paper: msg, signers: [0, 1] }],
     [2, "Signed. Any two of the three can do this.", { shares: all("old"), paper: done, signers: [0, 1] }, true],
     [3, "Board 1 tries to sign alone. Refused: one share is not enough.", { shares: all("old"), paper: ["A message", "not signed ✗", "no"], signers: [0], refused: true }, true, true],
-    [4, "To replace an old key, each one gets a share of a new key, beside its old share.", { shares: [["old", "next"], ["old", "next"], ["old", "next"]] }],
+    [4, "Key rotation: to replace an old key, each one gets a share of a new key, beside its old share.", { shares: [["old", "next"], ["old", "next"], ["old", "next"]] }],
     [4, "Each one erases its old share. The new key is now in use.", { shares: all("new") }, true],
   ].filter(([n]) => n === 1 || fine.slice(0, n - 1).every(Boolean));   // a scene that failed is the last one shown
   demoAt = { steps, lines, fine, i: 0 };

@@ -544,7 +544,7 @@ Without boards:
 * A computer that withholds messages can stop a signature. It cannot forge one.
 * The whole thing is new code, not audited. Test networks and test money only.
 
-### Changing to a new key (firmware 0.14.0)
+### Key rotation (firmware 0.14.0)
 
 A key that has held money for a long time can be replaced by a fresh one. Neither key is ever in
 one place. From firmware 0.14.0 a board keeps two shares side by side: the one in use, and a

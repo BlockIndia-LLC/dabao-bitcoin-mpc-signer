@@ -31,7 +31,7 @@
     <details id="demo-box" class="demo-fold">
     <summary><b>New here? See how it works</b><span>A one-minute walkthrough in this page. No boards needed.</span></summary>
     <div id="demo-stage" class="stage">
-      <ol id="demo-scenes" class="scenes"><li>Make the key</li><li>Two sign</li><li>One can't</li><li>Change the key</li></ol>
+      <ol id="demo-scenes" class="scenes"><li>Make the key</li><li>Two sign</li><li>One can't</li><li>Rotate the key</li></ol>
       <p id="demo-caption" class="stage-caption"></p>
       <svg id="demo-pic" class="pic" viewBox="0 0 720 286" role="img" aria-label="Two boards and this browser, each holding a share, and the message they sign"></svg>
       <div class="stage-go">
@@ -47,7 +47,7 @@
       </details>
     </div>
     </details>
-    <p class="note proof">On real boards: <a href="https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1" target="_blank" rel="noopener">a payment on Bitcoin's Testnet4, signed by two Dabao boards</a>, which moved the coins from an old shared key to a new one.</p>
+    <p class="note proof">On real boards: <a href="https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1" target="_blank" rel="noopener">a payment on Bitcoin's Testnet4, signed by two Dabao boards</a>, in a key rotation: the coins moved from the old shared key to a new one.</p>
     <details class="more">
       <summary>More about this</summary>
       <p class="note">The whole key never exists anywhere, not even while it is being created, so there is nothing to write down and nothing a thief can copy from one place. The signature that comes out is an ordinary one (Schnorr, BIP-340, the kind Bitcoin Taproot uses).</p>
@@ -60,7 +60,7 @@
     <a href="#s2" data-step="2"><b>2</b><span>Key</span></a>
     <a href="#s3" data-step="3"><b>3</b><span>Sign</span></a>
     <a href="#s4" data-step="4"><b>4</b><span>Bitcoin</span></a>
-    <a href="#s5" data-step="5"><b>5</b><span>New key</span></a>
+    <a href="#s5" data-step="5"><b>5</b><span>Rotate</span></a>
   </nav>
 
   <section id="s1" class="stepbox" data-n="1">
@@ -131,7 +131,7 @@
   </section>
 
   <section id="s5" class="stepbox" data-n="5">
-    <h2>Change to a new key</h2>
+    <h2>Key rotation</h2>
     <p class="lockmsg note"></p>
     <div class="body">
       <p>Replace a key that has been in use for a long time with a fresh one. Neither key is ever in one place.</p>
@@ -245,7 +245,7 @@
   <section id="firmware">
     <details class="step">
     <summary><h2>The firmware for the boards</h2></summary>
-    <p class="note">You do not need this to try the page: the demo at the top runs without boards. To hold shares in real boards you need two Dabao boards, each with this firmware. You can <a href="https://github.com/BlockIndia-LLC/ethereum-app/tree/mpc-signer/dabao-app-eth-burner" rel="noopener">build it from source</a>, or use the three ready-made files. There are two builds of firmware 0.14.0. A board with a small display wired to it shows what it is asked to sign before you touch it. A board without a display signs on a touch alone. The two sign together. Changing to a new key (step 5) needs 0.14.0 on every board; the older builds 0.11.0 and 0.10.0 do everything else.</p>
+    <p class="note">You do not need this to try the page: the demo at the top runs without boards. To hold shares in real boards you need two Dabao boards, each with this firmware. You can <a href="https://github.com/BlockIndia-LLC/ethereum-app/tree/mpc-signer/dabao-app-eth-burner" rel="noopener">build it from source</a>, or use the three ready-made files. There are two builds of firmware 0.14.0. A board with a small display wired to it shows what it is asked to sign before you touch it. A board without a display signs on a touch alone. The two sign together. Key rotation (step 5) needs 0.14.0 on every board; the older builds 0.11.0 and 0.10.0 do everything else.</p>
     <p class="warn"><b>Installing this changes your board for good.</b> The files are signed with the public developer key. A Baochip-1x that boots a developer image erases its factory secrets and counts itself, permanently, as a developer device. It also replaces the firmware that is on the board now. This build does MPC signing only.</p>
     <ol class="steps">
       <li>Download <code>loader.uf2</code>, <code>xous.uf2</code> and <code>apps.uf2</code> of one build: <a href="https://github.com/BlockIndia-LLC/ethereum-app/releases/tag/shared-key-v0.14.0-plain" rel="noopener">0.14.0 for a board without a display</a>, or <a href="https://github.com/BlockIndia-LLC/ethereum-app/releases/tag/shared-key-v0.14.0-display" rel="noopener">0.14.0 for a board with one</a> (a Waveshare Pico-LCD-1.3 on eight wires; the release says which).</li>
