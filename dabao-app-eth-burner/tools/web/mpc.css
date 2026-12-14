@@ -155,6 +155,51 @@ h2.group { margin: 30px 2px 10px; font-size: 14px; letter-spacing: .08em; text-t
 .pic .piece .bow { fill: none; stroke: var(--share, var(--ok)); stroke-width: 2.5; }
 .pic .piece .bit { fill: none; stroke: var(--share, var(--ok)); stroke-width: 2.5; stroke-linecap: round; }
 .pic .piece text { font-size: 13px; font-weight: 700; }
+.pic.art .piece text { font-size: 15px; }
 .pic .piece.next rect { stroke-dasharray: 6 4; }
 .pic .piece.new rect { fill: var(--ok); } .pic .piece.new text { fill: var(--bg); } .pic .piece.new .bow, .pic .piece.new .bit { stroke: var(--bg); }
 @media (max-width: 640px) { .scenes { grid-template-columns: repeat(2, 1fr); } .stage-go button { min-width: 0; flex: 1; } .stage-caption { font-size: 17px; } }
+
+/* the six steps as a path: a numbered stop for each, joined by a line */
+.stepbox, #remote, #log-sec { position: relative; margin-left: 52px; }
+.stepbox::before, #remote::before, #log-sec::before { content: ""; position: absolute; left: -31px; top: -18px; bottom: -2px; width: 3px; background: var(--line); }
+#s1::before { top: 22px; }
+#log-sec::before { bottom: auto; height: 40px; }
+.stepbox::after { content: attr(data-n); position: absolute; left: -50px; top: 12px; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 17px; background: var(--accent); color: var(--on-accent); border: 3px solid var(--bg); box-shadow: 0 0 0 2px var(--accent); }
+.stepbox.locked::after { background: var(--panel); color: var(--muted); box-shadow: 0 0 0 2px var(--line); }
+.stepbox.done::after { content: "\2713"; background: var(--ok); color: var(--bg); box-shadow: 0 0 0 2px var(--ok); }
+.stepbox { border-left: 4px solid var(--accent); }
+.stepbox.locked { border-left-color: var(--line); opacity: 1; padding-top: 12px; padding-bottom: 12px; }
+.stepbox.locked h2 { font-size: 17px; }
+.stepbox.done { border-left-color: var(--ok); }
+.stepbox h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.stepbox h2::after { content: "Ready"; margin-left: auto; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); }
+.stepbox.locked h2::after { content: "\1F512  Locked"; border-color: var(--line); color: var(--muted); }
+.stepbox.done h2::after { content: "\2713  Done"; border-color: var(--ok); color: var(--ok); }
+details.step > summary h2 { display: inline-flex; width: calc(100% - 24px); vertical-align: middle; }
+.stepbox .lockmsg { margin: 2px 0 0; }
+#remote, #log-sec { border-style: dashed; }
+/* who holds a share: a drawing of each */
+.parties { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.party { text-align: left; max-width: 340px; }
+.party .art { width: 170px; max-width: 100%; margin: 0 auto 10px; }
+.party.has { border-left-width: 1px; border-color: var(--line); border-top: 4px solid var(--share, var(--ok)); }
+.pic .empty { font-size: 18px; fill: var(--muted); font-style: italic; }
+.pic .piece.next rect { stroke: var(--ok); }
+.pic.far .pcb, .pic.far .win { stroke-dasharray: 8 6; opacity: .8; }
+.pic .pcb-black { fill: #1c1f1e; stroke: #000; } .pic .pcb-blue { fill: #1d4f91; stroke: #143a6b; } .pic .pcb-red { fill: #9b2c2c; stroke: #6f1d1d; } .pic .pcb-white { fill: #dfe6e1; stroke: #aab5ae; }
+/* picking the two that sign: chips, not tick boxes */
+.signers label { position: relative; padding: 8px 14px 8px 36px; border: 2px solid var(--line); border-radius: 999px; background: var(--inset); cursor: pointer; font-weight: 600; user-select: none; }
+.signers label input { position: absolute; opacity: 0; pointer-events: none; }
+.signers label::before { content: ""; position: absolute; left: 12px; top: 50%; width: 14px; height: 14px; margin-top: -9px; border-radius: 50%; border: 2px solid var(--muted); }
+.signers label:has(input:checked) { border-color: var(--accent); background: var(--panel); }
+.signers label:has(input:checked)::before { content: "\2713"; border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-size: 12px; line-height: 14px; text-align: center; }
+.signers label:has(input:focus-visible) { outline: 2px solid var(--link); outline-offset: 2px; }
+/* facts about the key: a panel, not loose lines */
+.stepbox .kv { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--inset); }
+.stepbox .kv code { font-size: 13.5px; }
+.stepbar a.ready { border-color: var(--accent); }
+@media (max-width: 640px) {
+  .stepbox, #remote, #log-sec { margin-left: 0; }
+  .stepbox::before, .stepbox::after, #remote::before, #log-sec::before { display: none; }
+}

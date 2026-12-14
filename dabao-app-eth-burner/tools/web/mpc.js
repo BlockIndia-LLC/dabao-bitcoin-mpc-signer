@@ -493,11 +493,35 @@ function renderSteps(list, holders, same) {
     const box = $(`s${n}`), tab = document.querySelector(`#stepbar a[data-step="${n}"]`);
     const state = st.lock ? "locked" : st.done ? "done" : "ready";
     box.classList.toggle("locked", !!st.lock);
+    box.classList.toggle("done", state === "done");
     const msg = box.querySelector(".lockmsg");
     if (msg) msg.textContent = st.lock ?? "";
     tab.className = state;
     tab.title = st.lock || (st.done ? "Done" : "Ready");
   }
+}
+
+// A small drawing of a party for its card: a board in the colour its owner picked, or a browser
+// window, with the shares it holds. One in another place is drawn with a dashed outline.
+function deviceArt(p) {
+  const board = p.kind === "board" || (p.kind === "remote" && p.remoteKind !== "page"), W = 200, H = 124;
+  const svg = sv("svg", { class: `pic art${p.kind === "remote" ? " far" : ""}`, viewBox: "-14 -3 228 130", role: "img", "aria-label": board ? "A Dabao board" : "A browser window" });
+  if (board) {
+    svg.append(sv("rect", { class: "usb", x: -11, y: 46, width: 24, height: 32, rx: 4 }), sv("rect", { class: `pcb ${nick(p) ? "pcb-" + nick(p).toLowerCase() : ""}`, width: W, height: H, rx: 12 }));
+    for (const y of [8, H - 8]) for (let k = 0; k < 10; k++) svg.append(sv("circle", { class: "pin", cx: 19 + k * 18, cy: y, r: 3 }));
+    svg.append(sv("rect", { class: "soc", x: 22, y: 40, width: 44, height: 44, rx: 5 }));
+  } else {
+    svg.append(sv("rect", { class: "win", width: W, height: H, rx: 12 }), sv("line", { class: "winbar", x1: 0, y1: 24, x2: W, y2: 24 }));
+    for (let k = 0; k < 3; k++) svg.append(sv("circle", { class: "windot", cx: 16 + k * 14, cy: 12, r: 4 }));
+  }
+  const held = [...(p.share ? [[`s${p.share}`, `share ${p.share}`]] : []), ...(p.next ? [["next", "next share"]] : [])];
+  held.forEach(([cls, text], k) => {
+    const g = sv("g", { transform: `translate(${board ? 74 : 41},${(held.length > 1 ? 30 : 46) + k * 36})`, class: `piece ${cls}` });
+    g.append(sv("rect", { width: 118, height: 30, rx: 15 }), sv("circle", { class: "bow", cx: 18, cy: 15, r: 5.5 }), sv("path", { class: "bit", d: "M23.5 15h13M32 15v5M36.5 15v4" }), sv("text", { x: 76, y: 20 }, text));
+    svg.append(g);
+  });
+  if (!held.length) svg.append(sv("text", { class: "empty", x: board ? 133 : 100, y: 68 }, "no share"));
+  return svg;
 }
 
 function render() {
@@ -506,7 +530,7 @@ function render() {
   box.textContent = "";
   for (const p of list) {
     const card = el("div", "party" + (p.share ? ` has s${p.share}` : ""));
-    card.append(el("h3", "", label(p)), el("p", "where", `Share kept ${p.where}`));
+    card.append(deviceArt(p), el("h3", "", label(p)), el("p", "where", `Share kept ${p.where}`));
     const dl = el("dl");
     const row = (k, v, mono) => dl.append(el("dt", "", k), el("dd", mono ? "mono" : "", v));
     row("Software", p.version || "–");
