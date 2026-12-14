@@ -1626,6 +1626,7 @@ async function start() {
     const a = e.target.closest?.('a[href^="#"]'), target = a && document.getElementById(a.getAttribute("href").slice(1));
     const step = /^#s([1-5])$/.exec(a?.getAttribute("href") ?? "");
     if (step) { showStep(Number(step[1])); if (a.closest("#stepbar")) e.preventDefault(); }
+    if (a?.getAttribute("href") === "#bip360") showStep(5);
     const fold = target?.matches("details") ? target : target?.querySelector(":scope > details");
     if (fold) fold.open = true;
   });
