@@ -305,3 +305,12 @@ main { overflow-x: clip; }
 .jumps a:hover::before { transform: scaleX(1); }
 @media (max-width: 760px) { .proofs { grid-template-columns: repeat(2, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .proofcard, .proofcard::after, .jumps a::before { transition: none; } }
+
+/* the page's sections, as plain links in the top bar */
+.topnav { display: flex; align-items: center; gap: 2px; margin-left: 10px; }
+.topnav a { position: relative; padding: 6px 8px; border-radius: 8px; color: #e6f4ee; opacity: .8; text-decoration: none; font-size: 14px; font-weight: 600; white-space: nowrap; transition: opacity .15s ease, background-color .15s ease; }
+.topnav a:hover { opacity: 1; background: rgb(255 255 255 / .08); }
+.tiles { margin-bottom: 22px; }
+.topnav a { font-size: 13.5px; }
+@media (min-width: 1041px) { .bar-in { flex-wrap: nowrap; max-width: 1040px; } .bar-in .brand, .bar-in .by, .bar-in .chip { white-space: nowrap; } }
+@media (max-width: 1040px) { .topnav { display: none; } }
