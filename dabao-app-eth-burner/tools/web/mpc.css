@@ -392,3 +392,5 @@ button.demobtn:hover { filter: brightness(1.08); }
 .demodlg .whybody { padding-top: 12px; }
 .demodlg .stage { margin: 0; }
 @media (max-width: 700px) { .herohead { flex-direction: column; } }
+
+.whycard .ours { margin-top: 12px; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--inset); border-radius: 0 10px 10px 0; font-size: 15px; }

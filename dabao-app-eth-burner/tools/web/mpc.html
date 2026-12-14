@@ -60,7 +60,7 @@
     <button type="button" class="tile" data-why="2"><b>Status light</b><span>Blue, amber, green, red: what the board is doing.</span></button>
     <button type="button" class="tile" data-why="3"><b>Buttons</b><span>Green approves. Red refuses at once.</span></button>
     <button type="button" class="tile" data-why="4"><b>True random numbers</b><span>Secrets come from the chip's own generator.</span></button>
-    <button type="button" class="tile" data-why="5"><b>USB, no driver</b><span>The board talks straight to a web page.</span></button>
+    <button type="button" class="tile" data-why="5"><b>USB, kept from the key</b><span>Talks straight to a web page. Its code cannot reach the key.</span></button>
   </div>
 
   </div>
@@ -305,6 +305,7 @@
           <rect class="box good" x="596" y="48" width="118" height="84" rx="10"/><text class="t" x="655" y="80">Key storage</text><text class="s" x="655" y="98">the share</text><text class="s" x="655" y="114">one connection</text>
           <path class="wire no" d="M259 132V168H655V140"/><path class="head no" d="M655 132l-5 9h10z"/><text class="n" x="457" y="162">refused</text><path class="cross" d="M344 160l14 14M358 160l-14 14"/>
         </svg>
+        <p class="ours"><b>What is ours.</b> The wall comes with the chip. Splitting the signer into two programs and locking the key storage to one of them is this project's work: on a standard board image, the key storage accepts any program.</p>
       </article>
       <article class="whycard" data-set="why" data-why="2">
         <h2>BIO cores</h2>
@@ -352,9 +353,11 @@
         <p>They are made inside the board and are not supplied by the computer or the web page.</p>
       </article>
       <article class="whycard" data-set="board" data-why="5">
-        <h2>USB, no driver</h2>
-        <p>The board appears to the computer as a plain USB device that Chrome or Edge can talk to directly (WebHID). There is nothing to install: plug in the board, open this page, and choose the board.</p>
-        <p>The page only carries messages between the boards. It checks every signature itself.</p>
+        <h2>USB, kept away from the key</h2>
+        <p><b>Nothing to install.</b> The board appears to the computer as a plain USB device that Chrome or Edge can talk to directly (WebHID). Plug in the board, open this page, and choose the board.</p>
+        <p><b>USB is the risky side.</b> Whatever a computer sends arrives here first, so this is where an attack would start. On the board, one small program, the <i>front desk</i>, does all the USB work and nothing else. It holds no share and cannot sign.</p>
+        <p><b>What we added.</b> The signer this project started from was a single program. We split it in two, so the chip's MMU wall stands between USB and the key, and we locked the chip's key storage to the other program. At every start the board tests this itself: the front desk tries to open the key storage, and is refused.</p>
+        <p class="note">The page only carries messages between the boards. It checks every signature itself.</p>
       </article>
     </div>
     <div class="whyfoot"><button type="button" id="why-prev" class="quiet">Back</button><button type="button" id="why-next">Next</button></div>
