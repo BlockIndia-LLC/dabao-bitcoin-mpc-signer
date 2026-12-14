@@ -47,7 +47,7 @@
       </details>
     </div>
     </details>
-    <p class="note proof">On real boards: <a href="https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1" target="_blank" rel="noopener">a payment on Bitcoin's Testnet4, signed by two Dabao boards</a>, in a key rotation: the coins moved from the old shared key to a new one.</p>
+    <p class="note proof">It works on real hardware. Two Dabao boards signed <a href="https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1" target="_blank" rel="noopener">this Bitcoin Testnet4 payment</a>; neither one held the whole key.</p>
     <details class="more">
       <summary>More about this</summary>
       <p class="note">The whole key never exists anywhere, not even while it is being created, so there is nothing to write down and nothing a thief can copy from one place. The signature that comes out is an ordinary one (Schnorr, BIP-340, the kind Bitcoin Taproot uses).</p>
@@ -60,7 +60,7 @@
     <a href="#s2" data-step="2"><b>2</b><span>Key</span></a>
     <a href="#s3" data-step="3"><b>3</b><span>Sign</span></a>
     <a href="#s4" data-step="4"><b>4</b><span>Bitcoin</span></a>
-    <a href="#s5" data-step="5"><b>5</b><span>Rotate</span></a>
+    <a href="#s5" data-step="5"><b>5</b><span>Key rotation</span></a>
   </nav>
 
   <section id="s1" class="stepbox" data-n="1">
@@ -131,7 +131,7 @@
   </section>
 
   <section id="s5" class="stepbox" data-n="5">
-    <h2>Key rotation</h2>
+    <h2>Key rotation: change to a new key</h2>
     <p class="lockmsg note"></p>
     <div class="body">
       <p>Replace a key that has been in use for a long time with a fresh one. Neither key is ever in one place.</p>
