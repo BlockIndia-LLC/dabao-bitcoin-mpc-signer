@@ -600,3 +600,5 @@ button.tile:hover::after, button.tile:focus-visible::after { background: var(--a
 .hero .intro a { color: var(--accent); }
 .hero .facts-list { margin-top: 14px; }
 .hero .fineprint { margin: 0; font-size: 13px; }
+
+.credits { margin: 28px 2px 8px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; }

@@ -30,7 +30,7 @@
       <div class="titles"><h1>A Bitcoin signer with no seed phrase</h1></div>
       <button type="button" id="b-demo-open" class="demobtn"><b>See how it works</b><span>1 minute, no boards needed</span></button>
     </div>
-    <p class="intro">Built for Bitcoin, on open hardware. It is the Bitcoin counterpart to the <a href="https://github.com/btchip/ethereum-app" target="_blank" rel="noopener">Universal Ethereum Signer</a> it grew from, and two Dabao boards have already signed <a href="https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1" target="_blank" rel="noopener">a real Bitcoin Testnet4 payment</a> with it, neither one holding the whole key.</p>
+    <p class="intro">Seed phrases get lost, copied and stolen. This signer has none. Built for Bitcoin on the open-hardware Baochip-1x Dabao, two boards have already signed <a href="https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1" target="_blank" rel="noopener">a real Bitcoin Testnet4 payment</a> with it, neither one holding the whole key.</p>
     <ul class="facts-list">
       <li><b>No seed phrase.</b> Nothing to write down or steal.</li>
       <li><b>Any two of three shares sign.</b> Shamir shares, made with no dealer.</li>
@@ -478,6 +478,7 @@
     </details>
   </section>
 
+  <p class="note credits"><b>Credits.</b> The USB transport and message framing come from btchip's <a href="https://github.com/btchip/ethereum-app" target="_blank" rel="noopener">Universal Ethereum Signer</a>, which this repository is forked from. The Bitcoin MPC signer, its firmware features and these pages are BlocksIndia's. Threshold signing uses the Zcash Foundation's <a href="https://github.com/ZcashFoundation/frost" target="_blank" rel="noopener">FROST</a> library.</p>
 </main>
 
 <script type="module" src="mpc.js"></script>
