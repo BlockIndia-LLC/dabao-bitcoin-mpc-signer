@@ -214,7 +214,7 @@
         <li id="rot-c"><div><b>Move the coins.</b> The coins of step 5 go to the next key's address. The key in use signs, once per coin.</div>
           <button id="b-rot-move">Move the coins to the next key</button></li>
         <li id="rot-d" class="danger"><div><b>Switch, and erase the old key.</b> Every party makes the next key the one in use and erases its share of the old key.
-          <span class="warn">This cannot be undone. Whatever the old key still controls is lost with it: coins left at its address on any network, and its Nostr account (the optional public note), which does not move to the new key.</span></div>
+          <span class="warn">This cannot be undone. Whatever the old key still controls is lost with it: coins left at its address on any network.</span></div>
           <button id="b-rot-use">Use the next key and erase the old one</button></li>
       </ol>
       <div id="rot-out" class="out"></div>
@@ -244,7 +244,7 @@
     <button id="b-step-next">Next</button>
   </div>
 
-  <section id="note-sec" class="extra">
+  <section id="note-sec" class="extra" hidden>
     <details id="note-box" class="step">
     <summary><h2>Post a public note as this key <span class="tag">optional</span></h2></summary>
     <p class="lockmsg note"></p>
