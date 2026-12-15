@@ -32,7 +32,7 @@
       <button type="button" id="b-demo-open" class="demobtn"><b>See how it works</b><span>1 minute, no boards needed</span></button>
     </div>
     <p class="lead">One signing key is split into three shares, kept in three places. <b>Any two sign together, even from two different places. One alone can do nothing.</b></p>
-    <p class="more-in">The whole key never exists anywhere, not even while it is being created, so there is nothing to write down and nothing a thief can copy from one place. The signature that comes out is an ordinary one (Schnorr, BIP-340, the kind Bitcoin Taproot uses).</p>
+    <p class="more-in">The whole key never exists anywhere, not even while it is being created, so there is nothing to write down and nothing a thief can copy from one place. The key is split into Shamir secret shares that the parties create together, with no dealer; FROST then signs with any two of them. The signature that comes out is an ordinary one (Schnorr, BIP-340, the kind Bitcoin Taproot uses).</p>
     <p class="note pitch">Built for Bitcoin, on open hardware. It is the Bitcoin counterpart to the <a href="https://github.com/btchip/ethereum-app" target="_blank" rel="noopener">Universal Ethereum Signer</a> this project grew from. Test network only; not audited.</p>
     <p class="note proof">It works on real hardware. Two Dabao boards signed <a href="https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1" target="_blank" rel="noopener">this Bitcoin Testnet4 payment</a>; neither one held the whole key.</p>
   </section>
@@ -368,7 +368,7 @@
           <circle class="badge" cx="454" cy="134" r="11"/><path class="tick" d="M448 134l4 4 8 -8"/><text class="n ok" x="454" y="158">done on our test board</text>
         </svg>
         <ul class="facts">
-          <li><i>&#10003;</i><b>Matched on our board</b><span>The bootloader was rebuilt from source and matched with what the test board's chip reports. <a href="https://github.com/BlockIndia-LLC/ethereum-app/blob/mpc-signer/dabao-app-eth-burner/docs/VERIFICATION.md" target="_blank" rel="noopener">The record</a>.</span></li>
+          <li><i>&#10003;</i><b>Matched on our board</b><span>The bootloader was rebuilt from source and matched with what the test board's chip reports. <a href="https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/blob/mpc-signer/dabao-app-eth-burner/docs/VERIFICATION.md" target="_blank" rel="noopener">The record</a>.</span></li>
           <li><i>&#128269;</i><b>Checkable from a web page</b><span>The Workbench reads a board's boot stages over USB and compares them with rebuilt ones.</span></li>
           <li><i>&#10140;</i><b>Next: byte-for-byte builds</b><span>Today the fingerprints prove a download is the published file. A reproducible build would prove it came from the source. The way to do it is known; it is our next step.</span></li>
         </ul>
@@ -444,10 +444,10 @@
   <section id="firmware">
     <details class="step">
     <summary><h2>The firmware for the boards</h2></summary>
-    <p class="note">You do not need this to try the page: the demo at the top runs without boards. To hold shares in real boards you need two Dabao boards, each with this firmware. You can <a href="https://github.com/BlockIndia-LLC/ethereum-app/tree/mpc-signer/dabao-app-eth-burner" rel="noopener">build it from source</a>, or use the three ready-made files. There are two builds of firmware 0.14.0. A board with a small display wired to it shows what it is asked to sign before you touch it. A board without a display signs on a touch alone. The two sign together. Key rotation (step 6) needs 0.14.0 on every board; the older builds 0.11.0 and 0.10.0 do everything else.</p>
+    <p class="note">You do not need this to try the page: the demo at the top runs without boards. To hold shares in real boards you need two Dabao boards, each with this firmware. You can <a href="https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/tree/mpc-signer/dabao-app-eth-burner" rel="noopener">build it from source</a>, or use the three ready-made files. There are two builds of firmware 0.14.0. A board with a small display wired to it shows what it is asked to sign before you touch it. A board without a display signs on a touch alone. The two sign together. Key rotation (step 6) needs 0.14.0 on every board; the older builds 0.11.0 and 0.10.0 do everything else.</p>
     <p class="warn"><b>Installing this changes your board for good.</b> The files are signed with the public developer key. A Baochip-1x that boots a developer image erases its factory secrets and counts itself, permanently, as a developer device. It also replaces the firmware that is on the board now. This build does MPC signing only.</p>
     <ol class="steps">
-      <li>Download <code>loader.uf2</code>, <code>xous.uf2</code> and <code>apps.uf2</code> of one build: <a href="https://github.com/BlockIndia-LLC/ethereum-app/releases/tag/shared-key-v0.14.0-plain" rel="noopener">0.14.0 for a board without a display</a>, or <a href="https://github.com/BlockIndia-LLC/ethereum-app/releases/tag/shared-key-v0.14.0-display" rel="noopener">0.14.0 for a board with one</a> (a Waveshare Pico-LCD-1.3 on eight wires; the release says which).</li>
+      <li>Download <code>loader.uf2</code>, <code>xous.uf2</code> and <code>apps.uf2</code> of one build: <a href="https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/releases/tag/shared-key-v0.14.0-plain" rel="noopener">0.14.0 for a board without a display</a>, or <a href="https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/releases/tag/shared-key-v0.14.0-display" rel="noopener">0.14.0 for a board with one</a> (a Waveshare Pico-LCD-1.3 on eight wires; the release says which).</li>
       <li>Check them here before you use them:
       <div class="fwbox">
         <label class="drop"><input type="file" accept=".uf2" multiple><b>Drop the three files of one build here</b><span>or click to choose them</span></label>

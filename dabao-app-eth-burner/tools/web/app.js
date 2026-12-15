@@ -134,7 +134,7 @@ class Board {
 // ---------------------------------------------------------------- bootloader check
 // Boot stages that were rebuilt from the public source and compared with the official signed release.
 // "code" is the SHA-512 of the stage without its signature block, "partition" that of the whole partition.
-const VERIFICATION_RECORD = "https://github.com/BlockIndia-LLC/ethereum-app/blob/touch-confirm/dabao-app-eth-burner/docs/VERIFICATION.md";
+const VERIFICATION_RECORD = "https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/blob/touch-confirm/dabao-app-eth-burner/docs/VERIFICATION.md";
 export const KNOWN_BUILDS = [{
   version: "v0.10.0-61-g5397e1b48",
   baobit: "441559d7e1984623ec0a52f60f90240c740b6c41",
