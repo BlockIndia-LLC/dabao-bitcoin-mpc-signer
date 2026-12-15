@@ -125,6 +125,7 @@
     <summary><h2>Sign from another place</h2></summary>
     <div id="far-host">
       <p>The two shares that sign do not have to be in one room. If someone else holds a share of this key on their own board, invite them: their board stays with them, and nothing is signed until they read the request on their own screen and approve it.</p>
+      <p class="relayline"><b>Nostr relays</b> are public message servers anyone can run: no server of ours is needed, and they pass only notes they cannot read.</p>
       <button id="b-invite" class="quiet">Invite a signer in another place</button>
       <div id="far-link" hidden>
         <label class="note" for="far-url">Send this link to that one person, privately. Anyone who has it can ask them to sign.</label>
@@ -177,7 +178,7 @@
         <dt>Coins</dt>
         <dd id="btc-coins">not checked yet</dd>
         <dt>Free test coins</dt>
-        <dd><a id="btc-faucet" href="https://signetfaucet.com/" target="_blank" rel="noopener">signetfaucet.com</a></dd>
+        <dd><a id="btc-faucet" href="https://signet.dcorral.com/" target="_blank" rel="noopener">signet.dcorral.com</a></dd>
       </dl>
       <label class="note" for="btc-note">A note to write into the transaction, for everyone to read</label>
       <input type="text" id="btc-note" value="Signed by 2 of 3 Dabao shares" maxlength="60">

@@ -1188,7 +1188,7 @@ async function renderBitcoin() {
     $("btc-coins").textContent = "not checked yet";
   }
   $("btc-addr").textContent = btc ? btc.address : "create a key first";
-  const faucet = { signet: "https://signetfaucet.com/", testnet4: "https://testnet.help/en/btcfaucet/testnet" }[$("net").value];
+  const faucet = { signet: "https://signet.dcorral.com/", testnet4: "https://testnet.help/en/btcfaucet/testnet" }[$("net").value];
   $("btc-faucet").href = faucet;
   $("btc-faucet").textContent = new URL(faucet).hostname;
   $("b-btc-check").disabled = busy || !btc;
