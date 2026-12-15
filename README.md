@@ -1,12 +1,37 @@
-# Universal Ethereum Signer
+# Seedless Bitcoin MPC Signer for Dabao
 
-> **This branch (`touch-confirm`)** adds touch-to-confirm to the dabao burner, for the Dabao Open Hardware
-> Hackathon: the signer on a bare Baochip-1x board only signs after a fingertip touches a pad, sensed by one
-> of the chip's BIO cores with no added parts. See
-> [dabao-app-eth-burner](dabao-app-eth-burner/README.md) for why open hardware matters here, how it works
-> and what has run on a real board.
->
-> ![A signature is only as trustworthy as the silicon that makes it. That silicon should be something you can inspect.](dabao-app-eth-burner/docs/03-quote.png)
+**A Bitcoin signer with no seed phrase, on the open-hardware Baochip-1x Dabao board.** Built by
+[BlocksIndia](https://blocksindia.com/) for the Dabao Open Hardware Hackathon.
+
+One signing key is split into Shamir secret shares, held by Dabao boards and a browser. Any two shares
+sign together; one alone can do nothing. The shares are made by the parties together, so the whole key
+never exists anywhere: not while it is created, and not while it signs.
+
+* **Remote signing:** the second signer can be in another place, approving on their own board.
+* **Key rotation:** move the coins to a fresh key, without the whole key ever being in one place.
+* **Proven on Bitcoin's test networks:** [a key rotation payment on Testnet4](https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1), signed by two boards.
+
+| | |
+|---|---|
+| **Try it** | <https://dabao.blocksindia.com/mpc.html>: a one-minute walkthrough runs without boards |
+| **How it works** | [dabao-app-eth-burner/README.md](dabao-app-eth-burner/README.md) |
+| **Firmware** | [0.14.0 for a board with a display](https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/releases/tag/shared-key-v0.14.0-display), [0.14.0 for a bare board](https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/releases/tag/shared-key-v0.14.0-plain) |
+
+Test networks and test money only. Not audited. Not post-quantum.
+
+![A signature is only as trustworthy as the silicon that makes it. That silicon should be something you can inspect.](dabao-app-eth-burner/docs/03-quote.png)
+
+## Where this comes from
+
+This repository is a fork of [btchip/ethereum-app](https://github.com/btchip/ethereum-app), the
+Universal Ethereum Signer. The first signer for a bare Dabao (version 0.1.0: firmware, USB protocol and
+Python client) and the shared `common-eth-signer` library are btchip's work. BlocksIndia added touch to
+confirm, the split into two programs, the sealed keystore, the Bitcoin MPC signer with its display, light,
+buttons and key rotation, and the web pages. The original README follows.
+
+---
+
+# Universal Ethereum Signer
 
 The Universal Ethereum Signer is a reference implementation for Ethereum hardware signers. 
 

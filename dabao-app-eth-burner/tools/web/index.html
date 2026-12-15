@@ -158,10 +158,10 @@
       <a class="sub" href="#sign">Sign</a><a class="sub on" href="#firmware">Firmware</a></p>
   <section id="s-install">
     <h2>The signer firmware <span class="tag">optional</span></h2>
-    <p class="note">You do not need this to use the page. It is only for trying signatures on real hardware, and it replaces the firmware on your board, so skip it if you are happy with what your board runs. If you do want it, you can <a href="https://github.com/BlockIndia-LLC/ethereum-app/tree/touch-confirm/dabao-app-eth-burner#readme" rel="noopener">build it from source</a>, or use the three ready-made files. The signer builds on <a href="https://github.com/btchip/ethereum-app" rel="noopener">btchip's original</a>; the README says who wrote what.</p>
+    <p class="note">You do not need this to use the page. It is only for trying signatures on real hardware, and it replaces the firmware on your board, so skip it if you are happy with what your board runs. If you do want it, you can <a href="https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/tree/touch-confirm/dabao-app-eth-burner#readme" rel="noopener">build it from source</a>, or use the three ready-made files. The signer builds on <a href="https://github.com/btchip/ethereum-app" rel="noopener">btchip's original</a>; the README says who wrote what.</p>
     <p class="warn"><b>Installing this changes your board for good.</b> The files are signed with the public developer key. A Baochip-1x that boots a developer image erases its factory secrets and counts itself, permanently, as a developer device. It also replaces the firmware that is on the board now.</p>
     <ol class="steps">
-      <li>Download <code>loader.uf2</code>, <code>xous.uf2</code> and <code>apps.uf2</code> from the <a href="https://github.com/BlockIndia-LLC/ethereum-app/releases/tag/signer-v0.5.0" rel="noopener">signer 0.5.0 release</a>.</li>
+      <li>Download <code>loader.uf2</code>, <code>xous.uf2</code> and <code>apps.uf2</code> from the <a href="https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/releases/tag/signer-v0.5.0" rel="noopener">signer 0.5.0 release</a>.</li>
       <li>Check them here before you use them: 
         <div class="fwbox" data-set="signer">
           <label class="drop"><input type="file" accept=".uf2" multiple><b>Drop the three files here</b><span>or click to choose them</span></label>
@@ -215,15 +215,15 @@
         <li>A node only accepts "canonical" signatures; the board makes a new one until it is.</li>
         <li>Tested on one board, on the XPR Network and Telos test networks, driven from a command-line client. Not tested: other Antelope chains, a second board.</li>
       </ul>
-      <p class="links"><a href="https://github.com/BlockIndia-LLC/ethereum-app/tree/antelope-signer/dabao-app-eth-burner#antelope-xpr-network-and-telos" rel="noopener">Full notes and source (branch antelope-signer)</a></p>
+      <p class="links"><a href="https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/tree/antelope-signer/dabao-app-eth-burner#antelope-xpr-network-and-telos" rel="noopener">Full notes and source (branch antelope-signer)</a></p>
     </section>
 
     <section>
       <h2>Firmware <span class="tag">optional</span></h2>
-      <p class="note">Signer 0.6.0: everything in the touch-to-confirm signer, plus Antelope. You can <a href="https://github.com/BlockIndia-LLC/ethereum-app/tree/antelope-signer/dabao-app-eth-burner#readme" rel="noopener">build it from source</a>, or use the three ready-made files.</p>
+      <p class="note">Signer 0.6.0: everything in the touch-to-confirm signer, plus Antelope. You can <a href="https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/tree/antelope-signer/dabao-app-eth-burner#readme" rel="noopener">build it from source</a>, or use the three ready-made files.</p>
       <p class="warn"><b>Installing this changes your board for good.</b> The files are signed with the public developer key. A Baochip-1x that boots a developer image erases its factory secrets and counts itself, permanently, as a developer device. It also replaces the firmware that is on the board now.</p>
       <ol class="steps">
-        <li>Download <code>loader.uf2</code>, <code>xous.uf2</code> and <code>apps.uf2</code> from the <a href="https://github.com/BlockIndia-LLC/ethereum-app/releases/tag/antelope-signer-v0.6.0" rel="noopener">release antelope-signer-v0.6.0</a>.</li>
+        <li>Download <code>loader.uf2</code>, <code>xous.uf2</code> and <code>apps.uf2</code> from the <a href="https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/releases/tag/antelope-signer-v0.6.0" rel="noopener">release antelope-signer-v0.6.0</a>.</li>
         <li>Check them here before you use them: 
         <div class="fwbox" data-set="antelope">
           <label class="drop"><input type="file" accept=".uf2" multiple><b>Drop the three files here</b><span>or click to choose them</span></label>
@@ -278,15 +278,15 @@
         <li><b>No backup.</b> If the board is lost or erased, every registration is gone.</li>
         <li><b>Nothing shows what is approved.</b> The touch says yes to whatever the computer asked; the browser is what tells the key which site is asking.</li>
       </ul>
-      <p class="links"><a href="https://github.com/BlockIndia-LLC/ethereum-app/tree/security-key/dabao-app-security-key#readme" rel="noopener">Full notes and source (branch security-key)</a></p>
+      <p class="links"><a href="https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/tree/security-key/dabao-app-security-key#readme" rel="noopener">Full notes and source (branch security-key)</a></p>
     </section>
 
     <section>
       <h2>Firmware <span class="tag">optional</span></h2>
-      <p class="note">Security key 0.1.1. You can <a href="https://github.com/BlockIndia-LLC/ethereum-app/tree/security-key/dabao-app-security-key#readme" rel="noopener">build it from source</a>, or use the three ready-made files.</p>
+      <p class="note">Security key 0.1.1. You can <a href="https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/tree/security-key/dabao-app-security-key#readme" rel="noopener">build it from source</a>, or use the three ready-made files.</p>
       <p class="warn"><b>Installing this changes your board for good.</b> The files are signed with the public developer key. A Baochip-1x that boots a developer image erases its factory secrets and counts itself, permanently, as a developer device. It also replaces the firmware that is on the board now.</p>
       <ol class="steps">
-        <li>Download <code>loader.uf2</code>, <code>xous.uf2</code> and <code>apps.uf2</code> from the <a href="https://github.com/BlockIndia-LLC/ethereum-app/releases/tag/security-key-v0.1.1" rel="noopener">release security-key-v0.1.1</a>.</li>
+        <li>Download <code>loader.uf2</code>, <code>xous.uf2</code> and <code>apps.uf2</code> from the <a href="https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/releases/tag/security-key-v0.1.1" rel="noopener">release security-key-v0.1.1</a>.</li>
         <li>Check them here before you use them: 
         <div class="fwbox" data-set="seckey">
           <label class="drop"><input type="file" accept=".uf2" multiple><b>Drop the three files here</b><span>or click to choose them</span></label>
@@ -362,15 +362,15 @@
         <li><b>Almost no room left.</b> A Dabao has 893 KB for apps and this build uses 881 KB. Nothing on the board checks the size: a first build that was too big simply never started.</li>
         <li><b>Tested</b> on one board: a Sepolia transaction sent from this page was shown, approved by touch and signed (version 0.7.0). Version 0.7.1 only makes the fee line brighter. Not tested on the board: a request left to time out, messages, typed data and contract calls.</li>
       </ul>
-      <p class="links"><a href="https://github.com/BlockIndia-LLC/ethereum-app/tree/screen/dabao-app-eth-burner#with-a-screen" rel="noopener">Full notes and source (branch screen)</a></p>
+      <p class="links"><a href="https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/tree/screen/dabao-app-eth-burner#with-a-screen" rel="noopener">Full notes and source (branch screen)</a></p>
     </section>
 
     <section>
       <h2>Firmware <span class="tag">optional</span></h2>
-      <p class="note">Signer 0.7.1: the touch-to-confirm signer, built with the screen. You can <a href="https://github.com/BlockIndia-LLC/ethereum-app/tree/screen/dabao-app-eth-burner#with-a-screen" rel="noopener">build it from source</a>, or use the three ready-made files. Without a display wired up it still signs; you just see nothing.</p>
+      <p class="note">Signer 0.7.1: the touch-to-confirm signer, built with the screen. You can <a href="https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/tree/screen/dabao-app-eth-burner#with-a-screen" rel="noopener">build it from source</a>, or use the three ready-made files. Without a display wired up it still signs; you just see nothing.</p>
       <p class="warn"><b>Installing this changes your board for good.</b> The files are signed with the public developer key. A Baochip-1x that boots a developer image erases its factory secrets and counts itself, permanently, as a developer device. It also replaces the firmware that is on the board now.</p>
       <ol class="steps">
-        <li>Download <code>loader.uf2</code>, <code>xous.uf2</code> and <code>apps.uf2</code> from the <a href="https://github.com/BlockIndia-LLC/ethereum-app/releases/tag/display-signer-v0.7.1" rel="noopener">release display-signer-v0.7.1</a>.</li>
+        <li>Download <code>loader.uf2</code>, <code>xous.uf2</code> and <code>apps.uf2</code> from the <a href="https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/releases/tag/display-signer-v0.7.1" rel="noopener">release display-signer-v0.7.1</a>.</li>
         <li>Check them here before you use them:
         <div class="fwbox" data-set="display">
           <label class="drop"><input type="file" accept=".uf2" multiple><b>Drop the three files here</b><span>or click to choose them</span></label>
@@ -414,7 +414,7 @@
           <li><a href="case/dabao_case_lid.stl" download>dabao_case_lid.stl</a><span class="note">The lid, already upside down for printing.</span></li>
           <li><a href="case/dabao_case.scad" download>dabao_case.scad</a><span class="note">The design itself (OpenSCAD). Every size is a named number at the top.</span></li>
         </ul>
-        <p class="note"><a href="https://github.com/BlockIndia-LLC/ethereum-app/tree/touch-confirm/dabao-app-eth-burner/tools/web/case#readme" rel="noopener">Full notes</a>: the fit test, what to change if something is tight or loose, and what has been checked.</p>
+        <p class="note"><a href="https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/tree/touch-confirm/dabao-app-eth-burner/tools/web/case#readme" rel="noopener">Full notes</a>: the fit test, what to change if something is tight or loose, and what has been checked.</p>
       </section>
       <section>
         <h2>Print settings</h2>
@@ -446,7 +446,7 @@
         <p class="lead">Nothing is signed until a finger touches the board. Builds on the bare-Dabao Ethereum signer by <a href="https://github.com/btchip/ethereum-app" rel="noopener">btchip</a>; we added the touch, a two-process split and a sealed keystore.</p>
         <ul class="chips"><li>Ethereum</li><li>Touch on PB1</li><li>Sepolia testnet</li></ul>
         <p class="fine">Tested on one board. Try it here, with a board or without one.</p>
-        <div class="card-foot"><a class="go" href="#sign">Open the signer <span aria-hidden="true">&rarr;</span></a><button id="b-sim2" class="ghost">Try without a board</button><a class="src" href="https://github.com/BlockIndia-LLC/ethereum-app/tree/touch-confirm/dabao-app-eth-burner" rel="noopener">Source</a></div>
+        <div class="card-foot"><a class="go" href="#sign">Open the signer <span aria-hidden="true">&rarr;</span></a><button id="b-sim2" class="ghost">Try without a board</button><a class="src" href="https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/tree/touch-confirm/dabao-app-eth-burner" rel="noopener">Source</a></div>
       </article>
       <article class="card h-teal">
         <div class="card-top">
@@ -457,7 +457,7 @@
         <p class="lead">The same touch-to-confirm signer, extended to XPR Network and Telos, with its own key on the path the Ledger EOS app uses.</p>
         <ul class="chips"><li>XPR Network</li><li>Telos</li><li>Also Ethereum</li></ul>
         <p class="fine">Signed on both test networks. The page reads the board's key; signing uses a command-line client.</p>
-        <div class="card-foot"><a class="go" href="#antelope">Open <span aria-hidden="true">&rarr;</span></a><a class="src" href="https://github.com/BlockIndia-LLC/ethereum-app/tree/antelope-signer/dabao-app-eth-burner" rel="noopener">Source</a></div>
+        <div class="card-foot"><a class="go" href="#antelope">Open <span aria-hidden="true">&rarr;</span></a><a class="src" href="https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/tree/antelope-signer/dabao-app-eth-burner" rel="noopener">Source</a></div>
       </article>
       <article class="card h-violet">
         <div class="card-top">
@@ -468,7 +468,7 @@
         <p class="lead">Turns the board into a USB security key, the kind a website asks you to touch when you sign in.</p>
         <ul class="chips"><li>FIDO U2F</li><li>Touch on PB1</li><li>Try a login</li></ul>
         <p class="fine">Tested on webauthn.io and in the XPR Network wallet, in Chrome on Windows. U2F only, not FIDO2.</p>
-        <div class="card-foot"><a class="go" href="#seckey">Open <span aria-hidden="true">&rarr;</span></a><a class="src" href="https://github.com/BlockIndia-LLC/ethereum-app/tree/security-key/dabao-app-security-key" rel="noopener">Source</a></div>
+        <div class="card-foot"><a class="go" href="#seckey">Open <span aria-hidden="true">&rarr;</span></a><a class="src" href="https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/tree/security-key/dabao-app-security-key" rel="noopener">Source</a></div>
       </article>
       <article class="card h-orange">
         <div class="card-top">
@@ -479,7 +479,7 @@
         <p class="lead">The signer with a small screen: the board shows the amount, the full address, the network and the fee before you touch to approve.</p>
         <ul class="chips"><li>Ethereum</li><li>1.3 inch display</li><li>Touch on PB1</li></ul>
         <p class="fine">Tested on one board with a Sepolia transaction. Messages and contract calls have not been tried on the screen yet.</p>
-        <div class="card-foot"><a class="go" href="#display">Open <span aria-hidden="true">&rarr;</span></a><a class="src" href="https://github.com/BlockIndia-LLC/ethereum-app/tree/screen/dabao-app-eth-burner" rel="noopener">Source</a></div>
+        <div class="card-foot"><a class="go" href="#display">Open <span aria-hidden="true">&rarr;</span></a><a class="src" href="https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/tree/screen/dabao-app-eth-burner" rel="noopener">Source</a></div>
       </article>
       <article class="card h-blue">
         <div class="card-top">
@@ -490,7 +490,7 @@
         <p class="lead">A wallet with no seed phrase. One key is split into three shares: two boards and your browser. Any two sign together, and the whole key never exists anywhere. <b>The two signers can be in different places:</b> each keeps their own board, and the pages talk through public Nostr relays that cannot read a word.</p>
         <ul class="chips"><li>FROST 2 of 3</li><li>Remote signing over Nostr</li><li>Bitcoin Taproot</li><li>Touch on PB1</li></ul>
         <p class="fine">Tested with two boards and Chrome on Windows; it signed a <a href="https://mempool.space/signet/tx/9b02cf48df4a29c5dca6679c475d9a23a311790e3cce49ae079cfe90148a7fb8" rel="noopener" target="_blank">transaction on Bitcoin's Signet test network</a>. Remote signing tested with one board in Chrome and one in Edge on the same PC: the invited person reads each request on their own screen, approves, then touches their board. The board cannot show what it signs, and a lost share cannot be replaced yet.</p>
-        <div class="card-foot"><a class="go" href="mpc.html">Open <span aria-hidden="true">&rarr;</span></a><a class="src" href="mpc.html#remote">Remote signing</a><a class="src" href="https://github.com/BlockIndia-LLC/ethereum-app/tree/mpc-signer/dabao-app-eth-burner" rel="noopener">Source</a></div>
+        <div class="card-foot"><a class="go" href="mpc.html">Open <span aria-hidden="true">&rarr;</span></a><a class="src" href="mpc.html#remote">Remote signing</a><a class="src" href="https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/tree/mpc-signer/dabao-app-eth-burner" rel="noopener">Source</a></div>
       </article>
     </div>
   </div>
@@ -507,7 +507,7 @@
   </section>
 
   <footer>
-    <p>Dabao Workbench is a community project by <a href="https://blocksindia.com/" rel="noopener">BlocksIndia</a>, open source under Apache 2.0: <a href="https://github.com/BlockIndia-LLC/ethereum-app" rel="noopener">github.com/BlockIndia-LLC/ethereum-app</a>. The signer it talks to builds on the <a href="https://github.com/btchip/ethereum-app" rel="noopener">Universal Ethereum Signer by btchip</a>. The chip, the board and Xous are the work of Baochip and the Xous project. Found a bootloader version it does not know, or something that breaks? Open an issue there.</p>
+    <p>Dabao Workbench is a community project by <a href="https://blocksindia.com/" rel="noopener">BlocksIndia</a>, open source under Apache 2.0: <a href="https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer" rel="noopener">github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer</a>. The signer it talks to builds on the <a href="https://github.com/btchip/ethereum-app" rel="noopener">Universal Ethereum Signer by btchip</a>. The chip, the board and Xous are the work of Baochip and the Xous project. Found a bootloader version it does not know, or something that breaks? Open an issue there.</p>
     <p>Not affiliated with or endorsed by Baochip, CrossBar or btchip. "Dabao" and "Baochip" are names of their board and chip.</p>
   </footer>
 </main>

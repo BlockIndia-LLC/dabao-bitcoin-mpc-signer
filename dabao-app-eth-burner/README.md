@@ -9,8 +9,8 @@ three shares between Dabao boards and a browser. Any two sign together, and the 
 anywhere. It has signed a payment on Bitcoin's test network with two boards, and moved the coins to a
 fresh key in a key rotation:
 [the transaction](https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1).
-It is the Bitcoin counterpart to the Ethereum signer this repository is forked from, which is why the
-repository is still called `ethereum-app`. Test network only; not audited. See
+It is the Bitcoin counterpart to the Ethereum signer this repository is forked from (until Dec 15 the
+repository was called `ethereum-app`). Test network only; not audited. See
 [Seedless Bitcoin MPC Signer: a wallet with no seed phrase](#seedless-bitcoin-mpc-signer-a-wallet-with-no-seed-phrase).
 
 ![Nothing signs until you touch the board: the computer asks over USB, you touch a bare pad, the chip signs](docs/02-touch-to-confirm.png)
@@ -179,7 +179,7 @@ checks it can tell that more than one device made it.
 
 **Try it: <https://dabao.blocksindia.com/mpc.html>.** The page's three-party demo runs without boards.
 With boards you need two, each with the Seedless Bitcoin MPC Signer firmware; the page links the
-[ready-made files](https://github.com/BlockIndia-LLC/ethereum-app/releases/tag/shared-key-v0.10.0) and
+[ready-made files](https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/releases/tag/shared-key-v0.10.0) and
 checks a download against their fingerprints.
 
 It ran on real boards: two boards and a browser made a 2-of-3 key, and two of its shares signed a
@@ -195,15 +195,15 @@ touched, with its key out of reach of the part that faces the computer (see the 
 
 | | Step | What showed it works | What was still wrong |
 |---|---|---|---|
-| 1 | **Two boards, one key** (2 of 2). [`96b5170`](https://github.com/BlockIndia-LLC/ethereum-app/commit/96b51703ec3ec4d26d5c5a3f8ff95813f6beab6f), Dec 5 | Two boards made a key and signed; a separate verifier accepted the signature | Lose one board and the key is gone. The first build was also too big for the chip, so Ethereum signing had to come out of this firmware |
-| 2 | **Three shares, any two sign** (2 of 3). [`3969314`](https://github.com/BlockIndia-LLC/ethereum-app/commit/3969314388d43f821e71b355d3778c44e36485ba), Dec 5 | One board unplugged, the other board and a software party still signed for the same key | Working this step out showed that a computer carrying plain messages between three parties would learn the key. Encryption between the parties and the setup check were added before any 2-of-3 key was made |
-| 3 | **The browser as a party.** [`9615253`](https://github.com/BlockIndia-LLC/ethereum-app/commit/9615253944321c5dfa3679ddcab8b7e0e349e023), Dec 5 | The board's own signing code, built for the browser, made a key with two boards and signed, from a web page with nothing installed | The only judge of a signature was our own verifier |
-| 4 | **A Bitcoin address.** [`ef434bf`](https://github.com/BlockIndia-LLC/ethereum-app/commit/ef434bfdfbc5791dbcc4d1c09a006692ea47d7a4), Dec 5 | The Signet transaction above: the network checked the signature | Everyone who signs had to be at one computer |
-| 5 | **A signer in another place**, over public Nostr relays. [`37c336e`](https://github.com/BlockIndia-LLC/ethereum-app/commit/37c336ef18ec763eea0d75a33cdce8f8f99a0d32), Dec 7 | Two boards in two browsers, talking only through the relays, signed a text; the invited side read the request and approved it first | Tried on one PC only, not yet from two networks. Key creation still needs everyone at one computer |
+| 1 | **Two boards, one key** (2 of 2). [`96b5170`](https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/commit/96b51703ec3ec4d26d5c5a3f8ff95813f6beab6f), Dec 5 | Two boards made a key and signed; a separate verifier accepted the signature | Lose one board and the key is gone. The first build was also too big for the chip, so Ethereum signing had to come out of this firmware |
+| 2 | **Three shares, any two sign** (2 of 3). [`3969314`](https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/commit/3969314388d43f821e71b355d3778c44e36485ba), Dec 5 | One board unplugged, the other board and a software party still signed for the same key | Working this step out showed that a computer carrying plain messages between three parties would learn the key. Encryption between the parties and the setup check were added before any 2-of-3 key was made |
+| 3 | **The browser as a party.** [`9615253`](https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/commit/9615253944321c5dfa3679ddcab8b7e0e349e023), Dec 5 | The board's own signing code, built for the browser, made a key with two boards and signed, from a web page with nothing installed | The only judge of a signature was our own verifier |
+| 4 | **A Bitcoin address.** [`ef434bf`](https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/commit/ef434bfdfbc5791dbcc4d1c09a006692ea47d7a4), Dec 5 | The Signet transaction above: the network checked the signature | Everyone who signs had to be at one computer |
+| 5 | **A signer in another place**, over public Nostr relays. [`37c336e`](https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/commit/37c336ef18ec763eea0d75a33cdce8f8f99a0d32), Dec 7 | Two boards in two browsers, talking only through the relays, signed a text; the invited side read the request and approved it first | Tried on one PC only, not yet from two networks. Key creation still needs everyone at one computer |
 | 6 | **The same key as a Nostr account**: two shares sign a public note. Dec 9 | The two boards signed a note, a touch on each, and both relays took it: [`22f1cfd0…`](https://njump.me/note1ytcul58ycnc0jrj96mu36tt6y5kddz2nqyrkre28ksu0jh8umfwq6j5qqh). Read back from a relay, its id and signature check | One key used two ways: the account and the Bitcoin address can be linked, and the same shares control both |
-| 7 | **The board shows what it signs**, on a small display, before the touch. Branch [`mpc-screen`](https://github.com/BlockIndia-LLC/ethereum-app/tree/mpc-screen), firmware 0.11.0, Dec 9 | On the board with the display: a text, a Nostr note and a Signet payment each read on the display, then signed with the other board. The payment: [`3682f1d1…`](https://blockstream.info/signet/tx/3682f1d18d2b850b20fa27233e62fca14dd9228b3d1218d3951de238e30fb696) | One display between two boards: the other board still signs unseen. Refusals are tested in code, not yet on the board |
-| 8 | **A status light**: one RGB light says what the board is doing. Branch [`mpc-light`](https://github.com/BlockIndia-LLC/ethereum-app/tree/mpc-light), firmware 0.12.1, Dec 10 | On the board with the display: blue when idle, amber while it waits for a touch, green after one, red after none. Display, light and touch pad each run on their own BIO core | Tested on one board. The colours say that something is asked and how it ended, not what is asked: that is the display's job |
-| 9 | **Buttons**: green approves, red refuses, the joystick scrolls. Branch [`mpc-buttons`](https://github.com/BlockIndia-LLC/ethereum-app/tree/mpc-buttons), firmware 0.13.0, Dec 10 | On the board with the display: a request refused with red, one approved with green and no touch, and a text longer than the display scrolled to its end before green would approve | One board has the buttons. A payment longer than the display has not been tried on the board |
+| 7 | **The board shows what it signs**, on a small display, before the touch. Branch [`mpc-screen`](https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/tree/mpc-screen), firmware 0.11.0, Dec 9 | On the board with the display: a text, a Nostr note and a Signet payment each read on the display, then signed with the other board. The payment: [`3682f1d1…`](https://blockstream.info/signet/tx/3682f1d18d2b850b20fa27233e62fca14dd9228b3d1218d3951de238e30fb696) | One display between two boards: the other board still signs unseen. Refusals are tested in code, not yet on the board |
+| 8 | **A status light**: one RGB light says what the board is doing. Branch [`mpc-light`](https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/tree/mpc-light), firmware 0.12.1, Dec 10 | On the board with the display: blue when idle, amber while it waits for a touch, green after one, red after none. Display, light and touch pad each run on their own BIO core | Tested on one board. The colours say that something is asked and how it ended, not what is asked: that is the display's job |
+| 9 | **Buttons**: green approves, red refuses, the joystick scrolls. Branch [`mpc-buttons`](https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/tree/mpc-buttons), firmware 0.13.0, Dec 10 | On the board with the display: a request refused with red, one approved with green and no touch, and a text longer than the display scrolled to its end before green would approve | One board has the buttons. A payment longer than the display has not been tried on the board |
 
 Between steps 4 and 5 the page went public (Dec 6): it is served from
 <https://dabao.blocksindia.com/mpc.html>, the firmware has a release, and the page checks a download
@@ -277,7 +277,7 @@ number of parties and 5 is `1` for a Taproot signature.
 # the board image (in the codespace, next to xous-core)
 cargo build --release --target riscv32imac-unknown-xous-elf --features board-dabao,bao1x,mpc-only
 cd ../../xous-core
-R=../ethereum-app/dabao-app-eth-burner/target/riscv32imac-unknown-xous-elf/release
+R=../dabao-bitcoin-mpc-signer/dabao-app-eth-burner/target/riscv32imac-unknown-xous-elf/release
 cargo xtask dabao $R/eth-approver $R/eth-burner --feature usb-bao1x/generic-hid --feature keystore/single-client
 
 # the browser's party: copy the result to tools/web/mpc.wasm
@@ -621,7 +621,7 @@ Neither has been tried here, in code or on a board.
 
 ## Build and run
 
-With xous-core (branch `dabao-burner`) checked out next to `ethereum-app`, and the Xous toolchain installed
+With xous-core (branch `dabao-burner`) checked out next to `dabao-bitcoin-mpc-signer`, and the Xous toolchain installed
 (`cargo xtask install-toolkit` in xous-core):
 
 ```sh
@@ -629,8 +629,8 @@ With xous-core (branch `dabao-burner`) checked out next to `ethereum-app`, and t
 
 # emulator: only the base services (ticktimer, log, names), then the two processes
 cd ../../xous-core
-cargo xtask dabao-emu ../ethereum-app/dabao-app-eth-burner/target/release/eth-approver \
-    ../ethereum-app/dabao-app-eth-burner/target/release/eth-burner
+cargo xtask dabao-emu ../dabao-bitcoin-mpc-signer/dabao-app-eth-burner/target/release/eth-approver \
+    ../dabao-bitcoin-mpc-signer/dabao-app-eth-burner/target/release/eth-burner
 # in another terminal, from this directory
 tools/eth_client.py get-version
 tools/eth_client.py get-address "m/44'/60'/0'/0/0"
@@ -640,8 +640,8 @@ tools/eth_client.py sign-typed-data mail --expect <address>    # EIP-712; also `
 tools/eth_client.py sign-message 'Hello' --expect <address>    # EIP-191; also siwe or 0xHEX
 
 # device image: the app paths must come before the flags
-cargo xtask dabao ../ethereum-app/dabao-app-eth-burner/target/riscv32imac-unknown-xous-elf/release/eth-approver \
-    ../ethereum-app/dabao-app-eth-burner/target/riscv32imac-unknown-xous-elf/release/eth-burner \
+cargo xtask dabao ../dabao-bitcoin-mpc-signer/dabao-app-eth-burner/target/riscv32imac-unknown-xous-elf/release/eth-approver \
+    ../dabao-bitcoin-mpc-signer/dabao-app-eth-burner/target/riscv32imac-unknown-xous-elf/release/eth-burner \
     --feature usb-bao1x/generic-hid
 tools/eth_client.py --hid get-address    # needs `pip install hidapi`
 ```
@@ -663,7 +663,7 @@ Cargo changed where build scripts write their output, and this xous-core's `xtas
 ```sh
 # 1. the two repositories, side by side
 git clone --branch dabao-keystore-single-client https://github.com/BlockIndia-LLC/xous-core.git   # devcon8-workshop (d1d4b9b) + 1 commit
-git clone --branch touch-confirm    https://github.com/BlockIndia-LLC/ethereum-app.git
+git clone --branch touch-confirm    https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer.git
 
 # 2. Rust, and the version tags the Xous build checks for
 #    (1.99.1, not the latest: see the note below)
@@ -677,14 +677,14 @@ git fetch upstream --tags
 cargo xtask install-toolkit
 
 # 4. the signer, for the emulator and for the board
-cd ../ethereum-app/dabao-app-eth-burner
+cd ../dabao-bitcoin-mpc-signer/dabao-app-eth-burner
 ./build.sh
 cargo test --release
 
 # 5. the board image: loader.uf2, xous.uf2 and apps.uf2 in
 #    xous-core/target/riscv32imac-unknown-xous-elf/release/
 cd ../../xous-core
-R=../ethereum-app/dabao-app-eth-burner/target/riscv32imac-unknown-xous-elf/release
+R=../dabao-bitcoin-mpc-signer/dabao-app-eth-burner/target/riscv32imac-unknown-xous-elf/release
 cargo xtask dabao $R/eth-approver $R/eth-burner --feature usb-bao1x/generic-hid --feature keystore/single-client
 ```
 
@@ -714,7 +714,7 @@ the source. For these images, xous-core's `--no-timestamp` flag and a [baobit](h
 ### Ready-made firmware
 
 The three files of that replayed build (0.5.0, sealed keystore) are published as release
-[signer-v0.5.0](https://github.com/BlockIndia-LLC/ethereum-app/releases/tag/signer-v0.5.0), with their SHA-256
+[signer-v0.5.0](https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/releases/tag/signer-v0.5.0), with their SHA-256
 fingerprints, for people who want to try the signer without building it. Load them as described above. The
 warning above applies in full: they are developer-key images, and booting one makes the board a developer
 device for good. The fingerprints show that a download is the published file, not that it matches the
