@@ -666,3 +666,53 @@ body.logdock-on main { margin-right: 404px; margin-left: max(16px, calc((100vw -
 .stepfoot::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 14px; background: linear-gradient(transparent, rgb(0 0 0 / .25)); pointer-events: none; }
 .stepfoot .live { padding-top: 10px; }
 .stepbox .out, .stepbox .warn, .stepbox .boardhint { scroll-margin-bottom: 170px; scroll-margin-top: 150px; }
+
+/* ---- the steps card fits one screen ---- */
+/* board cards: a small picture on the left, details on the right */
+.parties { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+.party { display: grid; grid-template-columns: 88px minmax(0, 1fr); column-gap: 12px; align-items: start; max-width: none; padding: 10px 12px; }
+.party > .art { grid-column: 1; grid-row: 1 / span 8; width: 88px; margin: 2px 0 0; }
+.party > :not(.art) { grid-column: 2; }
+.party h3 { margin: 0 0 2px; font-size: 15px; }
+.party .where { margin: 0 0 4px; font-size: 12.5px; }
+.party dl { font-size: 13px; }
+.party select, .party button { margin-top: 6px; }
+/* one row at the bottom: Back, the live line, Next */
+.stepfoot { display: flex; align-items: center; gap: 12px; margin: 0 0 22px; padding: 10px 22px 12px; background: var(--panel); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 14px 14px; }
+.stepfoot .live { order: 2; flex: 1; min-width: 0; margin: 0; padding: 0; background: none; border: 0; }
+.stepfoot .step-nav { display: contents; }
+.stepfoot #b-step-back { order: 1; }
+.stepfoot #b-step-next { order: 3; margin-left: 0; }
+.stepfoot #step-count { display: none; }
+.stepfoot::after { content: ""; position: absolute; left: 22px; right: 22px; top: 0; height: 1px; background: var(--line); }
+/* a slimmer step bar and tighter step padding */
+.stepbar { padding: 10px 10px 0; }
+.stepbar a { padding-bottom: 8px; font-size: 12.5px; gap: 4px; }
+.stepbar a b { width: 28px; height: 28px; font-size: 13px; }
+.stepbar a::before { top: 13px; }
+.stepbox.on, .stepbox.locked.on { padding: 14px 22px 6px; min-height: 0; }
+.stepbox h2 { margin-bottom: 6px; }
+.stepbox p { margin: 6px 0; }
+.boardhint { font-size: 13px; }
+/* step 6: the four rotation actions in a 2 x 2 grid */
+.rot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.rot li { margin: 0; grid-template-columns: 26px minmax(0, 1fr); padding: 8px 10px; font-size: 14px; }
+.rot li > button { grid-column: 2; justify-self: start; margin-top: 4px; }
+.rot li .warn { font-size: 12.5px; }
+/* the look-ahead panel, compact */
+.road { gap: 8px; margin: 10px 0 8px; }
+.road li > div { padding: 8px 12px; }
+.road b { font-size: 15px; margin: 1px 0 2px; }
+.road p { font-size: 13.5px; line-height: 1.4; }
+.road-dot { width: 32px; height: 32px; font-size: 14px; }
+.road li { grid-template-columns: 32px 1fr; gap: 10px; }
+.road::before { left: 15px; }
+@media (max-width: 760px) { .rot { grid-template-columns: 1fr; } }
+/* step 6: the next key and its address on one line */
+.kv.inline { grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr); gap: 2px 10px; margin: 6px 0; }
+/* the look-ahead panel in two columns */
+@media (min-width: 761px) {
+  .road { grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+  .road::before { display: none; }
+  .road li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
