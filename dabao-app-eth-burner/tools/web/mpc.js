@@ -1631,13 +1631,18 @@ async function start() {
   $("b-approve").onclick = guard(approveFar);
   $("b-refuse").onclick = () => refuseFar().then(render);
   $("far-party").onchange = () => { if (far?.role === "guest") hello(); };
-  $("live-line").onclick = () => {
-    const open = $("log").hidden;
-    $("log").hidden = !open;
+  // The full log docks beside the page, so a demo can be watched line by line while the steps run.
+  const dock = open => {
+    $("logdock").hidden = !open;
+    document.body.classList.toggle("logdock-on", open);
     $("live-line").setAttribute("aria-expanded", open);
-    $("live-line").querySelector("b").textContent = open ? "Hide log" : "Full log";
+    $("live-line").querySelector("b").textContent = open ? "Hide log" : "Show log beside";
     if (open) $("log").scrollTop = $("log").scrollHeight;
+    try { localStorage.setItem("mpc-logdock", open ? "1" : ""); } catch {}
   };
+  $("live-line").onclick = () => dock($("logdock").hidden);
+  $("logdock-close").onclick = () => dock(false);
+  try { if (localStorage.getItem("mpc-logdock")) dock(true); } catch {}
   $("b-step-back").onclick = () => showStep(stepAt - 1);
   $("b-step-next").onclick = () => showStep(stepAt + 1);
   showStep(1);

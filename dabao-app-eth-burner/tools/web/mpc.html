@@ -238,8 +238,7 @@
   </section>
 
   <div id="live" class="live">
-    <button type="button" id="live-line" class="live-line" aria-expanded="false" aria-controls="log"><i aria-hidden="true"></i><span id="live-text">Live: nothing yet. Add a board in step 1.</span><b>Full log</b></button>
-    <div id="log" class="out log" role="log" aria-live="polite" hidden></div>
+    <button type="button" id="live-line" class="live-line" aria-expanded="false" aria-controls="logdock"><i aria-hidden="true"></i><span id="live-text">Live: nothing yet. Add a board in step 1.</span><b>Show log beside</b></button>
   </div>
   <div id="step-nav" class="step-nav">
     <button id="b-step-back" class="quiet">Back</button>
@@ -479,6 +478,11 @@
 
   <p class="note credits"><b>Credits.</b> The USB transport and message framing come from btchip's <a href="https://github.com/btchip/ethereum-app" target="_blank" rel="noopener">Universal Ethereum Signer</a>, which this repository is forked from. The Bitcoin MPC signer, its firmware features and these pages are BlocksIndia's. Threshold signing uses the Zcash Foundation's <a href="https://github.com/ZcashFoundation/frost" target="_blank" rel="noopener">FROST</a> library.</p>
 </main>
+
+<aside id="logdock" class="logdock" aria-label="Live log" hidden>
+  <div class="logdock-head"><i aria-hidden="true"></i><b>Live log</b><span>everything the page and the boards do, as it happens</span><button type="button" id="logdock-close" class="whyclose" aria-label="Close the log">&times;</button></div>
+  <div id="log" class="log" role="log" aria-live="polite"></div>
+</aside>
 
 <script type="module" src="mpc.js"></script>
 </body>
