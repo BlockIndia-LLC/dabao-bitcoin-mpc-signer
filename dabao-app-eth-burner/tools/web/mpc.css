@@ -795,3 +795,18 @@ body.demo-lock #stepfoot { position: static; flex: none; margin-bottom: 0; }
 .info > [role="tooltip"] { position: absolute; z-index: 20; left: 22px; top: -8px; width: 340px; padding: 10px 12px; border: 1px solid var(--accent); border-radius: 10px; background: var(--panel); color: var(--text); font: 400 13px/1.5 "Segoe UI", Inter, Arial, sans-serif; font-style: normal; text-transform: none; letter-spacing: 0; box-shadow: 0 12px 30px rgb(0 0 0 / .45); opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity .15s ease, transform .15s ease, visibility .15s; }
 .info > [role="tooltip"] b { display: block; margin-bottom: 4px; color: var(--accent); }
 .info:hover > [role="tooltip"], .info:focus > [role="tooltip"] { opacity: 1; visibility: visible; transform: none; }
+
+/* key rotation pair, with keys */
+.rotpair { grid-template-columns: 1fr auto 1fr; }
+.addrbox dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 10px; margin: 2px 0 0; font-size: 12.5px; }
+.addrbox dt { color: var(--muted); }
+.addrbox dd { margin: 0; min-width: 0; }
+.addrbox code, .addrbox .addr { display: block; font-family: var(--mono); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.addrbox dd b { font-size: 15px; }
+.addrbox.gone { opacity: .6; }
+.addrbox.gone small { color: var(--bad, #e5746b); }
+.addrbox.live { border-color: var(--ok); }
+.addrbox.live small { color: var(--ok); }
+.rp-foot { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.rp-foot #rp-status { margin: 0; color: var(--text); font-weight: 600; }
+.rotpair #b-rp-refresh { margin: 0; }

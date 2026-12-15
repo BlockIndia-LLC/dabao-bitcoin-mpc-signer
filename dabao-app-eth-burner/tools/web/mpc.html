@@ -198,10 +198,16 @@
     <div class="body">
       <p>Replace a key that has been in use for a long time with a fresh one. Neither key is ever in one place.</p>
       <div class="rotpair" aria-live="polite">
-        <div class="addrbox old"><small id="rp-old-label">Old key (in use)</small><a id="rp-old" class="addr" target="_blank" rel="noopener">create a key first</a><b id="rp-old-bal">–</b></div>
+        <div class="addrbox old">
+          <small id="rp-old-label">Old key: in use now</small>
+          <dl><dt>Key</dt><dd><code id="rp-old-key">create a key first (step 2)</code></dd><dt>Address</dt><dd><a id="rp-old" class="addr" target="_blank" rel="noopener">–</a></dd><dt>Coins</dt><dd><b id="rp-old-bal">–</b></dd></dl>
+        </div>
         <span class="rp-arrow" aria-hidden="true">&#8594;</span>
-        <div class="addrbox new"><small id="rp-new-label">New key (next)</small><a id="rp-new" class="addr" target="_blank" rel="noopener">create the next key (A)</a><b id="rp-new-bal">–</b></div>
-        <button type="button" id="b-rp-refresh" class="quiet small">Refresh balances</button>
+        <div class="addrbox new">
+          <small id="rp-new-label">New key: not made yet</small>
+          <dl><dt>Key</dt><dd><code id="rp-new-key">made in A below</code></dd><dt>Address</dt><dd><a id="rp-new" class="addr" target="_blank" rel="noopener">–</a></dd><dt>Coins</dt><dd><b id="rp-new-bal">–</b></dd></dl>
+        </div>
+        <div class="rp-foot"><span id="rp-status" class="note">Create a key first (step 2).</span><button type="button" id="b-rp-refresh" class="quiet small">Refresh balances</button></div>
       </div>
       <dl class="kv inline" hidden>
         <dt>Next key</dt>
