@@ -590,6 +590,15 @@ function render() {
   for (const p of list) {
     const card = el("div", "party" + (p.share ? ` has s${p.share}` : ""));
     card.append(deviceArt(p), el("h3", "", label(p)), el("p", "where", `Share kept ${p.where}`));
+    // On one computer, two browsers can both see a board: the same share then shows here and as the
+    // signer in another place. Say so, so the demo is not read as four parties.
+    const twin = p.share && p.key && list.some(q => q !== p && q.share === p.share && q.key && hex(q.key) === hex(p.key) && (q.kind === "remote") !== (p.kind === "remote"));
+    if (twin) {
+      card.classList.add("twin");
+      card.append(el("p", "twinnote", p.kind === "remote"
+        ? "The same share is also connected in this window. It is one board, seen twice."
+        : "Also answering in the other window. Remove it here to demo remote signing."));
+    }
     const dl = el("dl");
     const row = (k, v, mono) => { const dd = el("dd", mono ? "mono" : "", v); if (mono) dd.title = v; dl.append(el("dt", "", k), dd); };
     row("Software", p.version || "–");
@@ -601,7 +610,7 @@ function render() {
       if (p.nick && nickId(p) && nicks()[nickId(p)] !== p.nick) setNick(p, p.nick);   // a new key: keep the colour
       const pick = el("select", "small");
       pick.title = "Which board is this? Unplug the other one if you are not sure.";
-      for (const c of ["", ...COLOURS]) { const o = el("option", "", c ? `Board ${c}` : "Colour of this board…"); o.value = c; pick.append(o); }
+      for (const c of ["", ...COLOURS]) { const o = el("option", "", c ? `Board ${c}` : "Colour…"); o.value = c; pick.append(o); }
       pick.value = nick(p);
       pick.disabled = busy;
       pick.onchange = () => { setNick(p, pick.value); render(); };
