@@ -730,3 +730,5 @@ body.logdock-on .stepfoot .live { visibility: hidden; }
 .party > button.small { grid-column: 1; grid-row: 4; width: 100%; margin: 6px 0 0; padding: 3px 6px; font-size: 12px; }
 .party dl { gap: 1px 8px; }
 .party dd.mono { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the steps card fills one screen, so every step (even a short one) can start at the top */
+.stepbox.on, .stepbox.locked.on { min-height: calc(100vh - 236px); }

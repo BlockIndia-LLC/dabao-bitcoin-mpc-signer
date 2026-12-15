@@ -512,9 +512,19 @@ function showStep(n, bring = false) {
   if (bring) bringSteps();
 }
 // Put the step bar at the top of the screen, under the page's own bar, so a step is read from its start.
+// The step bar sticks, so its own position says where it is stuck, not where it sits on the page: measure
+// from the heading just above it. Checked again once the scroll (and the log panel opening) has settled.
+let bringLater = 0;
 function bringSteps() {
-  const bar = $("stepbar"), top = bar.getBoundingClientRect().top + scrollY - (document.querySelector(".bar")?.offsetHeight ?? 0) - 8;
-  if (Math.abs(scrollY - top) > 4) window.scrollTo({ top, behavior: "smooth" });
+  const go = behavior => {
+    const bar = $("stepbar"), mark = bar.previousElementSibling;
+    const natural = mark.getBoundingClientRect().bottom + parseFloat(getComputedStyle(mark).marginBottom || 0) + scrollY;
+    const top = Math.max(0, natural - parseFloat(getComputedStyle(bar).top || 0));
+    if (Math.abs(scrollY - top) > 2) window.scrollTo({ top, behavior });
+  };
+  go("smooth");
+  clearTimeout(bringLater);
+  bringLater = setTimeout(() => go("instant"), 650);
 }
 function renderSteps(list, holders, same) {
   const local = here().length, guest = far?.role === "guest";
