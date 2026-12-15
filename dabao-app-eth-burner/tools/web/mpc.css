@@ -580,3 +580,10 @@ button.tile:hover::after, button.tile:focus-visible::after { background: var(--a
 .hero .stats b { font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--text); }
 .hero .stats span { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
 @media (max-width: 760px) { .hero .stats { grid-template-columns: repeat(2, 1fr); row-gap: 14px; } .hero .stats li:nth-child(3) { border-left: 0; } .hero .stats strong { font-size: 28px; } }
+
+/* the intro's four points: a plain two-column list */
+.hero .facts-list { margin: 12px 0 14px; padding: 0 0 0 18px; columns: 2; column-gap: 36px; font-size: 15.5px; line-height: 1.5; }
+.hero .facts-list li { break-inside: avoid; margin: 0 0 6px; color: var(--muted); }
+.hero .facts-list li::marker { color: var(--accent); }
+.hero .facts-list b { color: var(--text); font-weight: 700; }
+@media (max-width: 700px) { .hero .facts-list { columns: 1; } }
