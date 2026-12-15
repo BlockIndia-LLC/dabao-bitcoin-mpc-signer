@@ -602,3 +602,7 @@ button.tile:hover::after, button.tile:focus-visible::after { background: var(--a
 .hero .fineprint { margin: 0; font-size: 13px; }
 
 .credits { margin: 28px 2px 8px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; }
+
+/* each point on one line on a normal screen */
+.hero .facts-list { max-width: none; }
+@media (min-width: 820px) { .hero .facts-list li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }

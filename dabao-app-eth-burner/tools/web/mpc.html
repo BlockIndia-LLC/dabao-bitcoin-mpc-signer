@@ -32,10 +32,10 @@
     </div>
     <p class="intro">Seed phrases get lost, copied and stolen. This signer has none. Built for Bitcoin on the open-hardware Baochip-1x Dabao, two boards have already signed <a href="https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1" target="_blank" rel="noopener">a real Bitcoin Testnet4 payment</a> with it, neither one holding the whole key.</p>
     <ul class="facts-list">
-      <li><b>2-of-3 Shamir shares, no dealer.</b> Made by FROST distributed key generation; the key is never assembled, at creation or at signing.</li>
-      <li><b>One BIP-340 Schnorr signature.</b> A Taproot key-path spend (BIP-86): indistinguishable from single-key, smaller than multisig.</li>
-      <li><b>Shares sealed on the chip.</b> Each board keeps its share in the Baochip keystore and signs only after its owner approves on the board.</li>
-      <li><b>Remote co-signing.</b> The second signer approves on their own board; requests travel AES-256-GCM encrypted over Nostr relays.</li>
+      <li><b>2-of-3 Shamir shares, no dealer.</b> FROST DKG; the key is never assembled.</li>
+      <li><b>One BIP-340 Schnorr signature.</b> Taproot key-path spend, indistinguishable from single-key.</li>
+      <li><b>Shares sealed on the chip.</b> In the Baochip keystore, used only after the owner approves.</li>
+      <li><b>Remote co-signing.</b> Requests travel AES-256-GCM encrypted over Nostr relays.</li>
     </ul>
     <p class="note fineprint">Test network only. Not audited.</p>
   </section>
