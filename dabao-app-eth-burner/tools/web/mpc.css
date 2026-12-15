@@ -716,3 +716,6 @@ body.logdock-on main { margin-right: 404px; margin-left: max(16px, calc((100vw -
   .road::before { display: none; }
   .road li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
+
+/* with the log beside the page, the one-line live view in the footer is not needed */
+body.logdock-on .stepfoot .live { visibility: hidden; }

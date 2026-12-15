@@ -1650,11 +1650,24 @@ async function start() {
     $("live-line").setAttribute("aria-expanded", open);
     $("live-line").querySelector("b").textContent = open ? "Hide log" : "Show log beside";
     if (open) $("log").scrollTop = $("log").scrollHeight;
-    try { localStorage.setItem("mpc-logdock", open ? "1" : ""); } catch {}
   };
-  $("live-line").onclick = () => dock($("logdock").hidden);
-  $("logdock-close").onclick = () => dock(false);
-  try { if (localStorage.getItem("mpc-logdock")) dock(true); } catch {}
+  // While the steps are on screen, the log sits beside them by itself; it goes away when they scroll off.
+  // Closing it by hand keeps it closed until the steps have left the screen once.
+  let shut = false, inView = false;
+  $("live-line").onclick = () => { shut = !$("logdock").hidden; dock($("logdock").hidden); };
+  $("logdock-close").onclick = () => { shut = true; dock(false); };
+  const watch = () => {
+    const top = $("stepbar").getBoundingClientRect().top, bottom = $("stepfoot").getBoundingClientRect().bottom;
+    const now = top < innerHeight * .6 && bottom > innerHeight * .4;
+    if (now === inView) return;
+    inView = now;
+    if (!now) shut = false;
+    if (innerWidth > 900 && !shut) dock(now);
+  };
+  let pending = false;
+  addEventListener("scroll", () => { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; watch(); }); } }, { passive: true });
+  addEventListener("resize", watch);
+  watch();
   $("b-step-back").onclick = () => showStep(stepAt - 1, true);
   $("b-step-next").onclick = () => showStep(stepAt + 1, true);
   showStep(1);
