@@ -516,6 +516,8 @@ function showStep(n, bring = false) {
 // from the heading just above it. Checked again once the scroll (and the log panel opening) has settled.
 let bringLater = 0;
 function bringSteps() {
+  // Locked for a demo, the page does not move: the step itself starts from its top.
+  if (document.body.classList.contains("demo-lock")) { const box = $(`s${stepAt}`); if (box) box.scrollTop = 0; return; }
   const go = behavior => {
     const bar = $("stepbar"), mark = bar.previousElementSibling;
     const natural = mark.getBoundingClientRect().bottom + parseFloat(getComputedStyle(mark).marginBottom || 0) + scrollY;
@@ -1679,6 +1681,16 @@ async function start() {
   addEventListener("scroll", () => { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; watch(); }); } }, { passive: true });
   addEventListener("resize", watch);
   watch();
+  // Lock for demo: only the steps and the log stay on screen, in a fixed frame, until unlocked.
+  $("b-lock").onclick = () => {
+    const on = !document.body.classList.contains("demo-lock");
+    if (on) bringSteps();
+    document.body.classList.toggle("demo-lock", on);
+    $("b-lock").setAttribute("aria-pressed", on);
+    $("b-lock").textContent = on ? "Unlock" : "Lock for demo";
+    if (on) { window.scrollTo({ top: 0, behavior: "instant" }); bringSteps(); }
+    dispatchEvent(new Event("scroll"));
+  };
   $("b-step-back").onclick = () => showStep(stepAt - 1, true);
   $("b-step-next").onclick = () => showStep(stepAt + 1, true);
   showStep(1);

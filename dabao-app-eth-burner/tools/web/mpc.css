@@ -732,3 +732,22 @@ body.logdock-on .stepfoot .live { visibility: hidden; }
 .party dd.mono { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* the steps card fills one screen, so every step (even a short one) can start at the top */
 .stepbox.on, .stepbox.locked.on { min-height: calc(100vh - 236px); }
+
+/* the steps heading, with the Lock for demo button */
+.steps-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 30px 2px 10px; }
+.steps-head h2.group { margin: 0; }
+button.lockbtn { margin: 0; padding: 5px 12px 5px 30px; position: relative; font-size: 13px; border-radius: 999px; background: transparent; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 60%, var(--line)); }
+button.lockbtn::before { content: ""; position: absolute; left: 12px; top: 50%; width: 9px; height: 7px; margin-top: -1px; border: 2px solid currentColor; border-radius: 2px; }
+button.lockbtn::after { content: ""; position: absolute; left: 13.5px; top: 50%; width: 6px; height: 6px; margin-top: -8px; border: 2px solid currentColor; border-bottom: 0; border-radius: 5px 5px 0 0; }
+button.lockbtn:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+body.demo-lock button.lockbtn { background: var(--accent); color: var(--on-accent); }
+body.demo-lock button.lockbtn::after { left: 17px; }
+
+/* locked: the page is a fixed frame of the steps; a long step scrolls inside its own box */
+body.demo-lock { overflow: hidden; }
+body.demo-lock main { height: calc(100vh - 50px); display: flex; flex-direction: column; padding-top: 10px; padding-bottom: 10px; box-sizing: border-box; }
+body.demo-lock main > :not(#steps-head):not(#stepbar):not(.stepbox):not(#stepfoot):not(dialog) { display: none !important; }
+body.demo-lock #steps-head { margin-top: 0; flex: none; }
+body.demo-lock #stepbar { position: static; flex: none; }
+body.demo-lock .stepbox.on { flex: 1; min-height: 0 !important; overflow: auto; }
+body.demo-lock #stepfoot { position: static; flex: none; margin-bottom: 0; }
