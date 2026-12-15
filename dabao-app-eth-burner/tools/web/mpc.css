@@ -587,3 +587,10 @@ button.tile:hover::after, button.tile:focus-visible::after { background: var(--a
 .hero .facts-list li::marker { color: var(--accent); }
 .hero .facts-list b { color: var(--text); font-weight: 700; }
 @media (max-width: 700px) { .hero .facts-list { columns: 1; } }
+
+/* the four points, one under the other: a tick, a bold lead, a quiet sentence, and a hairline between rows */
+.hero .facts-list { columns: 1; list-style: none; padding: 0; margin: 14px 0 14px; max-width: 760px; font-size: 15.5px; }
+.hero .facts-list li { position: relative; margin: 0; padding: 9px 0 9px 32px; border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+.hero .facts-list li:first-child { border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+.hero .facts-list li::before { content: "\2713"; position: absolute; left: 2px; top: 10px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--accent); color: var(--accent); font-size: 11px; font-weight: 800; }
+.hero .facts-list b { margin-right: 4px; }
