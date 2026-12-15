@@ -412,8 +412,12 @@ function label(p) {
 function log(text) {
   const box = $("log");
   if (!box) return;
-  box.textContent += `${new Date().toLocaleTimeString()}  ${text}\n`;
+  const line = `${new Date().toLocaleTimeString()}  ${text}`;
+  box.textContent += line + "\n";
   box.scrollTop = box.scrollHeight;
+  // The latest line also shows in the steps card, so a demo can be followed as it happens.
+  const live = $("live-text");
+  if (live) { live.textContent = line; const row = $("live"); row.classList.remove("pulse"); void row.offsetWidth; row.classList.add("pulse"); }
 }
 
 function el(name, cls, text) {
@@ -1627,6 +1631,13 @@ async function start() {
   $("b-approve").onclick = guard(approveFar);
   $("b-refuse").onclick = () => refuseFar().then(render);
   $("far-party").onchange = () => { if (far?.role === "guest") hello(); };
+  $("live-line").onclick = () => {
+    const open = $("log").hidden;
+    $("log").hidden = !open;
+    $("live-line").setAttribute("aria-expanded", open);
+    $("live-line").querySelector("b").textContent = open ? "Hide log" : "Full log";
+    if (open) $("log").scrollTop = $("log").scrollHeight;
+  };
   $("b-step-back").onclick = () => showStep(stepAt - 1);
   $("b-step-next").onclick = () => showStep(stepAt + 1);
   showStep(1);
