@@ -758,3 +758,20 @@ body.demo-lock #stepfoot { position: static; flex: none; margin-bottom: 0; }
 .roadmap.on .road li:nth-child(6) { animation-delay: 1.15s; }
 /* the log fills the whole panel (style.css caps #log at 220px for the Workbench) */
 .logdock #log { flex: 1 1 auto; min-height: 0; max-height: none; margin: 0; color: var(--text); }
+
+/* who is connected, beside the steps heading */
+.steps-head .who { list-style: none; margin: 0 auto 0 16px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.who li { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font-size: 12.5px; }
+.who li i { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+.who li b { font-weight: 700; color: var(--text); }
+.who li span { color: var(--muted); }
+.who li.chip-page i { background: #f0a06a; box-shadow: 0 0 6px #f0a06a; }
+.who li.chip-remote { border-style: dashed; }
+.who li.chip-remote i { background: transparent; border: 2px solid #b48cff; box-shadow: none; }
+.who li.pcb-green i { background: #3fbf6f; box-shadow: 0 0 6px #3fbf6f; }
+.who li.pcb-black i { background: #c9d1cf; box-shadow: 0 0 6px #c9d1cf; }
+.who li.pcb-blue i { background: #4f8ff7; box-shadow: 0 0 6px #4f8ff7; }
+.who li.pcb-red i { background: #ef5b5b; box-shadow: 0 0 6px #ef5b5b; }
+.who li.pcb-purple i { background: #a774f5; box-shadow: 0 0 6px #a774f5; }
+.who li.pcb-white i { background: #ffffff; box-shadow: 0 0 6px #ffffff; }
+@media (max-width: 760px) { .steps-head { flex-wrap: wrap; } .steps-head .who { order: 3; width: 100%; margin: 6px 0 0; } }

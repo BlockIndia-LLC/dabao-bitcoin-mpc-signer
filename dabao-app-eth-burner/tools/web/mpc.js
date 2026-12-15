@@ -587,6 +587,16 @@ function render() {
   const list = everyone();
   const box = $("parties");
   box.textContent = "";
+  // Who is connected, as chips beside the steps heading: a demo audience sees it at a glance.
+  const who = $("who");
+  who.textContent = "";
+  for (const p of list) {
+    const name = p.kind === "page" ? "This browser" : p.kind === "remote" ? (p.remoteKind === "page" ? "Their browser" : "Their board") : nick(p) ? `Board ${nick(p)}` : p.name;
+    const chip = el("li", `chip-${p.kind}${nick(p) ? " pcb-" + nick(p).toLowerCase() : ""}`);
+    chip.append(el("i"), el("b", "", name), el("span", "", p.share ? `share ${p.share}` : "no share"));
+    if (p.kind === "remote") chip.title = "Connected from another place";
+    who.append(chip);
+  }
   for (const p of list) {
     const card = el("div", "party" + (p.share ? ` has s${p.share}` : ""));
     card.append(deviceArt(p), el("h3", "", label(p)), el("p", "where", `Share kept ${p.where}`));
