@@ -54,10 +54,10 @@
     <a class="proofcard" href="https://github.com/betrusted-io/xous-core/issues/1039" target="_blank" rel="noopener"><small>GitHub</small><b>Driver bug report</b><span>Found here, sent upstream</span></a>
   </div>
   <div class="tiles" data-set="why">
-    <button type="button" class="tile" data-why="0"><b>Shares sealed in the chip</b><span>Each share stays in its own board. The whole key is never in one place.</span></button>
-    <button type="button" class="tile" data-why="1"><b>Key walled off by the MMU</b><span>The chip's MMU keeps the signing program sealed from everything else. Only it can sign.</span></button>
-    <button type="button" class="tile" data-why="2"><b>Three BIO cores</b><span>Touch pad, display and status light, each on its own core, at the same time.</span></button>
-    <button type="button" class="tile" data-why="3"><b>Open silicon</b><span>A co-signer's board can be checked, not only trusted.</span></button>
+    <button type="button" class="tile" data-why="0"><b>Shares never leave the chip</b><span>Each share stays in its board's keystore. The whole key exists nowhere.</span></button>
+    <button type="button" class="tile" data-why="1"><b>MMU-isolated signer</b><span>USB code runs in a separate process. It cannot read a share or skip approval.</span></button>
+    <button type="button" class="tile" data-why="2"><b>I/O on the BIO cores</b><span>Touch, display and light on 3 of 4 cores, in parallel. Touch needs no added part.</span></button>
+    <button type="button" class="tile" data-why="3"><b>Verifiable to the silicon</b><span>Open chip design; bootloader rebuilt and matched hash for hash on our board.</span></button>
   </div>
   <div class="tiles six off" data-set="board">
     <button type="button" class="tile" data-why="0"><b>Touch pad</b><span>A bare pad is the yes. Nothing signs without a fingertip.</span></button>
@@ -299,7 +299,7 @@
     <div class="whyhead"><span id="why-kicker">Why the Dabao</span><span id="why-count" class="whycount"></span><button type="button" id="why-close" class="whyclose" aria-label="Close">&times;</button></div>
     <div class="whybody">
       <article class="whycard" data-set="why" data-why="0">
-        <h2>Shares sealed in the chip</h2>
+        <h2>Shares never leave the chip</h2>
         <p>Each board keeps its share in the chip's own keystore, and stores or uses it only after a touch. No device ever holds the whole key.</p>
         <svg class="arch shares" viewBox="0 0 720 230" role="img" aria-label="Board Green and Board Black each keep one share locked in the chip's keystore. The browser keeps the third share in its storage, not sealed. The whole key does not exist anywhere.">
           <rect class="box good" x="20" y="14" width="200" height="104" rx="12"/><text class="t" x="120" y="42">Board Green</text><g class="lk" transform="translate(84 70)"><path d="M-6 -2v-5a6 6 0 0 1 12 0v5"/><rect x="-9" y="-2" width="18" height="14" rx="3"/></g><text class="k" x="136" y="80">share 1</text><text class="s" x="120" y="106">in the chip's keystore</text>
@@ -315,7 +315,7 @@
         </ul>
       </article>
       <article class="whycard" data-set="why" data-why="1">
-        <h2>The chip's MMU walls off the key</h2>
+        <h2>MMU-isolated signer</h2>
         <p>The firmware is two separate programs. The <i>front desk</i> talks to the computer over USB. The <i>approver</i> holds the share, reads the touch pad and signs. The chip's MMU keeps their memory apart, and the chip's key storage accepts one connection only, which the approver takes at start-up: the front desk is refused. So if the USB-facing code were ever taken over, it could only ask; a signature still waits for a touch.</p>
         <svg class="arch" viewBox="0 0 720 196" role="img" aria-label="The computer talks over USB to the front desk. A wall kept by the chip's MMU separates the front desk from the approver. Only the approver reaches the key storage; the front desk is refused.">
           <rect class="box" x="6" y="58" width="118" height="64" rx="10"/><text class="t" x="65" y="86">Computer</text><text class="s" x="65" y="104">not trusted</text>
@@ -336,7 +336,7 @@
         <p class="ours"><b>What is ours.</b> The wall comes with the chip. Splitting the signer into two programs and locking the key storage to one of them is this project's work: on a standard board image, the key storage accepts any program.</p>
       </article>
       <article class="whycard" data-set="why" data-why="2">
-        <h2>BIO cores</h2>
+        <h2>I/O on the BIO cores</h2>
         <p>The touch pad, the display and the status light each run on their own BIO core, at the same time.</p>
         <svg class="arch bio" viewBox="0 0 720 236" role="img" aria-label="Inside the chip, the main processor approves and signs. Three of its four small BIO cores each drive one part at the same time: the touch pad, the display and the status light.">
           <rect class="chip" x="10" y="10" width="440" height="216" rx="16"/><text class="w" x="105" y="40">the Baochip-1x</text>
@@ -360,7 +360,7 @@
         <span class="note">Running three at once exposed a typing mistake in a driver of the open-source operating system (<code>0xb0111</code> where <code>0b0111</code> is meant): a mistake in software, not in the chip. The firmware works around it, and it is <a href="https://github.com/betrusted-io/xous-core/issues/1039" target="_blank" rel="noopener">reported upstream</a>.</span>
       </article>
       <article class="whycard" data-set="why" data-why="3">
-        <h2>Open silicon</h2>
+        <h2>Verifiable to the silicon</h2>
         <p>With a shared key you also rely on your co-signer's board. This chip's design is published and its bootloader can be rebuilt and matched, so that board can be checked, not only trusted.</p>
         <svg class="arch chain" viewBox="0 0 720 162" role="img" aria-label="Four layers, each open to checking: the chip's design is published, the silicon can be imaged and compared, the bootloader was rebuilt and matched on the test board, and the operating system is open source.">
           <rect class="box" x="6" y="20" width="160" height="92" rx="12"/><text class="t" x="86" y="50">Chip design</text><text class="s" x="86" y="72">published</text><text class="s" x="86" y="90">source</text>
