@@ -172,7 +172,7 @@
       <dl class="kv">
         <dt>Network</dt>
         <dd><select id="net"><option value="signet">Signet</option><option value="testnet4">Testnet4</option></select></dd>
-        <dt>Address</dt>
+        <dt>Address <span class="info" tabindex="0" aria-describedby="addr-tip">i<span id="addr-tip" role="tooltip"><b>Where this address comes from</b>The shared public key: each party adds the public part of its share; no secret is ever combined. That key becomes a Taproot address (BIP-86, key path only), like any one-key wallet. Any two shares sign for it with FROST, one ordinary Schnorr signature. The whole private key has never existed.</span></span></dt>
         <dd><code id="btc-addr">create a key first</code></dd>
         <dt>Coins</dt>
         <dd id="btc-coins">not checked yet</dd>
@@ -197,7 +197,19 @@
     <p class="lockmsg note"></p>
     <div class="body">
       <p>Replace a key that has been in use for a long time with a fresh one. Neither key is ever in one place.</p>
-      <dl class="kv inline">
+      <div class="rotpair" aria-live="polite">
+        <div class="addrbox old">
+          <small id="rp-old-label">Old key: in use now</small>
+          <dl><dt>Key</dt><dd><code id="rp-old-key">create a key first (step 2)</code></dd><dt>Address</dt><dd><a id="rp-old" class="addr" target="_blank" rel="noopener">–</a></dd><dt>Coins</dt><dd><b id="rp-old-bal">–</b></dd></dl>
+        </div>
+        <span class="rp-arrow" aria-hidden="true">&#8594;</span>
+        <div class="addrbox new">
+          <small id="rp-new-label">New key: not made yet</small>
+          <dl><dt>Key</dt><dd><code id="rp-new-key">made in A below</code></dd><dt>Address</dt><dd><a id="rp-new" class="addr" target="_blank" rel="noopener">–</a></dd><dt>Coins</dt><dd><b id="rp-new-bal">–</b></dd></dl>
+        </div>
+        <div class="rp-foot"><span id="rp-status" class="note">Create a key first (step 2).</span><button type="button" id="b-rp-refresh" class="quiet small">Refresh balances</button></div>
+      </div>
+      <dl class="kv inline" hidden>
         <dt>Next key</dt>
         <dd><code id="rot-key">none yet</code></dd>
         <dt>Its address</dt>

@@ -510,6 +510,7 @@ function showStep(n, bring = false) {
   $("b-step-next").classList.toggle("ahead", n === 6);
   $("step-count").textContent = n === 7 ? "Looking ahead" : `Step ${n} of 6`;
   if (bring) bringSteps();
+  if (n === 6 && rotPair().old) refreshPair().catch(() => {});
 }
 // Put the step bar at the top of the screen, under the page's own bar, so a step is read from its start.
 // The step bar sticks, so its own position says where it is stuck, not where it sits on the page: measure
@@ -1256,6 +1257,68 @@ async function sendBitcoin() {
 // address (signed with the key in use), and only then put it in use, which erases the old shares.
 // Every step asks each board's owner. Nothing here needs the old key to leave the boards.
 const MOVE_MOST = 8;                            // coins moved in one transaction: each needs a touch per board
+// The old and the new address side by side, with their balances, so a rotation can be watched as the
+// coins move. Kept after the switch (the old key is gone then), until another key is made.
+function rotPair() {
+  const net = $("net").value, holders = here().filter(p => p.share && p.key);
+  const oldKey = holders.length ? `${hex(holders[0].key)} (${holders[0].check})` : null;
+  if (btc && rot) {
+    const pair = { net, old: btc.address, oldKey, new: rot.address, newKey: `${rot.key} (${rot.check})` };
+    try { localStorage.setItem("mpc-rotpair", JSON.stringify(pair)); } catch {}
+    return pair;
+  }
+  try { const saved = JSON.parse(localStorage.getItem("mpc-rotpair") || "null"); if (saved && btc && saved.new === btc.address && saved.net === net) return { ...saved, switched: true }; } catch {}
+  return { net, old: btc?.address ?? null, oldKey, new: null, newKey: null };
+}
+const short = k => k && k.length > 30 ? `${k.slice(0, 12)}…${k.slice(-22)}` : k;
+function showPair() {
+  const pair = rotPair(), url = a => `https://mempool.space/${pair.net}/address/${a}`;
+  const put = (id, addr) => { const e = $(id); e.textContent = addr ?? "–"; if (addr) { e.href = url(addr); e.title = addr; } else e.removeAttribute("href"); };
+  put("rp-old", pair.old); put("rp-new", pair.new);
+  $("rp-old-key").textContent = short(pair.oldKey) ?? "create a key first (step 2)"; $("rp-old-key").title = pair.oldKey ?? "";
+  $("rp-new-key").textContent = short(pair.newKey) ?? "made in A below"; $("rp-new-key").title = pair.newKey ?? "";
+  $("rp-old-label").textContent = pair.switched ? "Old key: erased" : "Old key: in use now";
+  $("rp-new-label").textContent = pair.switched ? "New key: in use now" : pair.new ? "New key: ready, not in use yet" : "New key: not made yet";
+  document.querySelector(".addrbox.old").classList.toggle("gone", !!pair.switched);
+  document.querySelector(".addrbox.new").classList.toggle("live", !!pair.switched);
+  const key = `${pair.old}|${pair.new}`;
+  if (showPair.key !== key) { showPair.key = key; $("rp-old-bal").textContent = "–"; $("rp-new-bal").textContent = "–"; pairStatus(); }
+  $("b-rp-refresh").disabled = !pair.old && !pair.new;
+}
+// One plain sentence on where the coins are, from the last balances read.
+function pairStatus(oldBal, newBal) {
+  const pair = rotPair(), s = $("rp-status");
+  if (!pair.old) s.textContent = "Create a key first (step 2).";
+  else if (!pair.new) s.textContent = "Make the new key (A) to see where the coins will go.";
+  else if (oldBal === undefined) s.textContent = "Press Refresh balances to see where the coins are.";
+  else if (oldBal > 0n && newBal === 0n) s.textContent = "The coins are still on the old key. Move them (C).";
+  else if (oldBal === 0n && newBal > 0n) s.textContent = pair.switched ? "Done: the coins are on the new key, and the old key is erased." : "The coins moved to the new key. The old key is empty: switch (D).";
+  else if (oldBal > 0n && newBal > 0n) s.textContent = "Both keys hold coins. Move the rest (C) before you switch.";
+  else s.textContent = "Neither key holds coins yet. Get test coins in step 5.";
+}
+async function balance(address) {
+  const r = await reach(`/api/address/${address}`);
+  if (!r.ok) throw new Error(`${service.name} answered ${r.status}`);
+  const a = await r.json(), c = a.chain_stats, m = a.mempool_stats;
+  return { sure: BigInt(c.funded_txo_sum) - BigInt(c.spent_txo_sum), pending: BigInt(m.funded_txo_sum) - BigInt(m.spent_txo_sum) };
+}
+async function refreshPair() {
+  const pair = rotPair(), got = {};
+  $("rp-status").textContent = "Checking the balances…";
+  for (const [which, addr] of [["old", pair.old], ["new", pair.new]]) {
+    const box = $(`rp-${which}-bal`);
+    if (!addr) { box.textContent = "–"; continue; }
+    box.textContent = "checking…";
+    try {
+      const b = await balance(addr), all = b.sure + b.pending;
+      got[which] = all;
+      box.textContent = `${all.toLocaleString()} sat` + (b.pending ? ` (${b.pending > 0n ? "+" : ""}${b.pending.toLocaleString()} unconfirmed)` : "");
+      box.closest(".addrbox").classList.toggle("has", all > 0n);
+    } catch (e) { box.textContent = "could not check"; log(`balance: ${e.message}`); }
+  }
+  pairStatus(got.old, got.new);
+  log(`balances: old key ${$("rp-old-bal").textContent}, new key ${$("rp-new-bal").textContent}`);
+}
 let rot = null;                                 // { key, check, q, address } of the next key the parties here agree on
 const rotDid = { key: "", tested: false, moved: false };   // what this window saw done with that next key
 
@@ -1276,6 +1339,7 @@ async function renderRotate() {
   if (!n?.agreed) rot = null;
   else if (!rot || rot.key !== n.key) { const q = await taprootOutputKey(unhex(n.key).subarray(1)); rot = { key: n.key, check: n.check, q, address: p2trAddress(q) }; }
   $("rot-key").textContent = rot ? `${rot.key} (${rot.check})` : "none yet";
+  showPair();
   $("rot-addr").textContent = rot ? rot.address : "none yet";
   const state = $("rot-state");
   state.className = "note";
@@ -1376,6 +1440,7 @@ async function rotMove() {
     box.append(el("span", "good", `Accepted by the Bitcoin ${net} network: ${total - fee} satoshi now belong to the next key's address.\nSigned by ${label(pair[0])} and ${label(pair[1])} with the key in use.${left ? `\n${left} more coin${left > 1 ? "s are" : " is"} still at the old address: run this step again.` : ""}\nTransaction: `), link);
     log(`bitcoin ${net}: moved ${total - fee} satoshi to the next key, transaction ${id}`);
     rotDid.moved = !left;
+    setTimeout(() => refreshPair().catch(() => {}), 2000);
   } catch (e) { out("rot-out", `Not moved: ${e.message}`, "bad"); throw e; }
 }
 
@@ -1667,6 +1732,7 @@ async function start() {
   $("b-rot-new").onclick = guard(rotNew);
   $("b-rot-test").onclick = guard(rotTest);
   $("b-rot-move").onclick = guard(rotMove);
+  $("b-rp-refresh").onclick = () => refreshPair();
   $("b-rot-use").onclick = guard(rotUse);
   $("net").onchange = () => { $("btc-coins").textContent = "not checked yet"; render(); };
   $("b-invite").onclick = () => invite().catch(e => log(`remote: ${e.message}`));
