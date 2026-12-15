@@ -412,8 +412,12 @@ function label(p) {
 function log(text) {
   const box = $("log");
   if (!box) return;
-  box.textContent += `${new Date().toLocaleTimeString()}  ${text}\n`;
+  const line = `${new Date().toLocaleTimeString()}  ${text}`;
+  box.textContent += line + "\n";
   box.scrollTop = box.scrollHeight;
+  // The latest line also shows in the steps card, so a demo can be followed as it happens.
+  const live = $("live-text");
+  if (live) { live.textContent = line; const row = $("live"); row.classList.remove("pulse"); void row.offsetWidth; row.classList.add("pulse"); }
 }
 
 function el(name, cls, text) {
@@ -427,6 +431,11 @@ function out(id, text, cls) {
   const box = $(id);
   box.textContent = "";
   if (text) box.append(el("span", cls, text));
+  // A result the viewer would have to scroll to is brought into view, above the sticky Back and Next.
+  if (text && box.offsetParent) {
+    const r = box.getBoundingClientRect(), foot = $("stepfoot")?.getBoundingClientRect().height ?? 0;
+    if (r.bottom > innerHeight - foot || r.top < 0) box.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
 }
 
 function setState(state, text) { document.body.dataset.state = state; $("st").textContent = text; }
@@ -481,7 +490,8 @@ const did = { sign: false, btc: false, note: false, rot: false };
 // One step is on screen at a time; the others wait beside it. Moving slides the new one in from
 // the side it comes from.
 let stepAt = 1;
-function showStep(n) {
+// `bring`: also scroll so the step bar sits at the top and the new step starts in view.
+function showStep(n, bring = false) {
   n = Math.max(1, Math.min(7, n));
   const from = n < stepAt ? "from-left" : n > stepAt ? "from-right" : "";
   for (let k = 1; k <= 7; k++) {
@@ -499,6 +509,24 @@ function showStep(n) {
   if (n < 7) $("b-step-next").textContent = `Next: ${name(n + 1)}`;
   $("b-step-next").classList.toggle("ahead", n === 6);
   $("step-count").textContent = n === 7 ? "Looking ahead" : `Step ${n} of 6`;
+  if (bring) bringSteps();
+}
+// Put the step bar at the top of the screen, under the page's own bar, so a step is read from its start.
+// The step bar sticks, so its own position says where it is stuck, not where it sits on the page: measure
+// from the heading just above it. Checked again once the scroll (and the log panel opening) has settled.
+let bringLater = 0;
+function bringSteps() {
+  // Locked for a demo, the page does not move: the step itself starts from its top.
+  if (document.body.classList.contains("demo-lock")) { const box = $(`s${stepAt}`); if (box) box.scrollTop = 0; return; }
+  const go = behavior => {
+    const bar = $("stepbar"), mark = bar.previousElementSibling;
+    const natural = mark.getBoundingClientRect().bottom + parseFloat(getComputedStyle(mark).marginBottom || 0) + scrollY;
+    const top = Math.max(0, natural - parseFloat(getComputedStyle(bar).top || 0));
+    if (Math.abs(scrollY - top) > 2) window.scrollTo({ top, behavior });
+  };
+  go("smooth");
+  clearTimeout(bringLater);
+  bringLater = setTimeout(() => go("instant"), 650);
 }
 function renderSteps(list, holders, same) {
   const local = here().length, guest = far?.role === "guest";
@@ -563,7 +591,7 @@ function render() {
     const card = el("div", "party" + (p.share ? ` has s${p.share}` : ""));
     card.append(deviceArt(p), el("h3", "", label(p)), el("p", "where", `Share kept ${p.where}`));
     const dl = el("dl");
-    const row = (k, v, mono) => dl.append(el("dt", "", k), el("dd", mono ? "mono" : "", v));
+    const row = (k, v, mono) => { const dd = el("dd", mono ? "mono" : "", v); if (mono) dd.title = v; dl.append(el("dt", "", k), dd); };
     row("Software", p.version || "–");
     row("Holds", p.share ? `share ${p.share} of ${p.of}` : "no share");
     if (p.key) { row("Shared key", hex(p.key), true); row("Setup check", p.check, true); }
@@ -578,7 +606,8 @@ function render() {
       pick.disabled = busy;
       pick.onchange = () => { setNick(p, pick.value); render(); };
       card.append(pick);
-      const drop = el("button", "quiet small", "Remove from this window");
+      const drop = el("button", "quiet small", "Remove");
+      drop.title = "Remove this board from this window";
       drop.disabled = busy;
       drop.onclick = guard(() => detach(p));
       card.append(drop);
@@ -1627,8 +1656,43 @@ async function start() {
   $("b-approve").onclick = guard(approveFar);
   $("b-refuse").onclick = () => refuseFar().then(render);
   $("far-party").onchange = () => { if (far?.role === "guest") hello(); };
-  $("b-step-back").onclick = () => showStep(stepAt - 1);
-  $("b-step-next").onclick = () => showStep(stepAt + 1);
+  // The full log docks beside the page, so a demo can be watched line by line while the steps run.
+  const dock = open => {
+    $("logdock").hidden = !open;
+    document.body.classList.toggle("logdock-on", open);
+    $("live-line").setAttribute("aria-expanded", open);
+    $("live-line").querySelector("b").textContent = open ? "Hide log" : "Show log beside";
+    if (open) $("log").scrollTop = $("log").scrollHeight;
+  };
+  // While the steps are on screen, the log sits beside them by itself; it goes away when they scroll off.
+  // Closing it by hand keeps it closed until the steps have left the screen once.
+  let shut = false, inView = false;
+  $("live-line").onclick = () => { shut = !$("logdock").hidden; dock($("logdock").hidden); };
+  $("logdock-close").onclick = () => { shut = true; dock(false); };
+  const watch = () => {
+    const top = $("stepbar").getBoundingClientRect().top, bottom = $("stepfoot").getBoundingClientRect().bottom;
+    const now = top < innerHeight * .6 && bottom > innerHeight * .4;
+    if (now === inView) return;
+    inView = now;
+    if (!now) shut = false;
+    if (innerWidth > 900 && !shut) dock(now);
+  };
+  let pending = false;
+  addEventListener("scroll", () => { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; watch(); }); } }, { passive: true });
+  addEventListener("resize", watch);
+  watch();
+  // Lock for demo: only the steps and the log stay on screen, in a fixed frame, until unlocked.
+  $("b-lock").onclick = () => {
+    const on = !document.body.classList.contains("demo-lock");
+    if (on) bringSteps();
+    document.body.classList.toggle("demo-lock", on);
+    $("b-lock").setAttribute("aria-pressed", on);
+    $("b-lock").textContent = on ? "Unlock" : "Lock for demo";
+    if (on) { window.scrollTo({ top: 0, behavior: "instant" }); bringSteps(); }
+    dispatchEvent(new Event("scroll"));
+  };
+  $("b-step-back").onclick = () => showStep(stepAt - 1, true);
+  $("b-step-next").onclick = () => showStep(stepAt + 1, true);
   showStep(1);
   // A link straight to the BIP-360 note opens the step that holds it.
   // "Why the Dabao": a tile opens its card over the page, so the page itself never moves.
@@ -1662,7 +1726,7 @@ async function start() {
   document.addEventListener("click", e => {
     const a = e.target.closest?.('a[href^="#"]'), target = a && document.getElementById(a.getAttribute("href").slice(1));
     const step = /^#s([1-7])$/.exec(a?.getAttribute("href") ?? "");
-    if (step) { showStep(Number(step[1])); if (a.closest("#stepbar")) e.preventDefault(); }
+    if (step) { showStep(Number(step[1]), true); if (a.closest("#stepbar")) e.preventDefault(); }
     if (a?.getAttribute("href") === "#bip360") { e.preventDefault(); showWhy("next", 0); return; }
     const fold = target?.matches("details") ? target : target?.querySelector(":scope > details");
     if (fold) fold.open = true;

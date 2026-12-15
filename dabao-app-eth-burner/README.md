@@ -556,7 +556,9 @@ Without boards:
   today. A large enough quantum computer could work out a key from its public key, and so forge them,
   as it could for Bitcoin itself. Key rotation (below) limits how long a public key holds coins;
   BIP-360, a draft Bitcoin proposal, would keep the next key hidden until it is spent. Neither makes
-  the signature itself quantum-safe.
+  the signature itself quantum-safe. The symmetric parts hold up: the channel to a signer in another
+  place is AES-256-GCM under a key derived from the invite link, and the checks use SHA-256. A quantum
+  computer would at most halve their strength (Grover's algorithm), which leaves AES-256 about 128 bits.
 * The whole thing is new code, not audited. Test networks and test money only.
 
 ### Key rotation (firmware 0.14.0)
@@ -606,7 +608,7 @@ What is checked, and what is not:
 
 ### What could come next
 
-Two features that are not built. Both are in the FROST library this signer already uses
+Four features that are not built. Replacing and renewing shares are in the FROST library this signer already uses
 (`frost-secp256k1-tr` 2.2, modules `keys::repairable` and `keys::refresh`), so neither needs new
 cryptography, only the requests on the board and the steps on the page.
 
@@ -616,8 +618,16 @@ cryptography, only the requests on the board and the steps on the page.
   above. It does not cancel the lost share: a board that was stolen, not broken, still holds one.
 * **Renew all shares.** Every holder gets a new share of the same key, and the old shares stop
   working. This is what makes a stolen board's share useless, again with the same key and address.
+* **Spend and rotate.** Every payment sends its change to the next key, so each key holds coins once
+  and its public key is exposed only briefly. It builds on key rotation (firmware 0.14.0), which today
+  moves all the coins to the next key as a step of its own.
+* **A post-quantum signature on the setup check.** After key creation, each board would also sign the
+  setup check with a post-quantum scheme (ML-DSA, FIPS 204, or the hash-based SLH-DSA, FIPS 205),
+  under a key of its own that never leaves the chip. Co-signers could then confirm each other's boards
+  in a way a future quantum computer cannot forge. Bitcoin does not accept these signatures, so the
+  coins would still move with Schnorr; this protects the check between the boards, not the coins.
 
-Neither has been tried here, in code or on a board.
+None of these has been tried here, in code or on a board.
 
 ## Build and run
 

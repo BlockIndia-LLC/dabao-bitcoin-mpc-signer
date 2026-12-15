@@ -43,14 +43,13 @@
   <div class="tileswitch" role="tablist" aria-label="Why the Dabao, what we used on the Dabao, and how we proved it using Dabao">
     <button type="button" role="tab" class="on" aria-selected="true" data-set="why"><i aria-hidden="true">&#9670;</i><b>Why the Dabao</b><small>What this chip gives a signer</small></button>
     <button type="button" role="tab" aria-selected="false" data-set="board"><i aria-hidden="true">&#9881;</i><b>What we used on the Dabao</b><small>Every chip capability and part explored</small></button>
-    <button type="button" role="tab" aria-selected="false" data-set="proof"><i aria-hidden="true">&#10003;</i><b>How we proved it using Dabao</b><small>Real payments, a public note, a bug report</small></button>
+    <button type="button" role="tab" aria-selected="false" data-set="proof"><i aria-hidden="true">&#10003;</i><b>How we proved it using Dabao</b><small>Real Bitcoin payments and a bug report</small></button>
     <span class="tabbar" aria-hidden="true"></span>
   </div>
   <div class="tilestack" data-at="why">
   <div class="tiles proofs off" data-set="proof">
     <a class="tile prooftile" href="https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1" target="_blank" rel="noopener"><small>Bitcoin Testnet4</small><b>Key rotation payment</b><span>Signed by two boards</span></a>
     <a class="tile prooftile" href="https://mempool.space/signet/tx/9b02cf48df4a29c5dca6679c475d9a23a311790e3cce49ae079cfe90148a7fb8" target="_blank" rel="noopener"><small>Bitcoin Signet</small><b>Confirmed payment</b><span>Two of three shares signed</span></a>
-    <a class="tile prooftile" href="https://njump.me/note1ytcul58ycnc0jrj96mu36tt6y5kddz2nqyrkre28ksu0jh8umfwq6j5qqh" target="_blank" rel="noopener"><small>Nostr</small><b>Public note</b><span>Signed by two boards</span></a>
     <a class="tile prooftile" href="https://github.com/betrusted-io/xous-core/issues/1039" target="_blank" rel="noopener"><small>GitHub</small><b>Driver bug report</b><span>Found here, sent upstream</span></a>
   </div>
   <div class="tiles" data-set="why">
@@ -70,7 +69,7 @@
 
   </div>
 
-  <h2 class="group">With real boards: six steps</h2>
+  <div id="steps-head" class="steps-head"><h2 class="group">With real boards: six steps</h2><button type="button" id="b-lock" class="lockbtn" aria-pressed="false" title="Keep only the steps and the log on screen, for a demo">Lock for demo</button></div>
   <nav id="stepbar" class="stepbar" aria-label="Steps">
     <a href="#s1" data-step="1"><b>1</b><span>Boards</span></a>
     <a href="#s2" data-step="2"><b>2</b><span>Key</span></a>
@@ -194,18 +193,18 @@
   </section>
 
   <section id="s6" class="stepbox" data-n="6">
-    <h2>Key rotation: change to a new key</h2>
+    <h2>Key rotation: move your coins to a fresh key</h2>
     <p class="lockmsg note"></p>
     <div class="body">
       <p>Replace a key that has been in use for a long time with a fresh one. Neither key is ever in one place.</p>
-      <dl class="kv">
+      <dl class="kv inline">
         <dt>Next key</dt>
         <dd><code id="rot-key">none yet</code></dd>
         <dt>Its address</dt>
         <dd><code id="rot-addr">none yet</code></dd>
       </dl>
       <div id="rot-state" class="note"></div>
-      <p class="boardhint"><b>Look at the board.</b> A board with a light turns it amber while it waits for you at each part, then green when approved or red when not. A board with a display shows the request first: the green button approves, the red one refuses. A bare board approves with a fingertip on pad PB1.</p>
+      <p class="boardhint"><b>Look at the board.</b> Amber: it waits for you. Green: approved. Red: refused. A board with a display shows each request first.</p>
       <ol class="rot">
         <li id="rot-a"><div><b>Create the next key.</b> Every party stores a share of it. The key in use is not touched and still signs.</div>
           <button id="b-rot-new">Create the next key</button></li>
@@ -214,7 +213,7 @@
         <li id="rot-c"><div><b>Move the coins.</b> The coins of step 5 go to the next key's address. The key in use signs, once per coin.</div>
           <button id="b-rot-move">Move the coins to the next key</button></li>
         <li id="rot-d" class="danger"><div><b>Switch, and erase the old key.</b> Every party makes the next key the one in use and erases its share of the old key.
-          <span class="warn">This cannot be undone. Whatever the old key still controls is lost with it: coins left at its address on any network, and its Nostr account (the optional public note), which does not move to the new key.</span></div>
+          <span class="warn">This cannot be undone. Whatever the old key still controls is lost with it: coins left at its address on any network.</span></div>
           <button id="b-rot-use">Use the next key and erase the old one</button></li>
       </ol>
       <div id="rot-out" class="out"></div>
@@ -227,22 +226,29 @@
 
   <section id="s7" class="stepbox roadmap" data-n="7">
     <h2>What comes next</h2>
-    <p class="road-lead">Key rotation moves the coins to a fresh key. Three steps would take this further. <b>None of them is built yet.</b></p>
+    <p class="road-lead">Key rotation moves the coins to a fresh key. Five steps would take this further. <b>None of them is built yet.</b></p>
     <ol class="road">
       <li><span class="road-dot">1</span><div><small>Bitcoin proposal, draft</small><b>Keys that stay hidden (BIP-360)</b><p>Each key rotation could move the coins to a key nobody has seen yet.</p><a class="readmore" href="#bip360">Read more &#8594;</a></div></li>
-      <li><span class="road-dot">2</span><div><small>Already in the FROST library</small><b>Replace a lost share</b><p>The two holders that are left help a new board to a share of the same key. The whole key is still never in one place, and the Bitcoin address stays the same.</p></div></li>
-      <li><span class="road-dot">3</span><div><small>Already in the FROST library</small><b>Renew all shares</b><p>Every holder gets a fresh share of the same key, and the old shares stop working. A stolen board's share becomes useless.</p></div></li>
+      <li><span class="road-dot">2</span><div><small>Next on top of key rotation</small><b>Spend and rotate</b><p>Every payment sends its change to the next key, so each key holds coins once and its public key is exposed only briefly.</p></div></li>
+      <li><span class="road-dot">3</span><div><small>Already in the FROST library</small><b>Replace a lost share</b><p>The two holders that are left help a new board to a share of the same key. The whole key is still never in one place, and the Bitcoin address stays the same.</p></div></li>
+      <li><span class="road-dot">4</span><div><small>Already in the FROST library</small><b>Renew all shares</b><p>Every holder gets a fresh share of the same key, and the old shares stop working. A stolen board's share becomes useless.</p></div></li>
+      <li><span class="road-dot">5</span><div><small>Post-quantum, on the chip</small><b>A post-quantum setup check</b><p>Each board also signs the setup check with ML-DSA or SLH-DSA, under a key that never leaves the chip. Co-signers can confirm each other's boards in a way a quantum computer cannot forge.</p></div></li>
     </ol>
-    <p class="note">The two share features need no new cryptography: the FROST library this signer uses already has them. Neither has been tried here, in code or on a board. BIP-360 is not part of Bitcoin today.</p>
+    <p class="note">The two share features need no new cryptography: the FROST library this signer uses already has them. BIP-360 is not part of Bitcoin today. Bitcoin does not accept post-quantum signatures, so step 5 protects the check between boards, not the coins. None has been tried here, in code or on a board.</p>
   </section>
 
+  <div id="stepfoot" class="stepfoot">
+  <div id="live" class="live">
+    <button type="button" id="live-line" class="live-line" aria-expanded="false" aria-controls="logdock"><i aria-hidden="true"></i><span id="live-text">Live: nothing yet. Add a board in step 1.</span><b>Show log beside</b></button>
+  </div>
   <div id="step-nav" class="step-nav">
     <button id="b-step-back" class="quiet">Back</button>
     <span id="step-count" class="note"></span>
     <button id="b-step-next">Next</button>
   </div>
+  </div>
 
-  <section id="note-sec" class="extra">
+  <section id="note-sec" class="extra" hidden>
     <details id="note-box" class="step">
     <summary><h2>Post a public note as this key <span class="tag">optional</span></h2></summary>
     <p class="lockmsg note"></p>
@@ -264,12 +270,6 @@
     </details>
   </section>
 
-  <section id="log-sec">
-    <details id="log-box" class="step">
-      <summary><h2>What happened <span class="tag">log</span></h2></summary>
-      <div id="log" class="out log"></div>
-    </details>
-  </section>
 
   <h2 class="group">About this project</h2>
 
@@ -480,6 +480,11 @@
 
   <p class="note credits"><b>Credits.</b> The USB transport and message framing come from btchip's <a href="https://github.com/btchip/ethereum-app" target="_blank" rel="noopener">Universal Ethereum Signer</a>, which this repository is forked from. The Bitcoin MPC signer, its firmware features and these pages are BlocksIndia's. Threshold signing uses the Zcash Foundation's <a href="https://github.com/ZcashFoundation/frost" target="_blank" rel="noopener">FROST</a> library.</p>
 </main>
+
+<aside id="logdock" class="logdock" aria-label="Live log" hidden>
+  <div class="logdock-head"><i aria-hidden="true"></i><b>Live log</b><span>everything the page and the boards do, as it happens</span><button type="button" id="logdock-close" class="whyclose" aria-label="Close the log">&times;</button></div>
+  <div id="log" class="log" role="log" aria-live="polite"></div>
+</aside>
 
 <script type="module" src="mpc.js"></script>
 </body>

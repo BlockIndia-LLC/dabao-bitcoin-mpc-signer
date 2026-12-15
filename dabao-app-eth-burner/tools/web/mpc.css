@@ -623,3 +623,131 @@ a.tile.prooftile span { flex: 1; }
 a.tile.prooftile::after { content: "Open \2197"; align-self: flex-start; margin-top: 10px; padding: 4px 11px; border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line)); border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--accent); transition: background .2s ease, color .2s ease; }
 a.tile.prooftile:hover { border-color: var(--accent); box-shadow: 0 8px 22px rgb(0 0 0 / .3), 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent); }
 a.tile.prooftile:hover::after { background: var(--accent); color: var(--on-accent); }
+.roadmap.on .road li:nth-child(4) { animation-delay: .75s; }
+.roadmap.on .road li:nth-child(5) { animation-delay: .95s; }
+
+/* three proof tiles now */
+.tilestack .tiles.proofs { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 760px) { .tilestack .tiles.proofs { grid-template-columns: 1fr; } }
+
+/* the live line: the latest thing the page did, inside the steps card, with the full log a click away */
+.live { position: relative; margin: 0; padding: 0 22px 10px; background: var(--panel); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+.live-line { display: flex; align-items: center; gap: 10px; width: 100%; margin: 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--inset); color: var(--muted); font: 500 13px/1.4 var(--mono, monospace); text-align: left; cursor: pointer; }
+.live-line:hover { border-color: var(--accent); color: var(--text); }
+.live-line i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 60%, transparent); }
+.live-line span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.live-line b { flex: none; font-family: inherit; font-size: 12px; color: var(--accent); }
+.live.pulse .live-line i { animation: live-pulse 1.2s ease-out 2; }
+.live.pulse .live-line span { animation: live-in .35s ease-out; color: var(--text); }
+@keyframes live-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 60%, transparent); } 100% { box-shadow: 0 0 0 9px transparent; } }
+@keyframes live-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+.live .log { margin-top: 8px; max-height: 240px; }
+@media (prefers-reduced-motion: reduce) { .live.pulse .live-line i, .live.pulse .live-line span { animation: none; } }
+
+/* the log docked beside the page */
+.logdock { position: fixed; z-index: 4; top: 62px; right: 12px; bottom: 12px; width: 380px; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 14px; box-shadow: 0 18px 50px rgb(0 0 0 / .45); overflow: hidden; animation: dock-in .25s ease-out; }
+.logdock[hidden] { display: none; }
+@keyframes dock-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+.logdock-head { display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; column-gap: 10px; align-items: center; padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--line); }
+.logdock-head i { grid-row: 1 / 3; width: 9px; height: 9px; border-radius: 50%; background: var(--ok); animation: live-pulse 1.6s ease-out infinite; }
+.logdock-head b { font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.logdock-head span { grid-column: 2; font-size: 12px; color: var(--muted); }
+.logdock-head .whyclose { grid-row: 1 / 3; grid-column: 3; }
+.logdock .log { flex: 1; margin: 0; padding: 12px 14px; max-height: none; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; line-height: 1.55; background: var(--inset); color: var(--text); }
+body.logdock-on main { margin-right: 404px; margin-left: max(16px, calc((100vw - 404px - 980px) / 2)); }
+@media (max-width: 900px) {
+  .logdock { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; height: 42vh; }
+  body.logdock-on main { margin: 0 auto; padding-bottom: 46vh; }
+}
+@media (prefers-reduced-motion: reduce) { .logdock, .logdock-head i { animation: none; } }
+
+/* during a demo, Back, Next and the live line stay on screen at the bottom of the steps card */
+.stepfoot { position: sticky; bottom: 0; z-index: 3; }
+.stepfoot::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 14px; background: linear-gradient(transparent, rgb(0 0 0 / .25)); pointer-events: none; }
+.stepfoot .live { padding-top: 10px; }
+.stepbox .out, .stepbox .warn, .stepbox .boardhint { scroll-margin-bottom: 170px; scroll-margin-top: 150px; }
+
+/* ---- the steps card fits one screen ---- */
+/* board cards: a small picture on the left, details on the right */
+.parties { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+.party { display: grid; grid-template-columns: 88px minmax(0, 1fr); column-gap: 12px; align-items: start; max-width: none; padding: 10px 12px; }
+.party > .art { grid-column: 1; grid-row: 1 / span 8; width: 88px; margin: 2px 0 0; }
+.party > :not(.art) { grid-column: 2; }
+.party h3 { margin: 0 0 2px; font-size: 15px; }
+.party .where { margin: 0 0 4px; font-size: 12.5px; }
+.party dl { font-size: 13px; }
+.party select, .party button { margin-top: 6px; }
+/* one row at the bottom: Back, the live line, Next */
+.stepfoot { display: flex; align-items: center; gap: 12px; margin: 0 0 22px; padding: 10px 22px 12px; background: var(--panel); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 14px 14px; }
+.stepfoot .live { order: 2; flex: 1; min-width: 0; margin: 0; padding: 0; background: none; border: 0; }
+.stepfoot .step-nav { display: contents; }
+.stepfoot #b-step-back { order: 1; }
+.stepfoot #b-step-next { order: 3; margin-left: 0; }
+.stepfoot #step-count { display: none; }
+.stepfoot::after { content: ""; position: absolute; left: 22px; right: 22px; top: 0; height: 1px; background: var(--line); }
+/* a slimmer step bar and tighter step padding */
+.stepbar { padding: 10px 10px 0; }
+.stepbar a { padding-bottom: 8px; font-size: 12.5px; gap: 4px; }
+.stepbar a b { width: 28px; height: 28px; font-size: 13px; }
+.stepbar a::before { top: 13px; }
+.stepbox.on, .stepbox.locked.on { padding: 14px 22px 6px; min-height: 0; }
+.stepbox h2 { margin-bottom: 6px; }
+.stepbox p { margin: 6px 0; }
+.boardhint { font-size: 13px; }
+/* step 6: the four rotation actions in a 2 x 2 grid */
+.rot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.rot li { margin: 0; grid-template-columns: 26px minmax(0, 1fr); padding: 8px 10px; font-size: 14px; }
+.rot li > button { grid-column: 2; justify-self: start; margin-top: 4px; }
+.rot li .warn { font-size: 12.5px; }
+/* the look-ahead panel, compact */
+.road { gap: 8px; margin: 10px 0 8px; }
+.road li > div { padding: 8px 12px; }
+.road b { font-size: 15px; margin: 1px 0 2px; }
+.road p { font-size: 13.5px; line-height: 1.4; }
+.road-dot { width: 32px; height: 32px; font-size: 14px; }
+.road li { grid-template-columns: 32px 1fr; gap: 10px; }
+.road::before { left: 15px; }
+@media (max-width: 760px) { .rot { grid-template-columns: 1fr; } }
+/* step 6: the next key and its address on one line */
+.kv.inline { grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr); gap: 2px 10px; margin: 6px 0; }
+/* the look-ahead panel in two columns */
+@media (min-width: 761px) {
+  .road { grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+  .road::before { display: none; }
+  .road li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* with the log beside the page, the one-line live view in the footer is not needed */
+body.logdock-on .stepfoot .live { visibility: hidden; }
+
+/* a board card: picture, colour and Remove on the left; name and details on the right */
+.party { grid-template-columns: 112px minmax(0, 1fr); column-gap: 14px; row-gap: 0; padding: 10px 12px; }
+.party > .art { grid-column: 1; grid-row: 1 / span 2; width: 112px; margin: 0; }
+.party > h3 { grid-column: 2; grid-row: 1; }
+.party > .where { grid-column: 2; grid-row: 2; }
+.party > dl { grid-column: 2; grid-row: 3 / span 3; align-self: start; }
+.party > select.small { grid-column: 1; grid-row: 3; width: 100%; margin: 6px 0 0; padding: 3px 4px; font-size: 12px; }
+.party > button.small { grid-column: 1; grid-row: 4; width: 100%; margin: 6px 0 0; padding: 3px 6px; font-size: 12px; }
+.party dl { gap: 1px 8px; }
+.party dd.mono { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the steps card fills one screen, so every step (even a short one) can start at the top */
+.stepbox.on, .stepbox.locked.on { min-height: calc(100vh - 236px); }
+
+/* the steps heading, with the Lock for demo button */
+.steps-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 30px 2px 10px; }
+.steps-head h2.group { margin: 0; }
+button.lockbtn { margin: 0; padding: 5px 12px 5px 30px; position: relative; font-size: 13px; border-radius: 999px; background: transparent; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 60%, var(--line)); }
+button.lockbtn::before { content: ""; position: absolute; left: 12px; top: 50%; width: 9px; height: 7px; margin-top: -1px; border: 2px solid currentColor; border-radius: 2px; }
+button.lockbtn::after { content: ""; position: absolute; left: 13.5px; top: 50%; width: 6px; height: 6px; margin-top: -8px; border: 2px solid currentColor; border-bottom: 0; border-radius: 5px 5px 0 0; }
+button.lockbtn:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+body.demo-lock button.lockbtn { background: var(--accent); color: var(--on-accent); }
+body.demo-lock button.lockbtn::after { left: 17px; }
+
+/* locked: the page is a fixed frame of the steps; a long step scrolls inside its own box */
+body.demo-lock { overflow: hidden; }
+body.demo-lock main { height: calc(100vh - 50px); display: flex; flex-direction: column; padding-top: 10px; padding-bottom: 10px; box-sizing: border-box; }
+body.demo-lock main > :not(#steps-head):not(#stepbar):not(.stepbox):not(#stepfoot):not(dialog) { display: none !important; }
+body.demo-lock #steps-head { margin-top: 0; flex: none; }
+body.demo-lock #stepbar { position: static; flex: none; }
+body.demo-lock .stepbox.on { flex: 1; min-height: 0 !important; overflow: auto; }
+body.demo-lock #stepfoot { position: static; flex: none; margin-bottom: 0; }
