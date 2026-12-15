@@ -623,3 +623,4 @@ a.tile.prooftile span { flex: 1; }
 a.tile.prooftile::after { content: "Open \2197"; align-self: flex-start; margin-top: 10px; padding: 4px 11px; border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line)); border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--accent); transition: background .2s ease, color .2s ease; }
 a.tile.prooftile:hover { border-color: var(--accent); box-shadow: 0 8px 22px rgb(0 0 0 / .3), 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent); }
 a.tile.prooftile:hover::after { background: var(--accent); color: var(--on-accent); }
+.roadmap.on .road li:nth-child(4) { animation-delay: .75s; }
