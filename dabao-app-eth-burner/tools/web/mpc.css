@@ -541,3 +541,85 @@ button.tile:hover::after, button.tile:focus-visible::after { background: var(--a
 .road .readmore { display: inline-block; margin-top: 8px; padding: 4px 11px; border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line)); border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--accent); text-decoration: none; transition: background .2s ease, color .2s ease; }
 .road .readmore:hover { background: var(--accent); color: var(--on-accent); }
 .whydlg.single .whyclose { margin-left: auto; }
+
+/* the intro's four quick points */
+.hero .points { list-style: none; margin: 4px 0 14px; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 18px; }
+.hero .points li { position: relative; padding-left: 26px; }
+.hero .points li::before { content: "\2713"; position: absolute; left: 0; top: 1px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); font-size: 11px; font-weight: 800; }
+.hero .points b { display: block; font-size: 15px; }
+.hero .points span { display: block; font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+@media (max-width: 700px) { .hero .points { grid-template-columns: 1fr; } }
+
+/* the four points in one row, as small tiles */
+.hero .points { grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0 14px; }
+.hero .points li { padding: 10px 12px 10px 38px; border: 1px solid var(--line); border-radius: 10px; background: var(--inset); }
+.hero .points li::before { left: 12px; top: 12px; }
+.hero .points b { font-size: 14.5px; }
+.hero .points span { font-size: 13px; }
+@media (max-width: 900px) { .hero .points { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .hero .points { grid-template-columns: 1fr; } }
+
+/* the intro's four points: an open strip with dividers, unlike the boxed tiles further down */
+.hero .strip { list-style: none; margin: 14px 0 12px; padding: 14px 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.hero .strip li { display: grid; grid-template-columns: 42px 1fr; column-gap: 12px; row-gap: 2px; align-content: start; padding: 0 16px; }
+.hero .strip li + li { border-left: 1px solid var(--line); }
+.hero .strip li:first-child { padding-left: 0; }
+.hero .strip i { grid-row: 1 / 3; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); font-style: normal; font-weight: 800; font-size: 19px; letter-spacing: -.02em; }
+.hero .strip li:nth-child(2) i { font-size: 14px; }
+.hero .strip b { font-size: 15px; line-height: 1.25; }
+.hero .strip span { font-size: 13px; color: var(--muted); line-height: 1.4; }
+.hero .pitch { margin: 0 0 4px; }
+@media (max-width: 900px) { .hero .strip { grid-template-columns: repeat(2, 1fr); row-gap: 14px; } .hero .strip li:nth-child(3) { border-left: 0; padding-left: 0; } }
+@media (max-width: 560px) { .hero .strip { grid-template-columns: 1fr; } .hero .strip li { border-left: 0 !important; padding-left: 0; } }
+
+/* the intro's four points as big numbers: read at a glance, unlike any card on the page */
+.hero .stats { list-style: none; margin: 16px 0 14px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
+.hero .stats li { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1px; padding: 4px 10px; }
+.hero .stats li + li { border-left: 1px solid var(--line); }
+.hero .stats strong { font-size: 34px; line-height: 1.05; font-weight: 800; letter-spacing: -.02em; background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 65%, #fff)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero .stats b { font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--text); }
+.hero .stats span { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+@media (max-width: 760px) { .hero .stats { grid-template-columns: repeat(2, 1fr); row-gap: 14px; } .hero .stats li:nth-child(3) { border-left: 0; } .hero .stats strong { font-size: 28px; } }
+
+/* the intro's four points: a plain two-column list */
+.hero .facts-list { margin: 12px 0 14px; padding: 0 0 0 18px; columns: 2; column-gap: 36px; font-size: 15.5px; line-height: 1.5; }
+.hero .facts-list li { break-inside: avoid; margin: 0 0 6px; color: var(--muted); }
+.hero .facts-list li::marker { color: var(--accent); }
+.hero .facts-list b { color: var(--text); font-weight: 700; }
+@media (max-width: 700px) { .hero .facts-list { columns: 1; } }
+
+/* the four points, one under the other: a tick, a bold lead, a quiet sentence, and a hairline between rows */
+.hero .facts-list { columns: 1; list-style: none; padding: 0; margin: 14px 0 14px; max-width: 760px; font-size: 15.5px; }
+.hero .facts-list li { position: relative; margin: 0; padding: 9px 0 9px 32px; border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+.hero .facts-list li:first-child { border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+.hero .facts-list li::before { content: "\2713"; position: absolute; left: 2px; top: 10px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--accent); color: var(--accent); font-size: 11px; font-weight: 800; }
+.hero .facts-list b { margin-right: 4px; }
+
+/* the intro: one readable paragraph, then the four points under it, then the fine print */
+.hero .intro { margin: 8px 0 0; max-width: 760px; font-size: 16.5px; line-height: 1.6; color: var(--text); }
+.hero .intro a { color: var(--accent); }
+.hero .facts-list { margin-top: 14px; }
+.hero .fineprint { margin: 0; font-size: 13px; }
+
+.credits { margin: 28px 2px 8px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; }
+
+/* each point on one line on a normal screen */
+.hero .facts-list { max-width: none; }
+@media (min-width: 820px) { .hero .facts-list li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+
+/* the middle tab has the longest title: give it more room, and draw the gold bar on the chosen tab itself */
+@media (min-width: 761px) {
+  .tileswitch { grid-template-columns: repeat(3, 1fr); }
+  .tileswitch button { padding: 12px 14px 13px; column-gap: 10px; grid-template-columns: 32px 1fr; }
+  .tileswitch button i { width: 32px; height: 32px; font-size: 15px; border-radius: 8px; }
+  .tileswitch button b { font-size: 15px; white-space: nowrap; }
+  .tileswitch button small { font-size: 12px; }
+}
+
+/* the proof links in the same tile style as the other tabs, with an Open pill instead of Read more */
+a.tile.prooftile { position: relative; padding-bottom: 12px; }
+a.tile.prooftile small { font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--accent); }
+a.tile.prooftile span { flex: 1; }
+a.tile.prooftile::after { content: "Open \2197"; align-self: flex-start; margin-top: 10px; padding: 4px 11px; border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line)); border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--accent); transition: background .2s ease, color .2s ease; }
+a.tile.prooftile:hover { border-color: var(--accent); box-shadow: 0 8px 22px rgb(0 0 0 / .3), 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent); }
+a.tile.prooftile:hover::after { background: var(--accent); color: var(--on-accent); }

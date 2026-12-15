@@ -27,42 +27,45 @@
 
   <section class="hero">
     <div class="herohead">
-      <div class="titles"><h1>A Bitcoin signer with no seed phrase</h1>
-      <p class="tags"><span>Remote signing</span><span>Key rotation</span><a href="https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1" target="_blank" rel="noopener" title="The key rotation payment, signed by two boards, on Bitcoin Testnet4">Proven on Bitcoin Testnet</a></p></div>
+      <div class="titles"><h1>A Bitcoin signer with no seed phrase</h1></div>
       <button type="button" id="b-demo-open" class="demobtn"><b>See how it works</b><span>1 minute, no boards needed</span></button>
     </div>
-    <p class="lead">One signing key is split into three shares, kept in three places. <b>Any two sign together, even from two different places. One alone can do nothing.</b></p>
-    <p class="more-in">The whole key never exists anywhere, not even while it is being created, so there is nothing to write down and nothing a thief can copy from one place. The key is split into Shamir secret shares that the parties create together, with no dealer; FROST then signs with any two of them. The signature that comes out is an ordinary one (Schnorr, BIP-340, the kind Bitcoin Taproot uses).</p>
-    <p class="note pitch">Built for Bitcoin, on open hardware. It is the Bitcoin counterpart to the <a href="https://github.com/btchip/ethereum-app" target="_blank" rel="noopener">Universal Ethereum Signer</a> this project grew from. Test network only; not audited.</p>
-    <p class="note proof">It works on real hardware. Two Dabao boards signed <a href="https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1" target="_blank" rel="noopener">this Bitcoin Testnet4 payment</a>; neither one held the whole key.</p>
+    <p class="intro">Seed phrases get lost, copied and stolen. This signer has none. Built for Bitcoin on the open-hardware Baochip-1x Dabao, two boards have already signed <a href="https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1" target="_blank" rel="noopener">a real Bitcoin Testnet4 payment</a> with it, neither one holding the whole key.</p>
+    <ul class="facts-list">
+      <li><b>2-of-3 Shamir shares, no dealer.</b> FROST DKG; the key is never assembled.</li>
+      <li><b>One BIP-340 Schnorr signature.</b> Taproot key-path spend, indistinguishable from single-key.</li>
+      <li><b>Shares sealed on the chip.</b> In the Baochip keystore, used only after the owner approves.</li>
+      <li><b>Remote co-signing.</b> Requests travel AES-256-GCM encrypted over Nostr relays.</li>
+    </ul>
+    <p class="note fineprint">Test network only. Not audited.</p>
   </section>
 
-  <div class="tileswitch" role="tablist" aria-label="Why the Dabao, what this signer uses on it, and where it has signed">
+  <div class="tileswitch" role="tablist" aria-label="Why the Dabao, what we used on the Dabao, and how we proved it using Dabao">
     <button type="button" role="tab" class="on" aria-selected="true" data-set="why"><i aria-hidden="true">&#9670;</i><b>Why the Dabao</b><small>What this chip gives a signer</small></button>
-    <button type="button" role="tab" aria-selected="false" data-set="board"><i aria-hidden="true">&#9881;</i><b>Built on the Dabao</b><small>What this signer uses on the board</small></button>
-    <button type="button" role="tab" aria-selected="false" data-set="proof"><i aria-hidden="true">&#10003;</i><b>Signed for real</b><small>What it has signed, in public</small></button>
+    <button type="button" role="tab" aria-selected="false" data-set="board"><i aria-hidden="true">&#9881;</i><b>What we used on the Dabao</b><small>Every chip capability and part explored</small></button>
+    <button type="button" role="tab" aria-selected="false" data-set="proof"><i aria-hidden="true">&#10003;</i><b>How we proved it using Dabao</b><small>Real payments, a public note, a bug report</small></button>
     <span class="tabbar" aria-hidden="true"></span>
   </div>
   <div class="tilestack" data-at="why">
   <div class="tiles proofs off" data-set="proof">
-    <a class="proofcard" href="https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1" target="_blank" rel="noopener"><small>Bitcoin Testnet4</small><b>Key rotation payment</b><span>Signed by two boards</span></a>
-    <a class="proofcard" href="https://mempool.space/signet/tx/9b02cf48df4a29c5dca6679c475d9a23a311790e3cce49ae079cfe90148a7fb8" target="_blank" rel="noopener"><small>Bitcoin Signet</small><b>Confirmed payment</b><span>Two of three shares signed</span></a>
-    <a class="proofcard" href="https://njump.me/note1ytcul58ycnc0jrj96mu36tt6y5kddz2nqyrkre28ksu0jh8umfwq6j5qqh" target="_blank" rel="noopener"><small>Nostr</small><b>Public note</b><span>Signed by two boards</span></a>
-    <a class="proofcard" href="https://github.com/betrusted-io/xous-core/issues/1039" target="_blank" rel="noopener"><small>GitHub</small><b>Driver bug report</b><span>Found here, sent upstream</span></a>
+    <a class="tile prooftile" href="https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1" target="_blank" rel="noopener"><small>Bitcoin Testnet4</small><b>Key rotation payment</b><span>Signed by two boards</span></a>
+    <a class="tile prooftile" href="https://mempool.space/signet/tx/9b02cf48df4a29c5dca6679c475d9a23a311790e3cce49ae079cfe90148a7fb8" target="_blank" rel="noopener"><small>Bitcoin Signet</small><b>Confirmed payment</b><span>Two of three shares signed</span></a>
+    <a class="tile prooftile" href="https://njump.me/note1ytcul58ycnc0jrj96mu36tt6y5kddz2nqyrkre28ksu0jh8umfwq6j5qqh" target="_blank" rel="noopener"><small>Nostr</small><b>Public note</b><span>Signed by two boards</span></a>
+    <a class="tile prooftile" href="https://github.com/betrusted-io/xous-core/issues/1039" target="_blank" rel="noopener"><small>GitHub</small><b>Driver bug report</b><span>Found here, sent upstream</span></a>
   </div>
   <div class="tiles" data-set="why">
-    <button type="button" class="tile" data-why="0"><b>Shares sealed in the chip</b><span>Each share stays in its own board. The whole key is never in one place.</span></button>
-    <button type="button" class="tile" data-why="1"><b>Key walled off by the MMU</b><span>The chip's MMU keeps the signing program sealed from everything else. Only it can sign.</span></button>
-    <button type="button" class="tile" data-why="2"><b>Three BIO cores</b><span>Touch pad, display and status light, each on its own core, at the same time.</span></button>
-    <button type="button" class="tile" data-why="3"><b>Open silicon</b><span>A co-signer's board can be checked, not only trusted.</span></button>
+    <button type="button" class="tile" data-why="0"><b>Shares never leave the chip</b><span>Each share stays in its board's keystore. The whole key exists nowhere.</span></button>
+    <button type="button" class="tile" data-why="1"><b>MMU-isolated signer</b><span>USB code runs in a separate process. It cannot read a share or skip approval.</span></button>
+    <button type="button" class="tile" data-why="2"><b>I/O on the BIO cores</b><span>Touch, display and light on 3 of 4 cores, in parallel. Touch needs no added part.</span></button>
+    <button type="button" class="tile" data-why="3"><b>Verifiable to the silicon</b><span>Open chip design; bootloader rebuilt and matched hash for hash on our board.</span></button>
   </div>
   <div class="tiles six off" data-set="board">
-    <button type="button" class="tile" data-why="0"><b>Touch pad</b><span>A bare pad is the yes. Nothing signs without a fingertip.</span></button>
-    <button type="button" class="tile" data-why="1"><b>Display</b><span>The board shows the request itself before it asks.</span></button>
-    <button type="button" class="tile" data-why="2"><b>Status light</b><span>Blue, amber, green, red: what the board is doing.</span></button>
-    <button type="button" class="tile" data-why="3"><b>Buttons</b><span>Green approves. Red refuses at once.</span></button>
-    <button type="button" class="tile" data-why="4"><b>True random numbers</b><span>Secrets come from the chip's own generator.</span></button>
-    <button type="button" class="tile" data-why="5"><b>MMU isolation</b><span>Plug in, no driver. The MMU keeps the USB side away from the key.</span></button>
+    <button type="button" class="tile" data-why="0"><b>MMU isolation</b><span>USB code and signer in separate processes; the keystore serves only the signer.</span></button>
+    <button type="button" class="tile" data-why="1"><b>Hardware random numbers</b><span>Key shares and nonces come from the chip's own TRNG.</span></button>
+    <button type="button" class="tile" data-why="2"><b>Touch on a BIO core</b><span>A BIO core times a bare pad. No added part.</span></button>
+    <button type="button" class="tile" data-why="3"><b>Display on a BIO core</b><span>Decodes the request and shows it before asking.</span></button>
+    <button type="button" class="tile" data-why="4"><b>Status light on a BIO core</b><span>Blue idle, amber waiting, green done, red refused.</span></button>
+    <button type="button" class="tile" data-why="5"><b>Buttons</b><span>Green approves, red refuses. Read to the end first.</span></button>
   </div>
 
   </div>
@@ -296,7 +299,7 @@
     <div class="whyhead"><span id="why-kicker">Why the Dabao</span><span id="why-count" class="whycount"></span><button type="button" id="why-close" class="whyclose" aria-label="Close">&times;</button></div>
     <div class="whybody">
       <article class="whycard" data-set="why" data-why="0">
-        <h2>Shares sealed in the chip</h2>
+        <h2>Shares never leave the chip</h2>
         <p>Each board keeps its share in the chip's own keystore, and stores or uses it only after a touch. No device ever holds the whole key.</p>
         <svg class="arch shares" viewBox="0 0 720 230" role="img" aria-label="Board Green and Board Black each keep one share locked in the chip's keystore. The browser keeps the third share in its storage, not sealed. The whole key does not exist anywhere.">
           <rect class="box good" x="20" y="14" width="200" height="104" rx="12"/><text class="t" x="120" y="42">Board Green</text><g class="lk" transform="translate(84 70)"><path d="M-6 -2v-5a6 6 0 0 1 12 0v5"/><rect x="-9" y="-2" width="18" height="14" rx="3"/></g><text class="k" x="136" y="80">share 1</text><text class="s" x="120" y="106">in the chip's keystore</text>
@@ -312,7 +315,7 @@
         </ul>
       </article>
       <article class="whycard" data-set="why" data-why="1">
-        <h2>The chip's MMU walls off the key</h2>
+        <h2>MMU-isolated signer</h2>
         <p>The firmware is two separate programs. The <i>front desk</i> talks to the computer over USB. The <i>approver</i> holds the share, reads the touch pad and signs. The chip's MMU keeps their memory apart, and the chip's key storage accepts one connection only, which the approver takes at start-up: the front desk is refused. So if the USB-facing code were ever taken over, it could only ask; a signature still waits for a touch.</p>
         <svg class="arch" viewBox="0 0 720 196" role="img" aria-label="The computer talks over USB to the front desk. A wall kept by the chip's MMU separates the front desk from the approver. Only the approver reaches the key storage; the front desk is refused.">
           <rect class="box" x="6" y="58" width="118" height="64" rx="10"/><text class="t" x="65" y="86">Computer</text><text class="s" x="65" y="104">not trusted</text>
@@ -333,7 +336,7 @@
         <p class="ours"><b>What is ours.</b> The wall comes with the chip. Splitting the signer into two programs and locking the key storage to one of them is this project's work: on a standard board image, the key storage accepts any program.</p>
       </article>
       <article class="whycard" data-set="why" data-why="2">
-        <h2>BIO cores</h2>
+        <h2>I/O on the BIO cores</h2>
         <p>The touch pad, the display and the status light each run on their own BIO core, at the same time.</p>
         <svg class="arch bio" viewBox="0 0 720 236" role="img" aria-label="Inside the chip, the main processor approves and signs. Three of its four small BIO cores each drive one part at the same time: the touch pad, the display and the status light.">
           <rect class="chip" x="10" y="10" width="440" height="216" rx="16"/><text class="w" x="105" y="40">the Baochip-1x</text>
@@ -357,7 +360,7 @@
         <span class="note">Running three at once exposed a typing mistake in a driver of the open-source operating system (<code>0xb0111</code> where <code>0b0111</code> is meant): a mistake in software, not in the chip. The firmware works around it, and it is <a href="https://github.com/betrusted-io/xous-core/issues/1039" target="_blank" rel="noopener">reported upstream</a>.</span>
       </article>
       <article class="whycard" data-set="why" data-why="3">
-        <h2>Open silicon</h2>
+        <h2>Verifiable to the silicon</h2>
         <p>With a shared key you also rely on your co-signer's board. This chip's design is published and its bootloader can be rebuilt and matched, so that board can be checked, not only trusted.</p>
         <svg class="arch chain" viewBox="0 0 720 162" role="img" aria-label="Four layers, each open to checking: the chip's design is published, the silicon can be imaged and compared, the bootloader was rebuilt and matched on the test board, and the operating system is open source.">
           <rect class="box" x="6" y="20" width="160" height="92" rx="12"/><text class="t" x="86" y="50">Chip design</text><text class="s" x="86" y="72">published</text><text class="s" x="86" y="90">source</text>
@@ -374,17 +377,29 @@
         </ul>
       </article>
       <article class="whycard" data-set="board" data-why="0">
-        <h2>Touch pad</h2>
+        <h2>MMU isolation</h2>
+        <p><b>Nothing to install.</b> The board appears to the computer as a plain USB device that Chrome or Edge can talk to directly (WebHID). Plug in the board, open this page, and choose the board.</p>
+        <p><b>USB is the risky side.</b> Whatever a computer sends arrives here first, so this is where an attack would start. On the board, one small program, the <i>front desk</i>, does all the USB work and nothing else. It holds no share and cannot sign.</p>
+        <p><b>What we added.</b> The signer this project started from was a single program. We split it in two, so the chip's MMU wall stands between USB and the key, and we locked the chip's key storage to the other program. At every start the board tests this itself: the front desk tries to open the key storage, and is refused.</p>
+        <p class="note">The page only carries messages between the boards. It checks every signature itself.</p>
+      </article>
+      <article class="whycard" data-set="board" data-why="1">
+        <h2>Hardware random numbers</h2>
+        <p>A board's share of the key, and the one-time secret numbers each signature needs, come from the chip's own hardware random number generator.</p>
+        <p>They are made inside the board and are not supplied by the computer or the web page.</p>
+      </article>
+      <article class="whycard" data-set="board" data-why="2">
+        <h2>Touch on a BIO core</h2>
         <p>A bare pad on the board, pin PB1, is the "yes". No part is added: a BIO core measures how long the pad takes to charge, and a fingertip makes that longer.</p>
         <p>A request waits up to 15 seconds for the touch. A finger that is already resting on the pad approves nothing: it has to leave and come back.</p>
       </article>
-      <article class="whycard" data-set="board" data-why="1">
-        <h2>Display</h2>
+      <article class="whycard" data-set="board" data-why="3">
+        <h2>Display on a BIO core</h2>
         <p>A small 240 x 240 display, driven by one BIO core, shows every request before the board asks for a touch. What it shows is worked out by the board, not taken from the computer.</p>
         <p>For a Bitcoin payment it shows each address in full and the fee. If the request does not match what is to be signed, or cannot be shown, the board refuses and does not ask for a touch.</p>
       </article>
-      <article class="whycard" data-set="board" data-why="2">
-        <h2>Status light</h2>
+      <article class="whycard" data-set="board" data-why="4">
+        <h2>Status light on a BIO core</h2>
         <p>One coloured light, driven by its own BIO core, tells you what the board is doing from across the desk. It works with or without the display.</p>
         <ul class="lights">
           <li><i class="dot blue"></i><b>Blue</b><span>idle</span></li>
@@ -394,7 +409,7 @@
         </ul>
         <p class="note">Green and red last five seconds, then the light is blue again, so an old green never looks like a new approval.</p>
       </article>
-      <article class="whycard" data-set="board" data-why="3">
+      <article class="whycard" data-set="board" data-why="5">
         <h2>Buttons</h2>
         <ul class="lights">
           <li><i class="dot green"></i><b>Green button</b><span>approves</span></li>
@@ -403,18 +418,6 @@
         </ul>
         <p><b>Read to the end.</b> A request longer than the display cannot be approved until its last line has been shown.</p>
         <p><b>A held button does nothing.</b> A button counts only after the board has seen it released, so a shorted wire approves nothing.</p>
-      </article>
-      <article class="whycard" data-set="board" data-why="4">
-        <h2>True random numbers</h2>
-        <p>A board's share of the key, and the one-time secret numbers each signature needs, come from the chip's own hardware random number generator.</p>
-        <p>They are made inside the board and are not supplied by the computer or the web page.</p>
-      </article>
-      <article class="whycard" data-set="board" data-why="5">
-        <h2>MMU isolation: no driver, and no way to the key</h2>
-        <p><b>Nothing to install.</b> The board appears to the computer as a plain USB device that Chrome or Edge can talk to directly (WebHID). Plug in the board, open this page, and choose the board.</p>
-        <p><b>USB is the risky side.</b> Whatever a computer sends arrives here first, so this is where an attack would start. On the board, one small program, the <i>front desk</i>, does all the USB work and nothing else. It holds no share and cannot sign.</p>
-        <p><b>What we added.</b> The signer this project started from was a single program. We split it in two, so the chip's MMU wall stands between USB and the key, and we locked the chip's key storage to the other program. At every start the board tests this itself: the front desk tries to open the key storage, and is refused.</p>
-        <p class="note">The page only carries messages between the boards. It checks every signature itself.</p>
       </article>
       <article class="whycard" data-set="next" data-why="0" id="bip360">
         <h2>A new key that stays hidden: BIP-360</h2>
@@ -475,6 +478,7 @@
     </details>
   </section>
 
+  <p class="note credits"><b>Credits.</b> The USB transport and message framing come from btchip's <a href="https://github.com/btchip/ethereum-app" target="_blank" rel="noopener">Universal Ethereum Signer</a>, which this repository is forked from. The Bitcoin MPC signer, its firmware features and these pages are BlocksIndia's. Threshold signing uses the Zcash Foundation's <a href="https://github.com/ZcashFoundation/frost" target="_blank" rel="noopener">FROST</a> library.</p>
 </main>
 
 <script type="module" src="mpc.js"></script>
