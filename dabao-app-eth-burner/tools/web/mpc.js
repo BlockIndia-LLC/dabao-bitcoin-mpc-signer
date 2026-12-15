@@ -579,7 +579,7 @@ function render() {
     const card = el("div", "party" + (p.share ? ` has s${p.share}` : ""));
     card.append(deviceArt(p), el("h3", "", label(p)), el("p", "where", `Share kept ${p.where}`));
     const dl = el("dl");
-    const row = (k, v, mono) => dl.append(el("dt", "", k), el("dd", mono ? "mono" : "", v));
+    const row = (k, v, mono) => { const dd = el("dd", mono ? "mono" : "", v); if (mono) dd.title = v; dl.append(el("dt", "", k), dd); };
     row("Software", p.version || "–");
     row("Holds", p.share ? `share ${p.share} of ${p.of}` : "no share");
     if (p.key) { row("Shared key", hex(p.key), true); row("Setup check", p.check, true); }
@@ -594,7 +594,8 @@ function render() {
       pick.disabled = busy;
       pick.onchange = () => { setNick(p, pick.value); render(); };
       card.append(pick);
-      const drop = el("button", "quiet small", "Remove from this window");
+      const drop = el("button", "quiet small", "Remove");
+      drop.title = "Remove this board from this window";
       drop.disabled = busy;
       drop.onclick = guard(() => detach(p));
       card.append(drop);

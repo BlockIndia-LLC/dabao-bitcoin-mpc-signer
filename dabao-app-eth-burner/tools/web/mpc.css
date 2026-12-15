@@ -719,3 +719,14 @@ body.logdock-on main { margin-right: 404px; margin-left: max(16px, calc((100vw -
 
 /* with the log beside the page, the one-line live view in the footer is not needed */
 body.logdock-on .stepfoot .live { visibility: hidden; }
+
+/* a board card: picture, colour and Remove on the left; name and details on the right */
+.party { grid-template-columns: 112px minmax(0, 1fr); column-gap: 14px; row-gap: 0; padding: 10px 12px; }
+.party > .art { grid-column: 1; grid-row: 1 / span 2; width: 112px; margin: 0; }
+.party > h3 { grid-column: 2; grid-row: 1; }
+.party > .where { grid-column: 2; grid-row: 2; }
+.party > dl { grid-column: 2; grid-row: 3 / span 3; align-self: start; }
+.party > select.small { grid-column: 1; grid-row: 3; width: 100%; margin: 6px 0 0; padding: 3px 4px; font-size: 12px; }
+.party > button.small { grid-column: 1; grid-row: 4; width: 100%; margin: 6px 0 0; padding: 3px 6px; font-size: 12px; }
+.party dl { gap: 1px 8px; }
+.party dd.mono { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
