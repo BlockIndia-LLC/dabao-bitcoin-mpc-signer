@@ -172,7 +172,7 @@
       <dl class="kv">
         <dt>Network</dt>
         <dd><select id="net"><option value="signet">Signet</option><option value="testnet4">Testnet4</option></select></dd>
-        <dt>Address</dt>
+        <dt>Address <span class="info" tabindex="0" aria-describedby="addr-tip">i<span id="addr-tip" role="tooltip"><b>Where this address comes from</b>The shared public key: each party adds the public part of its share; no secret is ever combined. That key becomes a Taproot address (BIP-86, key path only), like any one-key wallet. Any two shares sign for it with FROST, one ordinary Schnorr signature. The whole private key has never existed.</span></span></dt>
         <dd><code id="btc-addr">create a key first</code></dd>
         <dt>Coins</dt>
         <dd id="btc-coins">not checked yet</dd>

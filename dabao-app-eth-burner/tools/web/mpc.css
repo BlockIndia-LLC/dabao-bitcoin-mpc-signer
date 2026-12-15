@@ -789,3 +789,9 @@ body.demo-lock #stepfoot { position: static; flex: none; margin-bottom: 0; }
 .rp-arrow { align-self: center; font-size: 22px; color: var(--accent); }
 .rotpair #b-rp-refresh { align-self: center; margin: 0; white-space: nowrap; }
 @media (max-width: 760px) { .rotpair { grid-template-columns: 1fr; } .rp-arrow { transform: rotate(90deg); justify-self: center; } }
+
+/* an info mark with a note on hover or focus */
+.info { position: relative; display: inline-grid; place-items: center; width: 16px; height: 16px; margin-left: 4px; border-radius: 50%; border: 1px solid var(--accent); color: var(--accent); font: italic 700 11px/1 Georgia, serif; cursor: help; vertical-align: 1px; }
+.info > [role="tooltip"] { position: absolute; z-index: 20; left: 22px; top: -8px; width: 340px; padding: 10px 12px; border: 1px solid var(--accent); border-radius: 10px; background: var(--panel); color: var(--text); font: 400 13px/1.5 "Segoe UI", Inter, Arial, sans-serif; font-style: normal; text-transform: none; letter-spacing: 0; box-shadow: 0 12px 30px rgb(0 0 0 / .45); opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity .15s ease, transform .15s ease, visibility .15s; }
+.info > [role="tooltip"] b { display: block; margin-bottom: 4px; color: var(--accent); }
+.info:hover > [role="tooltip"], .info:focus > [role="tooltip"] { opacity: 1; visibility: visible; transform: none; }
