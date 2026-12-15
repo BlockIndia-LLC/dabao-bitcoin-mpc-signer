@@ -608,7 +608,7 @@ What is checked, and what is not:
 
 ### What could come next
 
-Four features that are not built. Replacing and renewing shares are in the FROST library this signer already uses
+Five features that are not built. Replacing and renewing shares are in the FROST library this signer already uses
 (`frost-secp256k1-tr` 2.2, modules `keys::repairable` and `keys::refresh`), so neither needs new
 cryptography, only the requests on the board and the steps on the page.
 
@@ -621,6 +621,9 @@ cryptography, only the requests on the board and the steps on the page.
 * **Spend and rotate.** Every payment sends its change to the next key, so each key holds coins once
   and its public key is exposed only briefly. It builds on key rotation (firmware 0.14.0), which today
   moves all the coins to the next key as a step of its own.
+* **Create a key from different places.** Run the three key-creation rounds (`keygen-1` to `keygen-3`)
+  over the same encrypted relay link that signing from another place uses, so co-signers never need to
+  meet, even to set up. Today the link carries only status and the two signing rounds.
 * **A post-quantum signature on the setup check.** After key creation, each board would also sign the
   setup check with a post-quantum scheme (ML-DSA, FIPS 204, or the hash-based SLH-DSA, FIPS 205),
   under a key of its own that never leaves the chip. Co-signers could then confirm each other's boards

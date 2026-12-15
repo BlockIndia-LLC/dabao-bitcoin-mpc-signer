@@ -226,15 +226,16 @@
 
   <section id="s7" class="stepbox roadmap" data-n="7">
     <h2>What comes next</h2>
-    <p class="road-lead">Key rotation moves the coins to a fresh key. Five steps would take this further. <b>None of them is built yet.</b></p>
+    <p class="road-lead">Key rotation moves the coins to a fresh key. Six steps would take this further. <b>None of them is built yet.</b></p>
     <ol class="road">
       <li><span class="road-dot">1</span><div><small>Bitcoin proposal, draft</small><b>Keys that stay hidden (BIP-360)</b><p>Each key rotation could move the coins to a key nobody has seen yet.</p><a class="readmore" href="#bip360">Read more &#8594;</a></div></li>
       <li><span class="road-dot">2</span><div><small>Next on top of key rotation</small><b>Spend and rotate</b><p>Every payment sends its change to the next key, so each key holds coins once and its public key is exposed only briefly.</p></div></li>
-      <li><span class="road-dot">3</span><div><small>Already in the FROST library</small><b>Replace a lost share</b><p>The two holders that are left help a new board to a share of the same key. The whole key is still never in one place, and the Bitcoin address stays the same.</p></div></li>
-      <li><span class="road-dot">4</span><div><small>Already in the FROST library</small><b>Renew all shares</b><p>Every holder gets a fresh share of the same key, and the old shares stop working. A stolen board's share becomes useless.</p></div></li>
-      <li><span class="road-dot">5</span><div><small>Post-quantum, on the chip</small><b>A post-quantum setup check</b><p>Each board also signs the setup check with ML-DSA or SLH-DSA, under a key that never leaves the chip. Co-signers can confirm each other's boards in a way a quantum computer cannot forge.</p></div></li>
+      <li><span class="road-dot">3</span><div><small>Next on top of remote signing</small><b>Create a key from different places</b><p>Run the three key-creation rounds over the same encrypted relay link, so co-signers never need to meet, even to set up.</p></div></li>
+      <li><span class="road-dot">4</span><div><small>Already in the FROST library</small><b>Replace a lost share</b><p>The two holders that are left help a new board to a share of the same key. The whole key is still never in one place, and the Bitcoin address stays the same.</p></div></li>
+      <li><span class="road-dot">5</span><div><small>Already in the FROST library</small><b>Renew all shares</b><p>Every holder gets a fresh share of the same key, and the old shares stop working. A stolen board's share becomes useless.</p></div></li>
+      <li><span class="road-dot">6</span><div><small>Post-quantum, on the chip</small><b>A post-quantum setup check</b><p>Each board also signs the setup check with ML-DSA or SLH-DSA, under a key that never leaves the chip. Co-signers can confirm each other's boards in a way a quantum computer cannot forge.</p></div></li>
     </ol>
-    <p class="note">The two share features need no new cryptography: the FROST library this signer uses already has them. BIP-360 is not part of Bitcoin today. Bitcoin does not accept post-quantum signatures, so step 5 protects the check between boards, not the coins. None has been tried here, in code or on a board.</p>
+    <p class="note">The two share features need no new cryptography: the FROST library this signer uses already has them. BIP-360 is not part of Bitcoin today. Bitcoin does not accept post-quantum signatures, so step 6 protects the check between boards, not the coins. None has been tried here, in code or on a board.</p>
   </section>
 
   <div id="stepfoot" class="stepfoot">
