@@ -1256,6 +1256,45 @@ async function sendBitcoin() {
 // address (signed with the key in use), and only then put it in use, which erases the old shares.
 // Every step asks each board's owner. Nothing here needs the old key to leave the boards.
 const MOVE_MOST = 8;                            // coins moved in one transaction: each needs a touch per board
+// The old and the new address side by side, with their balances, so a rotation can be watched as the
+// coins move. Kept after the switch (the old key is gone then), until another key is made.
+function rotPair() {
+  const net = $("net").value;
+  if (btc && rot) { const pair = { net, old: btc.address, new: rot.address }; try { localStorage.setItem("mpc-rotpair", JSON.stringify(pair)); } catch {} return pair; }
+  try { const saved = JSON.parse(localStorage.getItem("mpc-rotpair") || "null"); if (saved && btc && saved.new === btc.address && saved.net === net) return { ...saved, switched: true }; } catch {}
+  return { net, old: btc?.address ?? null, new: null };
+}
+function showPair() {
+  const pair = rotPair(), url = a => `https://mempool.space/${pair.net}/address/${a}`;
+  const put = (id, addr, empty) => { const e = $(id); e.textContent = addr ?? empty; if (addr) e.href = url(addr); else e.removeAttribute("href"); };
+  put("rp-old", pair.old, "create a key first");
+  put("rp-new", pair.new, "create the next key (A)");
+  $("rp-old-label").textContent = pair.switched ? "Old key (erased)" : "Old key (in use)";
+  $("rp-new-label").textContent = pair.switched ? "New key (in use)" : "New key (next)";
+  const key = `${pair.old}|${pair.new}`;
+  if (showPair.key !== key) { showPair.key = key; $("rp-old-bal").textContent = "–"; $("rp-new-bal").textContent = "–"; }
+  $("b-rp-refresh").disabled = !pair.old && !pair.new;
+}
+async function balance(address) {
+  const r = await reach(`/api/address/${address}`);
+  if (!r.ok) throw new Error(`${service.name} answered ${r.status}`);
+  const a = await r.json(), c = a.chain_stats, m = a.mempool_stats;
+  return { sure: BigInt(c.funded_txo_sum) - BigInt(c.spent_txo_sum), pending: BigInt(m.funded_txo_sum) - BigInt(m.spent_txo_sum) };
+}
+async function refreshPair() {
+  const pair = rotPair();
+  for (const [which, addr] of [["old", pair.old], ["new", pair.new]]) {
+    const box = $(`rp-${which}-bal`);
+    if (!addr) { box.textContent = "–"; continue; }
+    box.textContent = "checking…";
+    try {
+      const b = await balance(addr);
+      box.textContent = `${b.sure + b.pending} sat` + (b.pending ? ` (${b.pending > 0n ? "+" : ""}${b.pending} unconfirmed)` : "");
+      box.closest(".addrbox").classList.toggle("has", b.sure + b.pending > 0n);
+    } catch (e) { box.textContent = "could not check"; log(`balance: ${e.message}`); }
+  }
+  log(`balances: old ${$("rp-old-bal").textContent}, new ${$("rp-new-bal").textContent}`);
+}
 let rot = null;                                 // { key, check, q, address } of the next key the parties here agree on
 const rotDid = { key: "", tested: false, moved: false };   // what this window saw done with that next key
 
@@ -1276,6 +1315,7 @@ async function renderRotate() {
   if (!n?.agreed) rot = null;
   else if (!rot || rot.key !== n.key) { const q = await taprootOutputKey(unhex(n.key).subarray(1)); rot = { key: n.key, check: n.check, q, address: p2trAddress(q) }; }
   $("rot-key").textContent = rot ? `${rot.key} (${rot.check})` : "none yet";
+  showPair();
   $("rot-addr").textContent = rot ? rot.address : "none yet";
   const state = $("rot-state");
   state.className = "note";
@@ -1376,6 +1416,7 @@ async function rotMove() {
     box.append(el("span", "good", `Accepted by the Bitcoin ${net} network: ${total - fee} satoshi now belong to the next key's address.\nSigned by ${label(pair[0])} and ${label(pair[1])} with the key in use.${left ? `\n${left} more coin${left > 1 ? "s are" : " is"} still at the old address: run this step again.` : ""}\nTransaction: `), link);
     log(`bitcoin ${net}: moved ${total - fee} satoshi to the next key, transaction ${id}`);
     rotDid.moved = !left;
+    setTimeout(() => refreshPair().catch(() => {}), 2000);
   } catch (e) { out("rot-out", `Not moved: ${e.message}`, "bad"); throw e; }
 }
 
@@ -1667,6 +1708,7 @@ async function start() {
   $("b-rot-new").onclick = guard(rotNew);
   $("b-rot-test").onclick = guard(rotTest);
   $("b-rot-move").onclick = guard(rotMove);
+  $("b-rp-refresh").onclick = () => refreshPair();
   $("b-rot-use").onclick = guard(rotUse);
   $("net").onchange = () => { $("btc-coins").textContent = "not checked yet"; render(); };
   $("b-invite").onclick = () => invite().catch(e => log(`remote: ${e.message}`));
