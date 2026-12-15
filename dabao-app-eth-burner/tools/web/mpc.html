@@ -32,7 +32,7 @@
       <button type="button" id="b-demo-open" class="demobtn"><b>See how it works</b><span>1 minute, no boards needed</span></button>
     </div>
     <p class="lead">One signing key is split into three shares, kept in three places. <b>Any two sign together, even from two different places. One alone can do nothing.</b></p>
-    <p class="more-in">The whole key never exists anywhere, not even while it is being created, so there is nothing to write down and nothing a thief can copy from one place. The signature that comes out is an ordinary one (Schnorr, BIP-340, the kind Bitcoin Taproot uses).</p>
+    <p class="more-in">The whole key never exists anywhere, not even while it is being created, so there is nothing to write down and nothing a thief can copy from one place. The key is split into Shamir secret shares that the parties create together, with no dealer; FROST then signs with any two of them. The signature that comes out is an ordinary one (Schnorr, BIP-340, the kind Bitcoin Taproot uses).</p>
     <p class="note pitch">Built for Bitcoin, on open hardware. It is the Bitcoin counterpart to the <a href="https://github.com/btchip/ethereum-app" target="_blank" rel="noopener">Universal Ethereum Signer</a> this project grew from. Test network only; not audited.</p>
     <p class="note proof">It works on real hardware. Two Dabao boards signed <a href="https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1" target="_blank" rel="noopener">this Bitcoin Testnet4 payment</a>; neither one held the whole key.</p>
   </section>

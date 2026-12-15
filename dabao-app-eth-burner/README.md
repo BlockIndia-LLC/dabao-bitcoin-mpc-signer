@@ -215,7 +215,9 @@ identity and the money are held by different keys.
 ### How it works
 
 The signing scheme is FROST over secp256k1, from the Zcash Foundation's `frost-secp256k1-tr` crate
-(2.2), 2 of 2 or 2 of 3. This repository adds the part around it: the board's side of the protocol
+(2.2), 2 of 2 or 2 of 3. The key is split with **Shamir secret sharing**: each party holds one Shamir
+share. The shares are made by the parties together, with FROST's distributed key generation, so there is
+no dealer who ever knew the whole key. FROST is the signing method on top of those shares. This repository adds the part around it: the board's side of the protocol
 (`src/mpc.rs`), the touch, the storage, the checks below, and the hosts that carry the messages.
 
 The computer only carries messages between the parties. Each board checks what it is given:
@@ -550,6 +552,11 @@ Without boards:
 * **The setup check has to be compared.** The boards cannot see each other. If nobody compares the
   checks after key creation, a computer in the middle during key creation goes unnoticed.
 * A computer that withholds messages can stop a signature. It cannot forge one.
+* **Not post-quantum.** The signatures are Schnorr signatures on secp256k1, the same kind Bitcoin uses
+  today. A large enough quantum computer could work out a key from its public key, and so forge them,
+  as it could for Bitcoin itself. Key rotation (below) limits how long a public key holds coins;
+  BIP-360, a draft Bitcoin proposal, would keep the next key hidden until it is spent. Neither makes
+  the signature itself quantum-safe.
 * The whole thing is new code, not audited. Test networks and test money only.
 
 ### Key rotation (firmware 0.14.0)
