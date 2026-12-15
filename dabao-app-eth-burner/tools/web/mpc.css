@@ -625,3 +625,7 @@ a.tile.prooftile:hover { border-color: var(--accent); box-shadow: 0 8px 22px rgb
 a.tile.prooftile:hover::after { background: var(--accent); color: var(--on-accent); }
 .roadmap.on .road li:nth-child(4) { animation-delay: .75s; }
 .roadmap.on .road li:nth-child(5) { animation-delay: .95s; }
+
+/* three proof tiles now */
+.tilestack .tiles.proofs { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 760px) { .tilestack .tiles.proofs { grid-template-columns: 1fr; } }
