@@ -31,12 +31,11 @@
       <p class="tags"><span>Remote signing</span><span>Key rotation</span><a href="https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1" target="_blank" rel="noopener" title="The key rotation payment, signed by two boards, on Bitcoin Testnet4">Proven on Bitcoin Testnet</a></p></div>
       <button type="button" id="b-demo-open" class="demobtn"><b>See how it works</b><span>1 minute, no boards needed</span></button>
     </div>
-    <p class="lead">One signing key is split into three shares, kept in three places. <b>Any two sign together, even from two different places. One alone can do nothing.</b></p>
     <ul class="points">
-      <li><b>No seed phrase</b><span>The whole key never exists, not even while it is made. Nothing to write down, and no single device to steal it from.</span></li>
-      <li><b>Shamir shares, no dealer</b><span>The parties create the shares together. Nobody ever holds the whole key.</span></li>
-      <li><b>Any two of three sign</b><span>FROST signs with two shares. One share alone can do nothing.</span></li>
-      <li><b>An ordinary Bitcoin signature</b><span>Schnorr (BIP-340), the kind Taproot uses. Nobody can tell it took two devices.</span></li>
+      <li><b>No seed phrase</b><span>Nothing to write down or steal.</span></li>
+      <li><b>Three shares, any two sign</b><span>Shamir shares, made with no dealer. One alone can't sign.</span></li>
+      <li><b>Remote signing</b><span>Approve from another place, on your own board.</span></li>
+      <li><b>A normal Bitcoin signature</b><span>Schnorr (BIP-340), as Taproot uses.</span></li>
     </ul>
     <p class="note pitch">Built for Bitcoin, on open hardware. It is the Bitcoin counterpart to the <a href="https://github.com/btchip/ethereum-app" target="_blank" rel="noopener">Universal Ethereum Signer</a> this project grew from. Test network only; not audited.</p>
     <p class="note proof">It works on real hardware. Two Dabao boards signed <a href="https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1" target="_blank" rel="noopener">this Bitcoin Testnet4 payment</a>; neither one held the whole key.</p>

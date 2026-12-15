@@ -549,3 +549,12 @@ button.tile:hover::after, button.tile:focus-visible::after { background: var(--a
 .hero .points b { display: block; font-size: 15px; }
 .hero .points span { display: block; font-size: 13.5px; color: var(--muted); line-height: 1.45; }
 @media (max-width: 700px) { .hero .points { grid-template-columns: 1fr; } }
+
+/* the four points in one row, as small tiles */
+.hero .points { grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0 14px; }
+.hero .points li { padding: 10px 12px 10px 38px; border: 1px solid var(--line); border-radius: 10px; background: var(--inset); }
+.hero .points li::before { left: 12px; top: 12px; }
+.hero .points b { font-size: 14.5px; }
+.hero .points span { font-size: 13px; }
+@media (max-width: 900px) { .hero .points { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .hero .points { grid-template-columns: 1fr; } }
