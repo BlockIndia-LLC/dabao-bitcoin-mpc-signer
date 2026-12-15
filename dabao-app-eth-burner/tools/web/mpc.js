@@ -1638,7 +1638,7 @@ async function start() {
     if (set) whyCards = [...why.querySelectorAll(`.whycard[data-set="${set}"]`)];
     whyAt = (n + whyCards.length) % whyCards.length;
     for (const c of why.querySelectorAll(".whycard")) c.classList.toggle("on", c === whyCards[whyAt]);
-    if (set) $("why-kicker").textContent = { board: "Built on the Dabao", next: "What comes next" }[set] ?? "Why the Dabao";
+    if (set) $("why-kicker").textContent = { board: "What we used on the Baochip", next: "What comes next" }[set] ?? "Why the Dabao";
     why.classList.toggle("single", whyCards.length === 1);
     $("why-count").textContent = `${whyAt + 1} of ${whyCards.length}`;
     $("why-next").textContent = `Next: ${whyCards[(whyAt + 1) % whyCards.length].querySelector("h2").textContent}`;

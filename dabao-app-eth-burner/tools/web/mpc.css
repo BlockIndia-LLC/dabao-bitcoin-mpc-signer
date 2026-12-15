@@ -606,3 +606,14 @@ button.tile:hover::after, button.tile:focus-visible::after { background: var(--a
 /* each point on one line on a normal screen */
 .hero .facts-list { max-width: none; }
 @media (min-width: 820px) { .hero .facts-list li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+
+/* the middle tab has the longest title: give it more room, and draw the gold bar on the chosen tab itself */
+@media (min-width: 761px) {
+  .tileswitch { grid-template-columns: 1fr 1.45fr 1fr; }
+  .tileswitch button { padding: 12px 14px 13px; column-gap: 10px; grid-template-columns: 32px 1fr; }
+  .tileswitch button i { width: 32px; height: 32px; font-size: 15px; border-radius: 8px; }
+  .tileswitch button b { font-size: 15px; white-space: nowrap; }
+  .tileswitch button small { font-size: 12px; }
+}
+.tileswitch .tabbar { display: none; }
+.tileswitch button.on::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--accent); }
