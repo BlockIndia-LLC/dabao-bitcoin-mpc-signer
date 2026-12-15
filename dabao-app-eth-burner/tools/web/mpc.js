@@ -431,6 +431,11 @@ function out(id, text, cls) {
   const box = $(id);
   box.textContent = "";
   if (text) box.append(el("span", cls, text));
+  // A result the viewer would have to scroll to is brought into view, above the sticky Back and Next.
+  if (text && box.offsetParent) {
+    const r = box.getBoundingClientRect(), foot = $("stepfoot")?.getBoundingClientRect().height ?? 0;
+    if (r.bottom > innerHeight - foot || r.top < 0) box.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
 }
 
 function setState(state, text) { document.body.dataset.state = state; $("st").textContent = text; }
@@ -485,7 +490,8 @@ const did = { sign: false, btc: false, note: false, rot: false };
 // One step is on screen at a time; the others wait beside it. Moving slides the new one in from
 // the side it comes from.
 let stepAt = 1;
-function showStep(n) {
+// `bring`: also scroll so the step bar sits at the top and the new step starts in view.
+function showStep(n, bring = false) {
   n = Math.max(1, Math.min(7, n));
   const from = n < stepAt ? "from-left" : n > stepAt ? "from-right" : "";
   for (let k = 1; k <= 7; k++) {
@@ -503,6 +509,12 @@ function showStep(n) {
   if (n < 7) $("b-step-next").textContent = `Next: ${name(n + 1)}`;
   $("b-step-next").classList.toggle("ahead", n === 6);
   $("step-count").textContent = n === 7 ? "Looking ahead" : `Step ${n} of 6`;
+  if (bring) bringSteps();
+}
+// Put the step bar at the top of the screen, under the page's own bar, so a step is read from its start.
+function bringSteps() {
+  const bar = $("stepbar"), top = bar.getBoundingClientRect().top + scrollY - (document.querySelector(".bar")?.offsetHeight ?? 0) - 8;
+  if (Math.abs(scrollY - top) > 4) window.scrollTo({ top, behavior: "smooth" });
 }
 function renderSteps(list, holders, same) {
   const local = here().length, guest = far?.role === "guest";
@@ -1643,8 +1655,8 @@ async function start() {
   $("live-line").onclick = () => dock($("logdock").hidden);
   $("logdock-close").onclick = () => dock(false);
   try { if (localStorage.getItem("mpc-logdock")) dock(true); } catch {}
-  $("b-step-back").onclick = () => showStep(stepAt - 1);
-  $("b-step-next").onclick = () => showStep(stepAt + 1);
+  $("b-step-back").onclick = () => showStep(stepAt - 1, true);
+  $("b-step-next").onclick = () => showStep(stepAt + 1, true);
   showStep(1);
   // A link straight to the BIP-360 note opens the step that holds it.
   // "Why the Dabao": a tile opens its card over the page, so the page itself never moves.
@@ -1678,7 +1690,7 @@ async function start() {
   document.addEventListener("click", e => {
     const a = e.target.closest?.('a[href^="#"]'), target = a && document.getElementById(a.getAttribute("href").slice(1));
     const step = /^#s([1-7])$/.exec(a?.getAttribute("href") ?? "");
-    if (step) { showStep(Number(step[1])); if (a.closest("#stepbar")) e.preventDefault(); }
+    if (step) { showStep(Number(step[1]), true); if (a.closest("#stepbar")) e.preventDefault(); }
     if (a?.getAttribute("href") === "#bip360") { e.preventDefault(); showWhy("next", 0); return; }
     const fold = target?.matches("details") ? target : target?.querySelector(":scope > details");
     if (fold) fold.open = true;

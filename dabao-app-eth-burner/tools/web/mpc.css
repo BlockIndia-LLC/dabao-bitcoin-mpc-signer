@@ -660,3 +660,9 @@ body.logdock-on main { margin-right: 404px; margin-left: max(16px, calc((100vw -
   body.logdock-on main { margin: 0 auto; padding-bottom: 46vh; }
 }
 @media (prefers-reduced-motion: reduce) { .logdock, .logdock-head i { animation: none; } }
+
+/* during a demo, Back, Next and the live line stay on screen at the bottom of the steps card */
+.stepfoot { position: sticky; bottom: 0; z-index: 3; }
+.stepfoot::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 14px; background: linear-gradient(transparent, rgb(0 0 0 / .25)); pointer-events: none; }
+.stepfoot .live { padding-top: 10px; }
+.stepbox .out, .stepbox .warn, .stepbox .boardhint { scroll-margin-bottom: 170px; scroll-margin-top: 150px; }
