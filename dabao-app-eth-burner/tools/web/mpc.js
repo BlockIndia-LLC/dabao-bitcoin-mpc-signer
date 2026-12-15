@@ -1498,11 +1498,11 @@ const LOADER = "395fabaad8d83f76bf9c98c11da07a3bdff8529fc685265268560d61e6758fd7
 // The check takes the files of either, and never a mix of the two. The builds before 0.14.0 are
 // still known, so an older download is named for what it is.
 export const BUILDS = [
-  { label: "Seedless Remote MPC signer 0.14.0 (for a board with a display)", files: {
+  { label: "Seedless Bitcoin MPC Signer 0.14.0 (for a board with a display)", files: {
     "loader.uf2": LOADER,
     "xous.uf2": "4495bcac0eb960898e1ba20597f73d38f12d9813cab43de625b8fbac34de4aa9",
     "apps.uf2": "c8919ee13ba0c03e8a870282355e65538a23303778163a051ca1199f424e9a4a" } },
-  { label: "Seedless Remote MPC signer 0.14.0 (for a board without a display)", files: {
+  { label: "Seedless Bitcoin MPC Signer 0.14.0 (for a board without a display)", files: {
     "loader.uf2": LOADER,
     "xous.uf2": "2ec6cd0bdab30cd4e719335a7cbfbf06e5b9c956c4dfa0f2f0310410e1842ed6",
     "apps.uf2": "d9c1399facb316fc4300fc4434edef0cd589c8ca7687da4cacb37dde501d35a7" } },
