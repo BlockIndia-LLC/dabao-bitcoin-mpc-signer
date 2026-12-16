@@ -13,6 +13,7 @@ never exists anywhere: not while it is created, and not while it signs.
 
 | | |
 |---|---|
+| **Demo video** | <https://www.youtube.com/watch?v=FEhZwUaNty0>: 9 minutes on two real Dabao boards (signing, remote signing, a Signet payment, key rotation) |
 | **Try it** | <https://dabao.blocksindia.com/mpc.html>: a one-minute walkthrough runs without boards |
 | **How it works** | [dabao-app-eth-burner/README.md](dabao-app-eth-burner/README.md) |
 | **Firmware** | [0.14.0 for a board with a display](https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/releases/tag/shared-key-v0.14.0-display), [0.14.0 for a bare board](https://github.com/BlockIndia-LLC/dabao-bitcoin-mpc-signer/releases/tag/shared-key-v0.14.0-plain) |
