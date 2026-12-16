@@ -10,7 +10,7 @@ anywhere. It has signed a payment on Bitcoin's test network with two boards, and
 fresh key in a key rotation:
 [the transaction](https://mempool.space/testnet4/tx/5496c10e3d38954b2c12cee7f55f0b87a2e1b6a0b14a16d847c86388ec6deec1).
 It is the Bitcoin counterpart to the Ethereum signer this repository is forked from (until Dec 15 the
-repository was called `ethereum-app`). Test network only; not audited. See
+repository was called `ethereum-app`). Test network only; not audited. Demo video: <https://www.youtube.com/watch?v=FEhZwUaNty0>. See
 [Seedless Bitcoin MPC Signer: a wallet with no seed phrase](#seedless-bitcoin-mpc-signer-a-wallet-with-no-seed-phrase).
 
 ![Nothing signs until you touch the board: the computer asks over USB, you touch a bare pad, the chip signs](docs/02-touch-to-confirm.png)
